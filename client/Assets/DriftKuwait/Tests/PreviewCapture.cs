@@ -242,6 +242,7 @@ namespace DriftKuwait.Preview
             var cam = new GameObject("PreviewCam").AddComponent<Camera>();
             cam.fieldOfView = 34f;
             CrowdSystem.ViewOverride = cam;   // the crowd shows and animates for this camera
+            cam.farClipPlane = 2300f;         // same reach as the game camera (Kuwait Towers ~1.5 km away)
             var main = Camera.main;
             if (main != null) { cam.backgroundColor = main.backgroundColor; cam.clearFlags = main.clearFlags; }
             Vector3 c = car.transform.position + Vector3.up * 0.7f;
