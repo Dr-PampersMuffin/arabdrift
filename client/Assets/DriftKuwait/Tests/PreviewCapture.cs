@@ -202,11 +202,12 @@ namespace DriftKuwait.Preview
                     CarInput.TouchSteer = 0f;
                     yield return Hold(1.2f);
                     bool okE1 = car.InDrift && car.DriftSide == -side0 && car.Transitions > tr0;
+                    float vLinked = car.SpeedKmh;
                     CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
                     float outAt = -1f;
                     yield return Hold(3f, t => { if (outAt < 0f && !car.InDrift && Mathf.Abs(car.DriftAngle) < 7f) outAt = t; });
-                    bool okE = okE1 && outAt > 0f && outAt < 2.5f && Mathf.Abs(car.DriftAngle) < 6f;
-                    Debug.Log($"[Handling] {(okE ? "PASS" : "FAIL")} second_s_and_exit: second transition {okE1}, back to grip after {outAt:F2}s, angle {car.DriftAngle:F1}, speed {car.SpeedKmh:F0}");
+                    bool okE = okE1 && vLinked > 55f && outAt > 0f && outAt < 2.5f && Mathf.Abs(car.DriftAngle) < 6f;
+                    Debug.Log($"[Handling] {(okE ? "PASS" : "FAIL")} second_s_and_exit: second transition {okE1} at {vLinked:F0} km/h, back to grip after {outAt:F2}s, angle {car.DriftAngle:F1}, speed {car.SpeedKmh:F0}");
                     // F) a normal corner on the gas (no handbrake, part lock): turns without spinning out
                     Reset(P0 + new Vector3(300f, 0f, 0f), 0f);
                     yield return Hold(0.4f);

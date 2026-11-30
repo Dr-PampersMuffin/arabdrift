@@ -368,7 +368,7 @@ namespace DriftKuwait
                 // on the gas (it doesn't keep accelerating) and slows down off it
                 if (spd > 1f)
                 {
-                    float scrub = 0.3f * Mathf.Abs(Mathf.Sin(DriftAngle * Mathf.Deg2Rad)) * spd + (throttle < 0.3f ? 2f : 0f);
+                    float scrub = 0.15f * Mathf.Abs(Mathf.Sin(DriftAngle * Mathf.Deg2Rad)) * spd + (throttle < 0.3f ? 2f : 0f);
                     rb.AddForce(-flatV.normalized * scrub * driftBlend, ForceMode.Acceleration);
                 }
             }
