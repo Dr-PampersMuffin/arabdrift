@@ -103,7 +103,7 @@ namespace DriftKuwait
                     tilt = Mathf.Sin(t * 1.4f) * 5f; lookPitch += Mathf.Sin(t * 2.6f) * 3f;
                     break;
                 case Act.Crossed:
-                    tL = new Vector3(28f, -8f, 38f); tR = new Vector3(30f, -8f, -38f); tEL = 108f; tER = 104f;
+                    tL = new Vector3(14f, -6f, 42f); tR = new Vector3(16f, -6f, -42f); tEL = 84f; tER = 80f;   // forearms folded at the waist
                     break;
                 case Act.Watch:
                     tR = new Vector3(8f, 9f, 0f); tL = new Vector3(6f, 8f, 0f); tLean = 4f;

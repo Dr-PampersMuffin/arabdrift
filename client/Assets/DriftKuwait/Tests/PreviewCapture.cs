@@ -198,7 +198,7 @@ namespace DriftKuwait.Preview
                     // E) and back again (a second S), then let go: it straightens and grips
                     side0 = car.DriftSide; tr0 = car.Transitions;
                     CarInput.TouchSteer = -1f * side0;
-                    yield return Hold(0.3f);
+                    yield return Hold(0.5f);
                     CarInput.TouchSteer = 0f;
                     yield return Hold(1.2f);
                     bool okE1 = car.InDrift && car.DriftSide == -side0 && car.Transitions > tr0;

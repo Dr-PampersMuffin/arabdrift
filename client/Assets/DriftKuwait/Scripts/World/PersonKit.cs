@@ -18,7 +18,7 @@ namespace DriftKuwait
         public class Look
         {
             public string key;
-            public Color cloth = new Color(0.95f, 0.95f, 0.93f), cloth2 = new Color(0.25f, 0.22f, 0.2f);
+            public Color cloth = new Color(0.86f, 0.86f, 0.84f), cloth2 = new Color(0.25f, 0.22f, 0.2f);
             public Color skin = new Color(0.72f, 0.53f, 0.40f), hair = new Color(0.08f, 0.07f, 0.06f);
             public Headwear head = Headwear.Ghutra;
             public bool casual, bisht, beard = true;
@@ -64,7 +64,7 @@ namespace DriftKuwait
             var px = new Color[N * N];
             Color[] cells = new Color[16];
             cells[Cloth] = l.cloth; cells[Cloth2] = l.cloth2; cells[Skin] = l.skin; cells[Hair] = l.hair;
-            cells[Black] = new Color(0.05f, 0.05f, 0.055f); cells[White] = new Color(0.96f, 0.96f, 0.95f);
+            cells[Black] = new Color(0.05f, 0.05f, 0.055f); cells[White] = new Color(0.88f, 0.88f, 0.86f);
             cells[Leather] = new Color(0.36f, 0.22f, 0.12f); cells[8] = new Color(0.08f, 0.08f, 0.09f); cells[Glass] = new Color(0.12f, 0.16f, 0.22f);
             cells[10] = new Color(0.78f, 0.6f, 0.25f); cells[11] = new Color(0.6f, 0.6f, 0.62f); cells[Lip] = l.skin * 0.72f; cells[13] = new Color(0.75f, 0.75f, 0.77f);
             cells[14] = cells[15] = Color.gray;
@@ -324,7 +324,9 @@ namespace DriftKuwait
             if (l.head == Headwear.Bare)
             {
                 // full late-80s hair
-                s.Ellipsoid(new Vector3(0f, 1.672f, -0.004f), new Vector3(0.096f, 0.12f, 0.108f), 14, 6, Hair, headW, Mathf.PI * 0.55f);
+                // crown cap stops above the brows; the back-of-head mass sits behind the face
+                s.Ellipsoid(new Vector3(0f, 1.672f, -0.004f), new Vector3(0.096f, 0.12f, 0.108f), 14, 5, Hair, headW, Mathf.PI * 0.40f);
+                s.Ellipsoid(new Vector3(0f, 1.668f, -0.032f), new Vector3(0.093f, 0.116f, 0.088f), 14, 6, Hair, headW, Mathf.PI * 0.64f);
             }
             else
             {
