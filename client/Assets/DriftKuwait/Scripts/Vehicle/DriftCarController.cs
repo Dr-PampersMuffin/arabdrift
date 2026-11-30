@@ -364,11 +364,12 @@ namespace DriftKuwait
                 float gain = Mathf.Lerp(3.2f, 5.5f, counterSteerAssist);
                 float yawDes = Mathf.Clamp(wPath - err * gain, -3.4f, 3.4f);
                 rb.AddTorque(transform.up * (yawDes - yawNow) * (1f - Mathf.Exp(-14f * dt)) * driftBlend, ForceMode.VelocityChange);
-                // speed: on the gas the slide carries on; off it, it scrubs down
+                // speed: the tyres scrub sideways, more the bigger the angle, so a held drift settles at a steady speed
+                // on the gas (it doesn't keep accelerating) and slows down off it
                 if (spd > 1f)
                 {
-                    if (throttle > 0.3f) rb.AddForce(flatV.normalized * throttle * 2.4f * driftBlend, ForceMode.Acceleration);
-                    else rb.AddForce(-flatV.normalized * 2f * driftBlend, ForceMode.Acceleration);
+                    float scrub = 0.3f * Mathf.Abs(Mathf.Sin(DriftAngle * Mathf.Deg2Rad)) * spd + (throttle < 0.3f ? 2f : 0f);
+                    rb.AddForce(-flatV.normalized * scrub * driftBlend, ForceMode.Acceleration);
                 }
             }
             // ---------- Grip: stability control (gas on a straight goes straight; turns follow the wheel) ----------

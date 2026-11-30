@@ -170,12 +170,13 @@ namespace DriftKuwait.Preview
                     CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
                     yield return Hold(0.3f);
                     CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0f;
+                    float vEntry = car.SpeedKmh, vMaxDrift = 0f;
                     var samples = new System.Collections.Generic.List<float>();
-                    yield return Hold(2.4f, t => { if (t > 1.1f) samples.Add(car.DriftAngle); if (Mathf.Repeat(t, 0.3f) < Time.fixedDeltaTime) Log("hold"); });
+                    yield return Hold(2.4f, t => { vMaxDrift = Mathf.Max(vMaxDrift, car.SpeedKmh); if (t > 1.1f) samples.Add(car.DriftAngle); if (Mathf.Repeat(t, 0.3f) < Time.fixedDeltaTime) Log("hold"); });
                     float mean = 0f; foreach (var a in samples) mean += a; mean /= Mathf.Max(1, samples.Count);
                     float sd = 0f; foreach (var a in samples) sd += (a - mean) * (a - mean); sd = Mathf.Sqrt(sd / Mathf.Max(1, samples.Count));
-                    bool okB = car.InDrift && Mathf.Abs(mean) > 20f && Mathf.Abs(mean) < 42f && sd < 4f && car.SpeedKmh > 30f;
-                    Debug.Log($"[Handling] {(okB ? "PASS" : "FAIL")} hold_angle: in drift {car.InDrift} side {car.DriftSide}, angle {mean:F1} deg steady to +/-{sd:F1}, speed {car.SpeedKmh:F0}");
+                    bool okB = car.InDrift && Mathf.Abs(mean) > 20f && Mathf.Abs(mean) < 42f && sd < 4f && car.SpeedKmh > 30f && vMaxDrift < vEntry + 6f;
+                    Debug.Log($"[Handling] {(okB ? "PASS" : "FAIL")} hold_angle: in drift {car.InDrift} side {car.DriftSide}, angle {mean:F1} deg steady to +/-{sd:F1}, speed {vEntry:F0} at entry, top {vMaxDrift:F0}, now {car.SpeedKmh:F0} km/h");
                     if (assist >= 1f) Capture("60_handling_hold");
                     // C) steer into the corner: more angle
                     CarInput.TouchSteer = 1f * car.DriftSide;
@@ -191,7 +192,7 @@ namespace DriftKuwait.Preview
                     var s2 = new System.Collections.Generic.List<float>();
                     yield return Hold(1.8f, t => { if (flipAt < 0f && Mathf.Sign(car.DriftAngle) == side0 && Mathf.Abs(car.DriftAngle) > 10f) flipAt = t + 0.3f; if (t > 0.9f) s2.Add(car.DriftAngle); if (Mathf.Repeat(t, 0.3f) < Time.fixedDeltaTime) Log("flip"); });
                     float m2 = 0f; foreach (var a in s2) m2 += a; m2 /= Mathf.Max(1, s2.Count);
-                    bool okD = car.InDrift && car.DriftSide == -side0 && car.Transitions > tr0 && Mathf.Sign(m2) == side0 && Mathf.Abs(m2) > 18f && flipAt > 0f && flipAt < 1.3f;
+                    bool okD = car.SpeedKmh < vEntry + 10f && car.InDrift && car.DriftSide == -side0 && car.Transitions > tr0 && Mathf.Sign(m2) == side0 && Mathf.Abs(m2) > 18f && flipAt > 0f && flipAt < 1.3f;
                     Debug.Log($"[Handling] {(okD ? "PASS" : "FAIL")} s_transition: side {side0} -> {car.DriftSide}, swung through in {flipAt:F2}s, new angle {m2:F1} deg, speed {car.SpeedKmh:F0}");
                     if (assist >= 1f) Capture("61_handling_transition");
                     // E) and back again (a second S), then let go: it straightens and grips
