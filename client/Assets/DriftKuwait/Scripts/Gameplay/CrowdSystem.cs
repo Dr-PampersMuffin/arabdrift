@@ -5,75 +5,69 @@ namespace DriftKuwait
 {
     /// The drift crowd: young Kuwaiti and Bedouin men on the pavements round the roundabouts and along the avenue,
     /// in dishdashas and shemaghs, filming on VHS camcorders and snapping flash cameras (it is 1987). They murmur and
-    /// whistle while waiting, and jump, cheer and flash when you slide past them. Photo cut-outs that always face the
-    /// camera, so a big crowd costs almost nothing on the phone.
+    /// whistle while waiting, and jump, cheer and flash when you slide past them. Each one is a 3D skinned person
+    /// (PersonKit) with his own body language (Spectator); the crowd size follows the graphics tier.
     public class CrowdSystem : MonoBehaviour
     {
         public DriftCarController player;
 
-        class Fan { public Transform t; public Vector3 home; public float phase, h; public bool camera, waver; }
+        class Fan { public Spectator s; }
         class Group { public Vector3 c; public List<Fan> fans = new List<Fan>(); public AudioSource loop, burst; public float excite, cheerCd; }
 
         readonly List<Group> groups = new List<Group>();
-        Material[] mats;
-        float[] aspect;
-        bool[] isCamera, isWaver;
+        float share = 1f; bool shadows;
         Light flash; float flashT;
         AudioClip cheer, whistle;
         int groundMask;
 
-        // crowd2_*: men in white dishdasha, white ghutra and black agal; b, c and f have taken the ghutra off and wave it like a flag.
-        // Listed twice so the traditional dress dominates; the older Bedouin shemagh set mixes in.
-        static readonly string[] Tex = { "crowd2_a", "crowd2_b", "crowd2_c", "crowd2_d", "crowd2_e", "crowd2_f", "crowd2_g", "crowd2_h",
-                                         "crowd2_a", "crowd2_b", "crowd2_c", "crowd2_e", "crowd2_f",
-                                         "crowd_a", "crowd_b", "crowd_c", "crowd_d", "crowd_e", "crowd_f" };
-        static bool Waver(string n) => n == "crowd2_b" || n == "crowd2_c" || n == "crowd2_f";
-
         void Start()
         {
             groundMask = ~((1 << 2) | (1 << TrafficSystem.TrafficLayer));
-            var list = new List<Material>(); var asp = new List<float>(); var cam = new List<bool>(); var wav = new List<bool>();
-            var cache = new Dictionary<string, Material>();
-            foreach (var n in Tex)
-            {
-                var tx = Resources.Load<Texture2D>("DriftKuwait/Crowd/" + n);
-                if (tx == null) continue;
-                if (!cache.TryGetValue(n, out var m))
-                {
-                    m = Mat.Textured("M_Crowd_" + n, tx, Color.white, 0.1f, Vector2.one);
-                    m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cull", 0f);
-                    cache[n] = m;
-                }
-                list.Add(m); asp.Add(tx.width / (float)tx.height); cam.Add(n == "crowd_b" || n == "crowd_d" || n == "crowd2_d"); wav.Add(Waver(n));
-            }
-            if (list.Count == 0) { enabled = false; return; }
-            mats = list.ToArray(); aspect = asp.ToArray(); isCamera = cam.ToArray(); isWaver = wav.ToArray();
             cheer = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_cheer_big");
             whistle = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_whistle");
             var loopClip = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_drift_loop");
+            share = GfxTier.CrowdShare; shadows = GfxTier.CrowdShadows;
 
             Random.State saved = Random.state; Random.InitState(87);
-            // Round every roundabout: four groups on the corners between the roads
+            // Round every roundabout: four groups on the corners between the roads (the hero roundabout's corner pavements are the stands)
             foreach (var (c, r) in SalwaBlockBuilder.Islands)
                 for (int q = 0; q < 4; q++)
                 {
                     float a = (45f + q * 90f + Random.Range(-10f, 10f)) * Mathf.Deg2Rad;
                     var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                    if (OffRoad(new Vector3(c.x, 0f, c.z), dir, r + 12f, 90f, out var spot)) AddGroup(spot, Random.Range(6, 10), loopClip, dir);
+                    bool hero = r > 12f;
+                    if (OffRoad(new Vector3(c.x, 0f, c.z), dir, r + 12f, 90f, out var spot)) AddGroup(spot, hero ? Random.Range(10, 14) : Random.Range(6, 10), loopClip, dir, hero ? 7.5f : 5.5f);
                 }
             // Along the main avenue pavements, where the long slides happen
             for (float z = -330f; z <= 330f; z += 110f)
             {
                 float side = Random.value > 0.5f ? 1f : -1f;
-                if (OffRoad(new Vector3(0f, 0f, z + Random.Range(-20f, 20f)), new Vector3(side, 0f, 0f), 6f, 60f, out var spot)) AddGroup(spot, Random.Range(5, 8), loopClip, new Vector3(side, 0f, 0f));
+                if (OffRoad(new Vector3(0f, 0f, z + Random.Range(-20f, 20f)), new Vector3(side, 0f, 0f), 6f, 60f, out var spot)) AddGroup(spot, Random.Range(5, 8), loopClip, new Vector3(side, 0f, 0f), 5.5f);
             }
-            Debug.Log("[Crowd] groups " + groups.Count);
+            int people = 0; foreach (var g in groups) people += g.fans.Count;
+            Debug.Log("[Crowd] groups " + groups.Count + " people " + people + " tier " + GfxTier.Current);
             Random.state = saved;
 
             flash = new GameObject("CameraFlash").AddComponent<Light>();
             flash.transform.SetParent(transform, false);
             flash.type = LightType.Point; flash.color = new Color(0.9f, 0.95f, 1f); flash.range = 7f; flash.intensity = 0f; flash.shadows = LightShadows.None;
+
+            if (player != null) player.OnImpact += OnCarImpact;
         }
+
+        void OnDestroy() { if (player != null) player.OnImpact -= OnCarImpact; }
+
+        /// A real hit near a group: hands on heads.
+        void OnCarImpact(float impulse, Vector3 at)
+        {
+            if (impulse < 4000f) return;
+            foreach (var g in groups)
+                if ((g.c - new Vector3(at.x, 0f, at.z)).sqrMagnitude < 45f * 45f)
+                    foreach (var f in g.fans) f.s.Shock();
+        }
+
+        /// All spectators (tests and the event camera read them).
+        public IEnumerable<Spectator> All { get { foreach (var g in groups) foreach (var f in g.fans) yield return f.s; } }
 
         static bool OnRoad(Vector3 p, float margin)
         {
@@ -95,29 +89,25 @@ namespace DriftKuwait
             spot = Vector3.zero; return false;
         }
 
-        void AddGroup(Vector3 c, int n, AudioClip loopClip, Vector3 outward)
+        void AddGroup(Vector3 c, int n, AudioClip loopClip, Vector3 outward, float halfWidth)
         {
             var g = new Group { c = c };
             var root = new GameObject("CrowdGroup").transform; root.SetParent(transform, false); root.position = c;
+            n = Mathf.Max(3, Mathf.RoundToInt(n * share));
+            Vector3 along = Vector3.Cross(Vector3.up, outward).normalized;
+            float faceYaw = Mathf.Atan2(-outward.x, -outward.z) * Mathf.Rad2Deg;   // facing back toward the road
+            Spectator prev = null;
             for (int i = 0; i < n; i++)
             {
-                int k = Random.Range(0, mats.Length);
-                float h = Random.Range(1.68f, 1.86f);
-                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                Destroy(quad.GetComponent<Collider>());
-                quad.name = "Fan";
-                quad.transform.SetParent(root, false);
-                quad.transform.localScale = new Vector3(h * aspect[k] * 1.05f, h * 1.05f, 1f);
-                var mr = quad.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = mats[k];
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                // a line along the kerb, one or two deep
-                Vector3 along = Vector3.Cross(Vector3.up, outward).normalized;
-                Vector3 p = c + along * Random.Range(-5.5f, 5.5f) + outward * Random.Range(-0.6f, 0.9f);
-                p.y = Ground(p) + h * 1.05f * 0.5f;
-                quad.transform.position = p;
-                // no solid posts (a car could wedge or beach on them): people jump clear and the car is slowed softly
-                g.fans.Add(new Fan { t = quad.transform, home = p, phase = Random.value * 10f, h = h, camera = isCamera[k], waver = isWaver[k] });
+                // a line along the kerb, one or two deep, in little clusters of friends
+                Vector3 pos = c + along * Mathf.Lerp(-halfWidth, halfWidth, (i + Random.Range(-0.3f, 0.3f)) / Mathf.Max(1, n - 1)) + outward * Random.Range(-0.5f, 1.4f);
+                pos.y = Ground(pos);
+                float h = Random.Range(1.66f, 1.86f);
+                var person = PersonKit.Build(PersonKit.RandomLook(), root, pos, faceYaw + Random.Range(-25f, 25f), h, shadows);
+                var s = new Spectator(person, pos, faceYaw + Random.Range(-20f, 20f));
+                if (prev != null && Random.value < 0.7f) { s.neighbour = prev; if (prev.neighbour == null) prev.neighbour = s; }
+                prev = s;
+                g.fans.Add(new Fan { s = s });
             }
             g.loop = root.gameObject.AddComponent<AudioSource>();
             g.loop.clip = loopClip; g.loop.loop = true; g.loop.spatialBlend = 1f; g.loop.minDistance = 6f; g.loop.maxDistance = 70f;
@@ -158,30 +148,22 @@ namespace DriftKuwait
                     g.burst.PlayOneShot(Random.value > 0.35f ? cheer : (whistle ?? cheer), 0.9f * Sfx.SfxVolume);
                 }
 
-                bool near = (g.c - cp).sqrMagnitude < 200f * 200f;
+                float camD = (g.c - cp).magnitude;
+                bool animate = camD < GfxTier.CrowdAnimRange;
+                bool visible = camD < 260f;
                 foreach (var f in g.fans)
                 {
-                    if (!near) continue;
-                    // face the camera (upright billboard)
-                    Vector3 look = f.t.position - cp; look.y = 0f;
-                    // ghutra wavers swing side to side (about 2 Hz), harder when the car is sliding past; others lean a little
-                    float lean = f.waver ? Mathf.Sin(Time.time * (12f + f.phase % 2f) + f.phase) * Mathf.Lerp(5f, 13f, g.excite)
-                                         : Mathf.Sin(Time.time * 1.1f + f.phase) * 1.5f;
-                    if (look.sqrMagnitude > 0.01f) f.t.rotation = Quaternion.LookRotation(look.normalized) * Quaternion.Euler(0f, 0f, lean);
-                    // jump and sway with the excitement; step back from a car coming at them
-                    float hop = g.excite * Mathf.Max(0f, Mathf.Sin(Time.time * (7f + f.phase % 3f) + f.phase)) * 0.22f;
-                    float sway = Mathf.Sin(Time.time * 1.3f + f.phase) * 0.04f;
-                    Vector3 away = f.home - pp; away.y = 0f;
-                    float push = away.magnitude < 8f && player.SpeedKmh > 5f ? (8f - away.magnitude) * 0.45f : 0f;
+                    if (f.s.p.smr.enabled != visible) { f.s.p.smr.enabled = visible; if (f.s.p.prop != null) f.s.p.prop.gameObject.SetActive(visible); }
+                    if (!animate) continue;
+                    f.s.Tick(dt, Time.time, pp, player.Body.linearVelocity, player.SpeedKmh, drift, g.excite);
+                    Vector3 away = f.s.home - pp; away.y = 0f;
                     if (away.magnitude < 1.8f && player.SpeedKmh > 8f)   // ploughing into the crowd scrubs speed, never traps the car
                         player.Body.linearVelocity *= 1f - Mathf.Clamp01(2.5f * dt);
-                    float pivot = -Mathf.Sin(lean * Mathf.Deg2Rad) * f.h * 0.52f;   // hinge the lean at the feet, not the waist
-                    Vector3 target = f.home + away.normalized * push + Vector3.up * hop + f.t.right * (sway + pivot);
-                    f.t.position = Vector3.Lerp(f.t.position, target, 1f - Mathf.Exp(-10f * dt));
-                    // camera flashes from the ones with cameras
-                    if (f.camera && g.excite > 0.4f && flashT <= -0.25f && Random.value < dt * 1.5f)
+                    // camera flashes from the ones taking photos
+                    if (f.s.Snapping && g.excite > 0.3f && flashT <= -0.25f && Random.value < dt * 2f)
                     {
-                        flash.transform.position = f.t.position + Vector3.up * 0.5f + (cp - f.t.position).normalized * 0.4f;
+                        var head = f.s.p.bones[(int)PersonKit.B.Head].position;
+                        flash.transform.position = head + (cp - head).normalized * 0.4f;
                         flashT = 0.06f;
                     }
                 }
