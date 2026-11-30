@@ -1,0 +1,31 @@
+{
+ "asset_id": "car_ghazal_v3",
+ "version": 1,
+ "spec": "art/prompts/cars_v3.json",
+ "prompt": "A real photograph (not a render, not an illustration) of a real-looking classic car, shot in a photo studio on a plain light-grey seamless backdrop with a soft floor shadow, soft large overhead light, 50 mm lens. Accurate real-world proportions, real panel gaps and door shut lines, real chrome, rubber seals, glass with reflections, tyre sidewalls, slightly aged original paint with faint stone chips and a little sun fade. This is an ORIGINAL fictional car design from an imaginary manufacturer: it must not be a copy of any real production model and must not show any real manufacturer's logo, badge, model name or licence plate. Three-quarter front view from slightly above eye level, front left corner nearest the camera, wheels straight, the whole car centred with margin, nothing else in frame. This image is the reference for a 3D model.\n\nA 1980 two-door long-nose fastback sports coupe with a two-seat cabin set far back: a very long low bonnet with a subtle central bulge, round headlights sunk into scooped housings at the tips of the front wings, black rubber impact bumpers with amber indicators, a steep curved glass rear hatch, slim black louvres behind the side windows, black window frames. Street build: lowered, 15-inch polished slotted alloy wheels with stretched tyres, a small black chin spoiler. Paint: silver metallic with a thin dark-red pinstripe along the waist.\n\nDo not include: real car brand logos or names; Nissan, Datsun, Toyota, Ford, Skyline, Supra, Mustang, Hilux badges or lettering; real licence plates or any plate text; any text except where specified; people; flags; cartoon or toy look; exaggerated proportions.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 355,
+  "input_tokens_details": {
+   "image_tokens": 0,
+   "text_tokens": 355
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 5843
+ },
+ "seconds": 95.2,
+ "created": "2026-11-30T18:44:57+0300",
+ "qa_status": "in_review"
+}

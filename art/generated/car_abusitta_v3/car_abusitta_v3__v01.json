@@ -1,0 +1,31 @@
+{
+ "asset_id": "car_abusitta_v3",
+ "version": 1,
+ "spec": "art/prompts/cars_v3.json",
+ "prompt": "A real photograph (not a render, not an illustration) of a real-looking classic car, shot in a photo studio on a plain light-grey seamless backdrop with a soft floor shadow, soft large overhead light, 50 mm lens. Accurate real-world proportions, real panel gaps and door shut lines, real chrome, rubber seals, glass with reflections, tyre sidewalls, slightly aged original paint with faint stone chips and a little sun fade. This is an ORIGINAL fictional car design from an imaginary manufacturer: it must not be a copy of any real production model and must not show any real manufacturer's logo, badge, model name or licence plate. Three-quarter front view from slightly above eye level, front left corner nearest the camera, wheels straight, the whole car centred with margin, nothing else in frame. This image is the reference for a 3D model.\n\nA late-1970s Japanese-style two-door pillarless hardtop coupe: long flat bonnet, short boot, a gently sloping fastback roofline, a sharp crease running the full length of the flank, slim chrome bumpers with black rubber strips, twin round headlights each side set in a full-width black horizontal-bar grille, chrome window surrounds, small chrome mirrors mounted on the front wings, a thin chrome rocker strip. Street build: lowered about 4 cm, black 14-inch steel deep-dish wheels with polished lips and a slight negative camber at the rear, a single small original oval emblem (an abstract gold wing) on the grille. Paint: deep oxblood red, slightly faded on the bonnet.\n\nDo not include: real car brand logos or names; Nissan, Datsun, Toyota, Ford, Skyline, Supra, Mustang, Hilux badges or lettering; real licence plates or any plate text; any text except where specified; people; flags; cartoon or toy look; exaggerated proportions.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 383,
+  "input_tokens_details": {
+   "image_tokens": 0,
+   "text_tokens": 383
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 5871
+ },
+ "seconds": 93.6,
+ "created": "2026-11-30T18:43:22+0300",
+ "qa_status": "in_review"
+}
