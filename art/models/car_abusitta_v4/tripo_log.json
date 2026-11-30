@@ -1,0 +1,42 @@
+[
+ {
+  "step": "model",
+  "task_id": "b733c0b5-3731-4c42-aefa-df0890c6fdee",
+  "status": "success",
+  "credits": 60,
+  "seconds": 138,
+  "body": {
+   "type": "multiview_to_model",
+   "model_version": "v3.1-20260211",
+   "files": [
+    {
+     "type": "png",
+     "file_token": "8a915551-122f-46cd-b189-f03bb0785da1"
+    },
+    {
+     "type": "png",
+     "file_token": "2a04c0be-9200-4015-ad26-141ac0305cdb"
+    },
+    {
+     "type": "png",
+     "file_token": "6ef1e5c4-0788-42f5-9743-d32b078cd0c6"
+    },
+    {
+     "type": "png",
+     "file_token": "5aaf21d0-87e3-4777-a9d5-eca1d137c624"
+    }
+   ],
+   "texture": true,
+   "pbr": true,
+   "texture_quality": "detailed",
+   "geometry_quality": "detailed",
+   "face_limit": 100000
+  },
+  "files": {
+   "pbr_model": "art/models/car_abusitta_v4/model_pbr.glb",
+   "rendered_image": "art/models/car_abusitta_v4/preview.webp"
+  },
+  "output_meta": {},
+  "time": "2026-11-30T19:19:54+0300"
+ }
+]

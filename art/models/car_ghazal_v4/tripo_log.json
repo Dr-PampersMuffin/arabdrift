@@ -1,0 +1,42 @@
+[
+ {
+  "step": "model",
+  "task_id": "21f06476-4845-4640-bf4c-13a780013324",
+  "status": "success",
+  "credits": 300,
+  "seconds": 142,
+  "body": {
+   "type": "multiview_to_model",
+   "model_version": "v3.1-20260211",
+   "files": [
+    {
+     "type": "png",
+     "file_token": "e9f9675b-bd9e-4195-8bf3-815501370359"
+    },
+    {
+     "type": "png",
+     "file_token": "843fa92d-04c0-422e-bb9a-a6bc1e1e8ec8"
+    },
+    {
+     "type": "png",
+     "file_token": "986d9ac0-989a-4f5f-b8e1-c664f35f531e"
+    },
+    {
+     "type": "png",
+     "file_token": "3ce773ed-7bb6-4f53-b33b-a6840b365389"
+    }
+   ],
+   "texture": true,
+   "pbr": true,
+   "texture_quality": "detailed",
+   "geometry_quality": "detailed",
+   "face_limit": 100000
+  },
+  "files": {
+   "pbr_model": "art/models/car_ghazal_v4/model_pbr.glb",
+   "rendered_image": "art/models/car_ghazal_v4/preview.webp"
+  },
+  "output_meta": {},
+  "time": "2026-11-30T19:19:54+0300"
+ }
+]
