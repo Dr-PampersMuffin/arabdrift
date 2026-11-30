@@ -1,0 +1,33 @@
+{
+ "asset_id": "car_shaheen_v3b",
+ "version": 2,
+ "spec": "art/prompts/cars_v3.json",
+ "prompt": "A real photograph (not a render, not an illustration) of a real-looking classic car, shot in a photo studio on a plain light-grey seamless backdrop with a soft floor shadow, soft large overhead light, 50 mm lens. Accurate real-world proportions, real panel gaps and door shut lines, real chrome, rubber seals, glass with reflections, tyre sidewalls, slightly aged original paint with faint stone chips and a little sun fade. This is an ORIGINAL fictional car design from an imaginary manufacturer: it must not be a copy of any real production model and must not show any real manufacturer's logo, badge, model name or licence plate. Three-quarter front view from slightly above eye level, front left corner nearest the camera, wheels straight, the whole car centred with margin, nothing else in frame. This image is the reference for a 3D model.\n\nExactly the same car as in the reference photo, same body shape, same angle, same studio and lighting, same gold cross-spoke mesh wheels, but repainted: deep gloss black paint all over (lower body satin black), thin gold pinstripe along the waist, the small TURBO decal on the lower door in gold. On the bonnet: an original Gulf-style bonnet graphic: the head of a hunting falcon (saker) in side profile facing forward, drawn in clean gold and amber line-work, with its neck feathers sweeping back as long tapering speed stripes toward the windscreen, and the Arabic word الشاهين in elegant gold calligraphy under it. Crisp vinyl with a slight sheen. Not a phoenix, no spread wings. Nothing else changes.\n\nDo not include: real car brand logos or names; Nissan, Datsun, Toyota, Ford, Skyline, Supra, Mustang, Hilux badges or lettering; real licence plates or any plate text; any text except where specified; people; flags; cartoon or toy look; exaggerated proportions.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [
+  "art/generated/car_shaheen_v3/car_shaheen_v3__v01.png"
+ ],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 1927,
+  "input_tokens_details": {
+   "image_tokens": 1536,
+   "text_tokens": 391
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 7415
+ },
+ "seconds": 94.3,
+ "created": "2026-11-30T19:12:25+0300",
+ "qa_status": "in_review"
+}
