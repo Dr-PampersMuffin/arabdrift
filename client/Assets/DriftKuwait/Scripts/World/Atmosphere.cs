@@ -139,10 +139,11 @@ namespace DriftKuwait
                     RenderSettings.ambientSkyColor = new Color(0.46f, 0.55f, 0.74f);
                     RenderSettings.ambientEquatorColor = new Color(0.58f, 0.58f, 0.56f);
                     RenderSettings.ambientGroundColor = new Color(0.34f, 0.30f, 0.26f);
-                    RenderSettings.fogColor = new Color(0.80f, 0.87f, 0.96f);
-                    RenderSettings.fogDensity = 0.0009f;
+                    // Kuwait daylight: a pale dusty haze that greys the distance (aerial perspective), natural colour, no pumped saturation
+                    RenderSettings.fogColor = new Color(0.80f, 0.82f, 0.83f);
+                    RenderSettings.fogDensity = 0.0008f;
                     SetSky(new Color(0.55f, 0.6f, 0.68f), 1.0f, 1.3f, 0.04f);
-                    Grade(ca, -0.25f, 14f, 10f, new Color(1f, 1f, 1f));
+                    Grade(ca, -0.2f, 8f, -6f, new Color(1f, 0.99f, 0.97f));
                     break;
                 case Preset.GoldenHour:
                     // Real late-afternoon light: a warm low sun, but cool blue-grey sky fill in the shadows, and a
@@ -235,7 +236,7 @@ namespace DriftKuwait
         public static void ConfigureCamera(Camera cam)
         {
             cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 1500f;
+            cam.farClipPlane = 2300f;   // Kuwait Towers stand ~1.5 km north, in the haze
             cam.fieldOfView = 62f;
             var data = cam.GetUniversalAdditionalCameraData();
             if (data != null)

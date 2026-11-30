@@ -16,6 +16,8 @@ namespace DriftKuwait
 
         readonly List<Group> groups = new List<Group>();
         float share = 1f; bool shadows;
+        /// Tests: >= 0 forces every group's excitement (crowd reaction screenshots).
+        public static float ForceExcite = -1f;
         Light flash; float flashT;
         AudioClip cheer, whistle;
         int groundMask;
@@ -71,6 +73,7 @@ namespace DriftKuwait
 
         static bool OnRoad(Vector3 p, float margin)
         {
+            if (SalwaBlockBuilder.OnStand(p)) return false;   // the hero roundabout's corner pavements
             foreach (var r in SalwaBlockBuilder.RoadRects)
                 if (p.x > r.x - margin && p.x < r.y + margin && p.z > r.z - margin && p.z < r.w + margin) return true;
             foreach (var (c, rad) in SalwaBlockBuilder.Islands)
@@ -138,6 +141,7 @@ namespace DriftKuwait
             {
                 float d = Vector3.Distance(new Vector3(pp.x, 0f, pp.z), g.c);
                 float show = Mathf.Clamp01((55f - d) / 40f) * Mathf.Clamp01((drift - 12f) / 25f) * Mathf.Clamp01(player.SpeedKmh / 30f);
+                if (ForceExcite >= 0f) show = ForceExcite;
                 g.excite = Mathf.MoveTowards(g.excite, show, dt * (show > g.excite ? 3f : 0.6f));
                 g.cheerCd -= dt;
                 if (g.loop.clip != null) g.loop.volume = (0.18f + 0.62f * g.excite) * Sfx.SfxVolume;

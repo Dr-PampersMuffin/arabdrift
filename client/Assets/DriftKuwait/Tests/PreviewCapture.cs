@@ -270,7 +270,9 @@ namespace DriftKuwait.Preview
                 ("19b_shops", new Vector3(-6f, 2f, -104f), new Vector3(18f, 3f, -122f)),
                 ("40_desert_highway", new Vector3(8f, 2.2f, -640f), new Vector3(40f, 2f, -820f)),
                 ("41_desert_camp", new Vector3(10f, 3.5f, -1680f), new Vector3(-14f, 1f, -1734f)),
-                ("42_kuwait_towers", new Vector3(4f, 2.2f, 380f), new Vector3(70f, 60f, 820f)),
+                ("42_kuwait_towers", new Vector3(4f, 2.2f, 380f), SalwaBlockBuilder.TowersPos + new Vector3(-30f, 70f, 0f)),
+                ("18b_arena_above", new Vector3(-38f, 26f, -52f), new Vector3(0f, 0f, 2f)),
+                ("18d_baqala", new Vector3(18f, 1.7f, 16f), new Vector3(34f, 2.2f, 34f)),
             };
             cam.fieldOfView = 62f;
             foreach (var s in streets)
@@ -293,6 +295,18 @@ namespace DriftKuwait.Preview
                     cam.transform.LookAt(best.position + Vector3.up * 1.2f);
                     yield return null;
                     CaptureWith(cam, "43_crowd", false);
+                    // close up, idle, then the same people when a big slide goes past (excitement forced on)
+                    cam.transform.position = best.position + toC * 6.5f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(best.position + Vector3.up * 1.35f);
+                    yield return new WaitForSeconds(1f);
+                    CaptureWith(cam, "43b_crowd_close", false);
+                    CrowdSystem.ForceExcite = 1f;
+                    yield return new WaitForSeconds(2.2f);
+                    CaptureWith(cam, "43c_crowd_cheer", false);
+                    CrowdSystem.ForceExcite = -1f;
+                    int people = 0; foreach (var g in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)) if (g.name.StartsWith("Person_")) people++;
+                    Debug.Log("[Preview] crowd people " + people);
+                    if (people < 40) Debug.LogError("[Preview] FAIL crowd too small: " + people);
                 }
                 else Debug.LogWarning("[Preview] no crowd groups");
             }

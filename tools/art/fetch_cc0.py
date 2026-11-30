@@ -15,7 +15,7 @@ TEX = {
     "pbr_sand": (["coast_sand_01", "sand_01", "aerial_beach_01", "sandy_gravel_02"], "sand"),
     "pbr_concrete": (["concrete_floor_02", "concrete_wall_008", "concrete_floor_worn_001"], "concrete"),
 }
-HDRI = (["kloofendal_48d_partly_cloudy_puresky", "kloofendal_43d_clear_puresky", "qwantani_puresky", "syferfontein_0d_clear_puresky"], "skies")
+HDRI = (["kloofendal_43d_clear_puresky", "kloofendal_48d_partly_cloudy_puresky", "qwantani_puresky", "syferfontein_0d_clear_puresky"], "skies")
 
 
 def get(url):

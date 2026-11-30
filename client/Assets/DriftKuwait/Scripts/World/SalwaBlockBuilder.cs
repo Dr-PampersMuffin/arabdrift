@@ -8,7 +8,7 @@ namespace DriftKuwait
     /// eyebrows, rooftop water tanks, palms, sodium street lamps, a brass dallah on the big
     /// roundabout, and neighbourhood water towers on the skyline. Geometry is original;
     /// the real street plan is matched later from OpenStreetMap.
-    public static class SalwaBlockBuilder
+    public static partial class SalwaBlockBuilder
     {
         struct R
         {
@@ -111,6 +111,7 @@ namespace DriftKuwait
             Ground(root);
             Roads(root);
             Roundabout(root, new Vector3(0f, 0f, 0f), 15f, true);
+            HeroArena(root, new Vector3(0f, 0f, 0f), 15f);
             Roundabout(root, new Vector3(0f, 0f, -240f), 9f, false);
             Blocks();
             Lamps(root);
@@ -859,30 +860,8 @@ namespace DriftKuwait
                 band.Lathe(p + Vector3.up * 37.4f, new[] { new Vector2(0, 0), new Vector2(12.62f, 0), new Vector2(12.62f, 1.2f), new Vector2(0, 1.2f) }, 40);
             band.ToObject("TowerBands", root, Mat.Paint("M_TowerBand", new Color(0.12f, 0.42f, 0.48f), 0.55f));
 
-            // Kuwait Towers (1979) on the northern horizon, seen down the main avenue: the city's signature in 1987.
-            {
-                var spire = new MeshKit(); var balls = new MeshKit();
-                Vector3 baseP = new Vector3(70f, 0f, 820f);
-                System.Func<float, float, Vector2[]> ball = (y0, r) =>
-                {
-                    var pr = new List<Vector2>();
-                    for (int i = 0; i <= 14; i++) { float a = -Mathf.PI * 0.5f + i / 14f * Mathf.PI; pr.Add(new Vector2(Mathf.Cos(a) * r, y0 + r + Mathf.Sin(a) * r)); }
-                    pr[0] = new Vector2(0f, pr[0].y); pr[pr.Count - 1] = new Vector2(0f, pr[pr.Count - 1].y);
-                    return pr.ToArray();
-                };
-                // Main tower: 187 m spire, a big sphere and a smaller one above it
-                spire.Lathe(baseP, new[] { new Vector2(0, 0), new Vector2(5f, 0), new Vector2(2.6f, 80f), new Vector2(1.4f, 130f), new Vector2(0.15f, 187f), new Vector2(0, 187f) }, 16);
-                balls.Lathe(baseP + Vector3.up * 68f, ball(0f, 16.5f), 24);
-                balls.Lathe(baseP + Vector3.up * 116f, ball(0f, 10f), 20);
-                // Second tower: 147 m with one sphere
-                Vector3 b2 = baseP + new Vector3(-34f, 0f, -14f);
-                spire.Lathe(b2, new[] { new Vector2(0, 0), new Vector2(4f, 0), new Vector2(2f, 70f), new Vector2(0.15f, 147f), new Vector2(0, 147f) }, 16);
-                balls.Lathe(b2 + Vector3.up * 58f, ball(0f, 14f), 24);
-                // Third: the slim 113 m needle
-                spire.Lathe(baseP + new Vector3(-16f, 0f, 22f), new[] { new Vector2(0, 0), new Vector2(2.4f, 0), new Vector2(0.12f, 113f), new Vector2(0, 113f) }, 12);
-                spire.ToObject("KuwaitTowers_Spires", root, Mat.Paint("M_KT_Spire", new Color(0.86f, 0.86f, 0.84f), 0.45f));
-                balls.ToObject("KuwaitTowers_Spheres", root, Mat.Paint("M_KT_Sphere", new Color(0.16f, 0.5f, 0.62f), 0.75f, 0.25f));
-            }
+            // Kuwait Towers (1979) on the northern horizon, seen down the main avenue, at real size and real distance (KuwaitTowers.cs)
+            KuwaitTowers(root);
 
             // Low distant houses fading into the haze.
             var far = new MeshKit();
@@ -947,8 +926,8 @@ namespace DriftKuwait
             acKit.ToObject("WindowACs", village, Mat.Paint("M_AC", new Color(0.82f, 0.80f, 0.74f), 0.4f, 0.3f));
             tankKit.ToObject("WaterTanks", village, Mat.Paint("M_Tank", new Color(0.90f, 0.88f, 0.80f), 0.35f));
             pavingKit.ToObject("Pavements", root, Mat.Textured("M_Paving", TextureKit.Paving, new Color(0.8f, 0.79f, 0.77f), 0.12f, new Vector2(0.6f, 0.6f)));
-            kerbYellow.ToObject("Kerb_Yellow", root, Mat.Paint("M_KerbY", new Color(0.95f, 0.75f, 0.10f), 0.35f));
-            kerbBlack.ToObject("Kerb_Black", root, Mat.Paint("M_KerbB", new Color(0.06f, 0.06f, 0.06f), 0.35f));
+            kerbYellow.ToObject("Kerb_Yellow", root, Mat.Paint("M_KerbY", new Color(0.80f, 0.64f, 0.16f), 0.2f));
+            kerbBlack.ToObject("Kerb_Black", root, Mat.Paint("M_KerbB", new Color(0.11f, 0.105f, 0.10f), 0.2f));
             paintKit.ToObject("RoadPaint", root, Mat.Paint("M_RoadPaint", new Color(0.92f, 0.92f, 0.88f), 0.45f));
             trunkKit.ToObject("PalmTrunks", root, TextureKit.Trunk != null
                 ? Mat.Textured("M_PalmTrunkTex", TextureKit.Trunk, Color.white, 0.1f, new Vector2(1.4f, 0.9f))

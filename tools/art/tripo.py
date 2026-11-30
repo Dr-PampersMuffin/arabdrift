@@ -132,6 +132,13 @@ def main():
     m.add_argument("--faces", type=int, default=None)
     m.add_argument("--texture-quality", default="detailed", choices=["standard", "detailed"])
     m.add_argument("--geometry-quality", default=None, choices=["standard", "detailed"], help="v3.x only")
+    mv = sub.add_parser("mview", help="multiview_to_model from up to four views (front, left, back, right)")
+    mv.add_argument("asset_id")
+    mv.add_argument("--front", required=True)
+    mv.add_argument("--left"); mv.add_argument("--back"); mv.add_argument("--right")
+    mv.add_argument("--version", default="v3.1-20260211")
+    mv.add_argument("--faces", type=int, default=None)
+    mv.add_argument("--texture-quality", default="detailed", choices=["standard", "detailed"])
     r = sub.add_parser("rig")
     r.add_argument("asset_id")
     r.add_argument("--spec", default="tripo", choices=["tripo", "mixamo"])
@@ -157,6 +164,21 @@ def main():
             body["face_limit"] = args.faces
         if args.geometry_quality:
             body["geometry_quality"] = args.geometry_quality
+        run_task(args.asset_id, "model", body, {"pbr_model": "model_pbr", "model": "model", "base_model": "model_base",
+                                               "rendered_image": "preview"})
+    elif args.cmd == "mview":
+        files = []
+        for v in (args.front, args.left, args.back, args.right):
+            if not v: files.append({}); continue
+            with open(v, "rb") as f:
+                tok = call("POST", "/upload", files={"file": (os.path.basename(v), f, "image/png")})["image_token"]
+            files.append({"type": v.rsplit(".", 1)[-1].lower(), "file_token": tok})
+        body = {"type": "multiview_to_model", "model_version": args.version, "files": files,
+                "texture": True, "pbr": True, "texture_quality": args.texture_quality}
+        if args.version.startswith("v3"):
+            body["geometry_quality"] = "detailed"
+        if args.faces:
+            body["face_limit"] = args.faces
         run_task(args.asset_id, "model", body, {"pbr_model": "model_pbr", "model": "model", "base_model": "model_base",
                                                "rendered_image": "preview"})
     elif args.cmd == "rig":
