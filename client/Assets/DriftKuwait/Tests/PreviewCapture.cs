@@ -132,6 +132,106 @@ namespace DriftKuwait.Preview
             yield return new WaitForSeconds(1.5f);
             CarInput.TouchBrake = 0f;
 
+            // ---------- HANDLING: on a flat test pad far from the city (no walls in the way) ----------
+            {
+                var pad = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pad.name = "HandlingPad"; pad.transform.position = new Vector3(20000f, 299.5f, 20000f); pad.transform.localScale = new Vector3(4000f, 1f, 4000f);
+                Vector3 P0 = new Vector3(20000f, 300.6f, 18500f);
+                int Fx(float sec) => Mathf.RoundToInt(sec / Time.fixedDeltaTime);
+                IEnumerator Hold(float sec, System.Action<float> each = null)
+                {
+                    float t0h = Time.fixedTime;
+                    for (int k = Fx(sec); k > 0; k--) { yield return new WaitForFixedUpdate(); each?.Invoke(Time.fixedTime - t0h); }
+                }
+                void Reset(Vector3 at, float yaw)
+                {
+                    car.Body.linearVelocity = Vector3.zero; car.Body.angularVelocity = Vector3.zero;
+                    car.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                    CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f; CarInput.TouchBrake = 0f; CarInput.TouchHandbrake = false;
+                    var tw = car.GetComponent<TyreWear>(); if (tw != null) tw.Refit();   // fresh tyres for every test
+                    Physics.SyncTransforms();
+                }
+                void Log(string tag) => Debug.Log($"[Handling] {tag} t={Time.fixedTime:F2} speed {car.SpeedKmh:F0} angle {car.DriftAngle:F1} target {car.TargetDriftAngle:F0} drift {car.InDrift} side {car.DriftSide} steerIn {CarInput.TouchSteer:F2} yaw {Vector3.Dot(car.Body.angularVelocity, car.transform.up):F2}");
+                float assist0 = car.counterSteerAssist;
+                foreach (float assist in new[] { 0.6f, 1f })
+                {
+                    car.counterSteerAssist = assist;
+                    Debug.Log($"[Handling] ===== assist {assist:F1} =====");
+                    // A) full gas from a standstill on a straight: must stay straight
+                    Reset(P0, 0f);
+                    yield return Hold(0.5f);
+                    float maxA = 0f; bool anyDrift = false; float x0 = car.transform.position.x;
+                    CarInput.TouchThrottle = 1f;
+                    yield return Hold(6f, t => { maxA = Mathf.Max(maxA, Mathf.Abs(car.DriftAngle)); anyDrift |= car.InDrift; });
+                    float dx = Mathf.Abs(car.transform.position.x - x0), heading = Mathf.Abs(Mathf.DeltaAngle(0f, car.transform.eulerAngles.y));
+                    bool okA = maxA < 4f && dx < 1.2f && heading < 3f && !anyDrift;
+                    Debug.Log($"[Handling] {(okA ? "PASS" : "FAIL")} straight_full_gas: max slip {maxA:F1} deg, drifted sideways {dx:F2} m, heading change {heading:F1} deg, speed {car.SpeedKmh:F0} km/h, drift mode {anyDrift}");
+                    // B) handbrake flick to the right, then wheel centred on full gas: the angle must lock
+                    CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
+                    yield return Hold(0.3f);
+                    CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0f;
+                    var samples = new System.Collections.Generic.List<float>();
+                    yield return Hold(2.4f, t => { if (t > 1.1f) samples.Add(car.DriftAngle); if (Mathf.Repeat(t, 0.3f) < Time.fixedDeltaTime) Log("hold"); });
+                    float mean = 0f; foreach (var a in samples) mean += a; mean /= Mathf.Max(1, samples.Count);
+                    float sd = 0f; foreach (var a in samples) sd += (a - mean) * (a - mean); sd = Mathf.Sqrt(sd / Mathf.Max(1, samples.Count));
+                    bool okB = car.InDrift && Mathf.Abs(mean) > 20f && Mathf.Abs(mean) < 42f && sd < 4f && car.SpeedKmh > 30f;
+                    Debug.Log($"[Handling] {(okB ? "PASS" : "FAIL")} hold_angle: in drift {car.InDrift} side {car.DriftSide}, angle {mean:F1} deg steady to +/-{sd:F1}, speed {car.SpeedKmh:F0}");
+                    if (assist >= 1f) Capture("60_handling_hold");
+                    // C) steer into the corner: more angle
+                    CarInput.TouchSteer = 1f * car.DriftSide;
+                    float maxIn = 0f;
+                    yield return Hold(1.2f, t => maxIn = Mathf.Max(maxIn, Mathf.Abs(car.DriftAngle)));
+                    bool okC = car.InDrift && maxIn > Mathf.Abs(mean) + 7f && maxIn < 62f;
+                    Debug.Log($"[Handling] {(okC ? "PASS" : "FAIL")} more_angle: steering into it reached {maxIn:F1} deg (held {Mathf.Abs(mean):F1})");
+                    // D) the S: wheel firmly the other way -> swings into the opposite drift and holds it
+                    int side0 = car.DriftSide, tr0 = car.Transitions; float flipAt = -1f;
+                    CarInput.TouchSteer = -1f * side0;
+                    yield return Hold(0.3f, t => { if (flipAt < 0f && Mathf.Sign(car.DriftAngle) == side0 && Mathf.Abs(car.DriftAngle) > 10f) flipAt = t; });
+                    CarInput.TouchSteer = 0f;
+                    var s2 = new System.Collections.Generic.List<float>();
+                    yield return Hold(1.8f, t => { if (flipAt < 0f && Mathf.Sign(car.DriftAngle) == side0 && Mathf.Abs(car.DriftAngle) > 10f) flipAt = t + 0.3f; if (t > 0.9f) s2.Add(car.DriftAngle); if (Mathf.Repeat(t, 0.3f) < Time.fixedDeltaTime) Log("flip"); });
+                    float m2 = 0f; foreach (var a in s2) m2 += a; m2 /= Mathf.Max(1, s2.Count);
+                    bool okD = car.InDrift && car.DriftSide == -side0 && car.Transitions > tr0 && Mathf.Sign(m2) == side0 && Mathf.Abs(m2) > 18f && flipAt > 0f && flipAt < 1.3f;
+                    Debug.Log($"[Handling] {(okD ? "PASS" : "FAIL")} s_transition: side {side0} -> {car.DriftSide}, swung through in {flipAt:F2}s, new angle {m2:F1} deg, speed {car.SpeedKmh:F0}");
+                    if (assist >= 1f) Capture("61_handling_transition");
+                    // E) and back again (a second S), then let go: it straightens and grips
+                    side0 = car.DriftSide; tr0 = car.Transitions;
+                    CarInput.TouchSteer = -1f * side0;
+                    yield return Hold(0.3f);
+                    CarInput.TouchSteer = 0f;
+                    yield return Hold(1.2f);
+                    bool okE1 = car.InDrift && car.DriftSide == -side0 && car.Transitions > tr0;
+                    CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+                    float outAt = -1f;
+                    yield return Hold(3f, t => { if (outAt < 0f && !car.InDrift && Mathf.Abs(car.DriftAngle) < 7f) outAt = t; });
+                    bool okE = okE1 && outAt > 0f && outAt < 2.5f && Mathf.Abs(car.DriftAngle) < 6f;
+                    Debug.Log($"[Handling] {(okE ? "PASS" : "FAIL")} second_s_and_exit: second transition {okE1}, back to grip after {outAt:F2}s, angle {car.DriftAngle:F1}, speed {car.SpeedKmh:F0}");
+                    // F) a normal corner on the gas (no handbrake, part lock): turns without spinning out
+                    Reset(P0 + new Vector3(300f, 0f, 0f), 0f);
+                    yield return Hold(0.4f);
+                    CarInput.TouchThrottle = 1f;
+                    yield return Hold(3f);
+                    CarInput.TouchSteer = 0.5f;
+                    float maxF = 0f; float h0 = car.transform.eulerAngles.y;
+                    yield return Hold(2f, t => maxF = Mathf.Max(maxF, Mathf.Abs(car.DriftAngle)));
+                    float turned = Mathf.Abs(Mathf.DeltaAngle(h0, car.transform.eulerAngles.y));
+                    bool okF = maxF < 12f && turned > 25f && !car.InDrift;
+                    Debug.Log($"[Handling] {(okF ? "PASS" : "FAIL")} grip_corner: turned {turned:F0} deg in 2 s, max slip {maxF:F1} deg, speed {car.SpeedKmh:F0}, drift mode {car.InDrift}");
+                    // G) power-over: full lock + full gas at speed starts a drift without the handbrake
+                    CarInput.TouchSteer = 0f;
+                    yield return Hold(1f);
+                    CarInput.TouchSteer = 1f;
+                    yield return Hold(1.2f);
+                    bool okG = car.InDrift || car.SpeedKmh < 45f;
+                    Debug.Log($"[Handling] {(okG ? "PASS" : "FAIL")} power_over: full lock and gas at {car.SpeedKmh:F0} km/h -> drift {car.InDrift}, angle {car.DriftAngle:F1}");
+                    Reset(P0, 0f);
+                    yield return Hold(0.3f);
+                }
+                car.counterSteerAssist = assist0;
+                Object.Destroy(pad);
+                yield return null;
+            }
+
             // Showroom angles of the car itself (front three-quarter, rear three-quarter, side).
             var rb = car.Body;
             rb.isKinematic = true;

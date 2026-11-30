@@ -68,6 +68,14 @@ namespace DriftKuwait
         public float RearSpin => rearSpin;
         public int GroundedCount { get; private set; }
         public float SteerAngle => steer;
+        /// Drift mode: the slide is held at an angle set by the steering (CarX-style: steer where you want to go,
+        /// the counter-steer is automatic). Turning the wheel firmly the other way swings it into the opposite drift.
+        public bool InDrift { get; private set; }
+        public int DriftSide => driftSide;          // +1 drifting round to the right, -1 to the left
+        public float TargetDriftAngle { get; private set; }
+        [NonSerialized] public int DriftsStarted, Transitions;
+        int driftSide;
+        float driftBlend, transCool, exitT, powerOverT, wheelBase = 2.5f;
         public Rigidbody Body => rb;
 
         public event Action<float, Vector3> OnImpact; // impulse, point
@@ -90,6 +98,7 @@ namespace DriftKuwait
             input = GetComponent<CarInput>();
             if (input == null) input = gameObject.AddComponent<CarInput>();
             groundMask = ~(1 << 2); // everything but Ignore Raycast (the car lives there)
+            if (wheels != null && wheels.Length >= 4) wheelBase = Mathf.Max(1.8f, Mathf.Abs(wheels[0].localMount.z - wheels[2].localMount.z));
             Rpm = idleRpm;
         }
 
@@ -163,6 +172,32 @@ namespace DriftKuwait
             }
             steer = Mathf.MoveTowards(steer, target, (Handbrake ? 420f : 300f) * dt);
 
+            // ---------- Drift mode: when a slide starts, and when it ends ----------
+            {
+                float st = input.Steer;
+                bool canDrift = Gear > 0 && GroundedCount >= 3 && SpeedKmh > 22f;
+                if (!InDrift)
+                {
+                    if (canDrift && input.Handbrake && Mathf.Abs(st) > 0.3f) StartDrift(Mathf.Sign(st));                          // handbrake flick
+                    else if (canDrift && Mathf.Abs(DriftAngle) > 16f && throttle > 0.4f && st * -Mathf.Sign(DriftAngle) > -0.2f) StartDrift(-Mathf.Sign(DriftAngle));   // already sliding, on the gas
+                    else if (canDrift && SpeedKmh > 45f && throttle > 0.85f && Mathf.Abs(st) > 0.85f)                               // full lock + full gas: power-over
+                    { powerOverT += dt; if (powerOverT > 0.3f) StartDrift(Mathf.Sign(st)); }
+                    else powerOverT = 0f;
+                }
+                else
+                {
+                    transCool -= dt;
+                    float into = st * driftSide;
+                    // the wheel turned firmly the other way: swing through into the opposite drift (the S)
+                    if (into < -0.45f && transCool <= 0f) { driftSide = -driftSide; transCool = 0.45f; Transitions++; }
+                    bool letGo = throttle < 0.15f && Mathf.Abs(st) < 0.3f;
+                    exitT = letGo ? exitT + dt : 0f;
+                    if ((SpeedKmh < 16f) || Gear <= 0 || GroundedCount < 2 || (brake > 0.6f && SpeedKmh < 30f)) InDrift = false;
+                    if (exitT > 0.35f && Mathf.Abs(DriftAngle) < 7f) InDrift = false;
+                }
+                driftBlend = Mathf.MoveTowards(driftBlend, InDrift ? 1f : 0f, dt * (InDrift ? 6f : 3f));
+            }
+
             // ---------- Engine ----------
             float ratio = Gear == -1 ? reverseRatio : gears[Gear - 1];
             float rearSurface = Mathf.Abs(fwdSpeed) + rearSpin;
@@ -197,7 +232,7 @@ namespace DriftKuwait
             float driveTotal = engineTorque * throttle * ratio * finalDrive * drivetrainEff / wheelRadius;
             // Slide control: past ~40 degrees the drive eases off (more with more assist), so flooring it holds a big
             // slide instead of spinning the car round. Full power comes back as soon as the angle comes down.
-            if (Gear > 0)
+            if (Gear > 0 && !InDrift)
             {
                 float overA = Mathf.Clamp01((Mathf.Abs(DriftAngle) - 40f) / 35f);
                 driveTotal *= 1f - overA * Mathf.Lerp(0.35f, 0.75f, counterSteerAssist);
@@ -259,6 +294,7 @@ namespace DriftKuwait
                 // Lateral: slip angle -> force, past the peak the grip drops so slides can be held.
                 float alpha = Mathf.Atan2(vLat, Mathf.Max(Mathf.Abs(vLong), 0.6f));
                 float fy = -Mathf.Sin(latC * Mathf.Atan(latB * alpha)) * fMax;
+                fy *= Mathf.Lerp(1f, 0.3f, driftBlend);
                 float lowT = 1f - Mathf.Clamp01(pv.magnitude / 3f);
                 if (lowT > 0f)
                 {
@@ -279,12 +315,14 @@ namespace DriftKuwait
                 float demand = fx;
                 fx = Mathf.Clamp(fx, -fMax, fMax);
                 float latCap = Mathf.Max(Mathf.Sqrt(Mathf.Max(0f, fMax * fMax - fx * fx)), fMax * 0.38f);
+                // traction control while gripping: full gas no longer steals the rear's side grip (straight stays straight)
+                if (!w.front && !InDrift && !Handbrake) latCap = Mathf.Max(latCap, fMax * 0.8f);
                 fy = Mathf.Clamp(fy, -latCap, latCap);
 
                 if (!w.front)
                 {
                     float excess = Mathf.Abs(demand) - fMax;
-                    if (excess > 0f && throttle > 0.1f) spinTarget += excess / Mathf.Max(fMax, 1f) * 9f;
+                    if (excess > 0f && throttle > 0.1f) spinTarget += excess / Mathf.Max(fMax, 1f) * 9f * (InDrift || Handbrake ? 1f : 0.3f);
                 }
 
                 rb.AddForceAtPosition(fwd * fx + right * fy, w.contactPoint + transform.up * 0.12f);
@@ -303,32 +341,56 @@ namespace DriftKuwait
             rearSpin = Mathf.Lerp(rearSpin, spinTarget * 0.5f, 1f - Mathf.Exp(-6f * dt));
             RearSlip = rearSkidSum * 0.5f;
 
-            // ---------- Drift stabiliser (what makes a slide holdable on a phone) ----------
-            if (GroundedCount >= 3 && Gear != -1 && SpeedKmh > 8f && driftT > 0f)
+            // ---------- Drift control: hold the angle, curve the slide, swing through transitions ----------
+            float yawNow = Vector3.Dot(rb.angularVelocity, transform.up);
+            if (driftBlend > 0.01f && GroundedCount >= 3 && Gear > 0)
             {
-                float a = DriftAngle, absA = Mathf.Abs(a);
-                float yawRate = Vector3.Dot(rb.angularVelocity, transform.up);
-                // 1) Damp the yaw rate so the tail swings smoothly instead of snapping into a spin
-                rb.AddTorque(-transform.up * yawRate * Mathf.Lerp(0.6f, 2.4f, counterSteerAssist) * driftT * (Handbrake ? 0.2f : flickT > 0f ? 0.4f : 1f), ForceMode.Acceleration);
-                // 2) Past ~55 degrees the nose is pulled back toward the direction of travel (no spin-outs unless you really mean it)
-                float limit = Mathf.Lerp(66f, 50f, counterSteerAssist);
-                if (absA > limit) rb.AddTorque(transform.up * Mathf.Sign(a) * (absA - limit) * 0.22f, ForceMode.Acceleration);
-                // Spin guard: near the limit, rotation that would open the angle further is braked hard
-                bool opening = yawRate * -Mathf.Sign(a) > 0f;
-                if (opening && absA > limit - 12f)
-                    rb.AddTorque(-transform.up * yawRate * Mathf.Lerp(1.5f, 4f, Mathf.Clamp01((absA - limit + 12f) / 24f)), ForceMode.Acceleration);
-                // 3) Throttle steers the angle: on the gas the tail stays out, off the gas the car straightens
-                if (absA < 42f) rb.AddTorque(-transform.up * Mathf.Sign(a) * (throttle - 0.35f) * 1.1f * driftT, ForceMode.Acceleration);
-                // 4) A committed, on-throttle slide keeps its momentum instead of scrubbing to a stop
-                if (throttle > 0.3f && flatV.sqrMagnitude > 1f)
-                    rb.AddForce(flatV.normalized * throttle * 2.2f * driftT, ForceMode.Acceleration);
+                float st = input.Steer;
+                float into = st * driftSide;
+                // the angle: ~30 deg with the wheel centred, up to ~52 steering into the corner; lifting off shrinks it
+                float mag = Mathf.Lerp(28f, 34f, counterSteerAssist) + Mathf.Max(0f, into) * 20f - Mathf.Max(0f, -into) * 8f;
+                mag *= Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(throttle / 0.35f));
+                if (exitT > 0f) mag *= Mathf.Clamp01(1f - exitT / 0.35f);
+                if (!InDrift) mag = 0f;
+                TargetDriftAngle = -driftSide * mag;   // a drift round to the right has the velocity left of the nose (negative)
+                // the slide's path curves the way she's going: tighter steering into it, straighter steering out
+                float spd = flatV.magnitude;
+                float k = Mathf.Clamp01((into + 0.45f) / 1.45f);
+                float wPath = driftSide * Mathf.Lerp(0.12f, 0.95f, k) * Mathf.Clamp01(spd / 10f) * (InDrift ? 1f : 0.3f);
+                Vector3 vNew = Quaternion.AngleAxis(wPath * Mathf.Rad2Deg * dt, transform.up) * flatV;
+                rb.AddForce((vNew - flatV) * driftBlend, ForceMode.VelocityChange);
+                // yaw: the angle follows its target (d angle / dt = path rate - yaw rate)
+                float err = (TargetDriftAngle - DriftAngle) * Mathf.Deg2Rad;
+                float gain = Mathf.Lerp(3.2f, 5.5f, counterSteerAssist);
+                float yawDes = Mathf.Clamp(wPath - err * gain, -3.4f, 3.4f);
+                rb.AddTorque(transform.up * (yawDes - yawNow) * (1f - Mathf.Exp(-14f * dt)) * driftBlend, ForceMode.VelocityChange);
+                // speed: on the gas the slide carries on; off it, it scrubs down
+                if (spd > 1f)
+                {
+                    if (throttle > 0.3f) rb.AddForce(flatV.normalized * throttle * 2.4f * driftBlend, ForceMode.Acceleration);
+                    else rb.AddForce(-flatV.normalized * 2f * driftBlend, ForceMode.Acceleration);
+                }
+            }
+            // ---------- Grip: stability control (gas on a straight goes straight; turns follow the wheel) ----------
+            if (driftBlend < 0.99f && GroundedCount >= 3 && SpeedKmh > 10f && !Handbrake)
+            {
+                float esc = Mathf.Lerp(0.55f, 1f, counterSteerAssist) * (1f - driftBlend);
+                float spdF = Mathf.Max(1f, Mathf.Abs(fwdSpeed));
+                float yawDes = fwdSpeed * Mathf.Tan(steer * Mathf.Deg2Rad) / wheelBase;
+                yawDes = Mathf.Clamp(yawDes, -9f / spdF, 9f / spdF);   // no more turn than the tyres could give
+                rb.AddTorque(transform.up * (yawDes - yawNow) * (1f - Mathf.Exp(-5f * dt)) * esc, ForceMode.VelocityChange);
+                if (Mathf.Abs(DriftAngle) < 20f)
+                {
+                    Vector3 lat = Vector3.Project(flatV, transform.right);
+                    rb.AddForce(-lat * (1f - Mathf.Exp(-4f * dt)) * esc, ForceMode.VelocityChange);
+                }
             }
 
             // ---------- Handbrake entry ----------
             // Real e-brake entry: locked rears + steering = the car pivots round the front axle. The tyre model alone
             // made it lazy on a phone (no weight transfer feel), so add the rotation a real flick gives, toward the
             // steering, fading out as the angle builds so it hands over to throttle and counter-steer.
-            if (Handbrake && GroundedCount >= 3 && Gear != -1 && SpeedKmh > 15f && Mathf.Abs(input.Steer) > 0.15f)
+            if (!InDrift && Handbrake && GroundedCount >= 3 && Gear != -1 && SpeedKmh > 15f && Mathf.Abs(input.Steer) > 0.15f)
             {
                 float yawRate = Vector3.Dot(rb.angularVelocity, transform.up);
                 float absA = Mathf.Abs(DriftAngle);
@@ -353,6 +415,12 @@ namespace DriftKuwait
 
             // Light downforce keeps it planted over kerbs.
             rb.AddForce(-transform.up * v.sqrMagnitude * 0.6f);
+        }
+
+        void StartDrift(float side)
+        {
+            InDrift = true; driftSide = side >= 0f ? 1 : -1;
+            transCool = 0.3f; exitT = 0f; powerOverT = 0f; DriftsStarted++;
         }
 
         void ApplyAntiRoll(Wheel a, Wheel b)
