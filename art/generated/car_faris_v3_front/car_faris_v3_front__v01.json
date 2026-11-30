@@ -1,0 +1,33 @@
+{
+ "asset_id": "car_faris_v3_front",
+ "version": 1,
+ "spec": "art/prompts/cars_v3_views.json",
+ "prompt": "Studio reference photograph for a 3D model turnaround. Real photograph, not a render.\n\nThe exact same car as in the reference photo (identical body, paint, graphics, wheels, trim and details, nothing redesigned), photographed in the same studio with the same lighting and plain light-grey seamless background, now shown in a straight-on front view at headlight height, the car centred, symmetric. Orthographic-looking long lens, no perspective distortion, no other objects.\n\nDo not include: real car brand logos or names; licence plate text; people; any other car.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [
+  "art/generated/car_faris_v3/car_faris_v3__v01.png"
+ ],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 1657,
+  "input_tokens_details": {
+   "image_tokens": 1536,
+   "text_tokens": 121
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 7145
+ },
+ "seconds": 66.7,
+ "created": "2026-11-30T19:16:23+0300",
+ "qa_status": "in_review"
+}

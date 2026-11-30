@@ -1,0 +1,33 @@
+{
+ "asset_id": "car_abusitta_v3_left",
+ "version": 1,
+ "spec": "art/prompts/cars_v3_views.json",
+ "prompt": "Studio reference photograph for a 3D model turnaround. Real photograph, not a render.\n\nThe exact same car as in the reference photo (identical body, paint, graphics, wheels, trim and details, nothing redesigned), photographed in the same studio with the same lighting and plain light-grey seamless background, now shown in a pure side view of the car's left side (front pointing to the left of the frame), camera at mid-door height, wheels straight, the whole car with margin. Orthographic-looking long lens, no perspective distortion, no other objects.\n\nDo not include: real car brand logos or names; licence plate text; people; any other car.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [
+  "art/generated/car_abusitta_v3/car_abusitta_v3__v01.png"
+ ],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 1676,
+  "input_tokens_details": {
+   "image_tokens": 1536,
+   "text_tokens": 140
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 7164
+ },
+ "seconds": 91.8,
+ "created": "2026-11-30T19:16:48+0300",
+ "qa_status": "in_review"
+}
