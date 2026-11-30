@@ -23,7 +23,7 @@ namespace DriftKuwait.Preview
         const int W = 1920, H = 886;   // iPhone landscape aspect (19.5:9)
         static string OutDir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews"));
 
-        [UnityTest, Timeout(2700000)]
+        [UnityTest, Timeout(4500000)]
         public IEnumerator CaptureScenes()
         {
             Directory.CreateDirectory(OutDir);
@@ -241,6 +241,7 @@ namespace DriftKuwait.Preview
             yield return null;
             var cam = new GameObject("PreviewCam").AddComponent<Camera>();
             cam.fieldOfView = 34f;
+            CrowdSystem.ViewOverride = cam;   // the crowd shows and animates for this camera
             var main = Camera.main;
             if (main != null) { cam.backgroundColor = main.backgroundColor; cam.clearFlags = main.clearFlags; }
             Vector3 c = car.transform.position + Vector3.up * 0.7f;

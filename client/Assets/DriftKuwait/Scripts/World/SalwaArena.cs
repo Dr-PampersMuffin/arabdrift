@@ -103,10 +103,10 @@ namespace DriftKuwait
 
             // ---- rubber: old donuts and S-marks burnt into the ring road, and dark oil drips in the lanes
             var rubber = new MeshKit();
-            for (int d = 0; d < 16; d++)
+            for (int d = 0; d < 9; d++)
             {
                 float r = Random.Range(islandR + 3.5f, R - 3f);
-                float start = Random.Range(0f, Mathf.PI * 2f), len = Random.Range(1.2f, 4.5f);
+                float start = Random.Range(0f, Mathf.PI * 2f), len = Random.Range(0.8f, 2.6f);
                 float wob = Random.Range(0.3f, 1.1f), track = 1.45f;
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -122,7 +122,7 @@ namespace DriftKuwait
                     }
                 }
             }
-            var rmat = TyreFX.ParticleMaterial("M_ArenaRubber", Texture2D.whiteTexture, new Color(0.03f, 0.028f, 0.025f, 0.38f));
+            var rmat = TyreFX.ParticleMaterial("M_ArenaRubber", Texture2D.whiteTexture, new Color(0.03f, 0.028f, 0.025f, 0.22f));
             var rgo = rubber.ToObject("RubberMarks", parent, rmat);
             rgo.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var oil = new MeshKit();

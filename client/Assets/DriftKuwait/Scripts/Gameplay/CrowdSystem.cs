@@ -18,6 +18,8 @@ namespace DriftKuwait
         float share = 1f; bool shadows;
         /// Tests: >= 0 forces every group's excitement (crowd reaction screenshots).
         public static float ForceExcite = -1f;
+        /// Tests and cutscenes: the camera the crowd should show itself to (null = the main camera).
+        public static Camera ViewOverride;
         Light flash; float flashT;
         AudioClip cheer, whistle;
         int groundMask;
@@ -129,8 +131,19 @@ namespace DriftKuwait
 
         void Update()
         {
-            var cam = Camera.main;
-            if (cam == null || player == null) return;
+            var cam = ViewOverride != null ? ViewOverride : Camera.main;
+            if (cam == null) return;
+            if (player == null)
+            {
+                // no car (menus, tests between cars): still show/hide by distance so nobody stays switched off
+                Vector3 c0 = cam.transform.position;
+                foreach (var g in groups)
+                {
+                    bool vis = (g.c - c0).magnitude < 260f;
+                    foreach (var f in g.fans) if (f.s.p.smr.enabled != vis) { f.s.p.smr.enabled = vis; if (f.s.p.prop != null) f.s.p.prop.gameObject.SetActive(vis); }
+                }
+                return;
+            }
             float dt = Time.deltaTime;
             Vector3 pp = player.transform.position;
             Vector3 cp = cam.transform.position;
