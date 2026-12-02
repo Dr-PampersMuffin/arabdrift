@@ -241,13 +241,15 @@ namespace DriftKuwait.Preview
                     if (dmg == null) Debug.LogError("[Damage] FAIL no VehicleDamage on the player car");
                     else
                     {
+                        dmg.Repair();                                                         // start from a straight car (earlier tests bumped it)
+                        int dents0 = dmg.Dents;
                         var shell = car.transform.Find("Body").GetComponentInChildren<MeshFilter>();
                         Vector3[] before = shell.sharedMesh.vertices;
                         Vector3 nose = car.transform.TransformPoint(new Vector3(0.45f, 0.65f, 2.1f));
                         for (int h = 0; h < 3; h++) { dmg.TestHit(nose, 15000f); yield return new WaitForSeconds(0.3f); }
                         Vector3[] after = shell.sharedMesh.vertices;
                         float maxMove = 0f; for (int j = 0; j < after.Length && j < before.Length; j++) maxMove = Mathf.Max(maxMove, (after[j] - before[j]).magnitude);
-                        bool okDent = maxMove > 0.03f && maxMove <= 0.14f && dmg.zone[0] < 0.6f && dmg.Engine < 1f && dmg.Dents == 3;
+                        bool okDent = maxMove > 0.03f && maxMove <= 0.14f && dmg.zone[0] < 0.6f && dmg.Engine < 1f && dmg.Dents - dents0 == 3;
                         Debug.Log($"[Damage] {(okDent ? "PASS" : "FAIL")} dents: deepest {maxMove * 100f:F1} cm, front zone {dmg.zone[0]:F2}, body {dmg.Body:F2}, engine {dmg.Engine:F2}, readable {shell.sharedMesh.isReadable}");
                         var mainCam = Camera.main; var dc = mainCam != null ? mainCam.GetComponent<DriftCamera>() : null;
                         if (dc != null) dc.enabled = false;
@@ -482,6 +484,8 @@ namespace DriftKuwait.Preview
                 foreach (var sc in cases)
                 {
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -300f), Quaternion.identity);
+                    var twS = car.GetComponent<TyreWear>(); if (twS != null) twS.Refit();          // each case on fresh tyres (wear from earlier tests would skew it)
+                    var dmS = car.GetComponent<VehicleDamage>(); if (dmS != null) dmS.Repair();
                     rb.linearVelocity = car.transform.forward * (sc.startKmh / 3.6f); rb.angularVelocity = Vector3.zero;
                     CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f; CarInput.TouchHandbrake = false; CarInput.TouchBrake = 0f;
                     for (int k = 0; k < 10; k++) yield return new WaitForFixedUpdate();

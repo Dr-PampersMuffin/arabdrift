@@ -346,7 +346,7 @@ namespace DriftKuwait
         {
             var p = UIKit.Panel(safe, "Condition", new Color(0.035f, 0.06f, 0.11f, 0.7f), "hud/panel");
             condRoot = p.rectTransform;
-            UIKit.Place(condRoot, new Vector2(0f, 1f), new Vector2(156f, -226f), new Vector2(250f, 128f));
+            UIKit.Place(condRoot, new Vector2(0f, 1f), new Vector2(156f, -226f), new Vector2(320f, 128f));
             bodyImg = UIKit.Img(p.transform, "Body", null, new Color(0.75f, 0.75f, 0.72f, 0.9f));
             UIKit.Place(bodyImg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-34f, 0f), new Vector2(46f, 100f));
             tyreImg = new Image[4];
@@ -357,9 +357,9 @@ namespace DriftKuwait
                 UIKit.Place(tyreImg[i].rectTransform, new Vector2(1f, 0.5f), at[i], new Vector2(14f, 30f));
             }
             bodyTxt = UIKit.Label(p.transform, "Pct", "100%", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Digital, false);
-            UIKit.Place(bodyTxt.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 18f), new Vector2(120f, 44f));
+            UIKit.Place(bodyTxt.rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, 20f), new Vector2(150f, 48f));
             var lbl = UIKit.Label(p.transform, "L", "حالة السيارة", 26, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, UIKit.Arabic);
-            UIKit.Place(lbl.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, -26f), new Vector2(130f, 36f));
+            UIKit.Place(lbl.rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, -28f), new Vector2(170f, 38f));
         }
 
         void UpdateCondition()

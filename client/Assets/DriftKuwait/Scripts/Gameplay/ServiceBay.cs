@@ -68,6 +68,10 @@ namespace DriftKuwait
             Physics.SyncTransforms();
             // a fixed shot from the corner of the bay
             var cam = flow.driftCam; cam.enabled = false;
+            var hud = Object.FindAnyObjectByType<DriveHUD>();
+            var hudCanvas = hud != null ? hud.GetComponentInParent<Canvas>() : null;
+            if (hudCanvas != null) hudCanvas.enabled = false;                       // no wheel and pedals over the workshop
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f; CarInput.TouchBrake = 0f; CarInput.TouchHandbrake = false;
             var camT = cam.transform;
             camT.position = lift + new Vector3(3.4f, 2.1f, -3.6f);
             camT.LookAt(lift + Vector3.up * 0.8f);
@@ -126,6 +130,7 @@ namespace DriftKuwait
             Physics.SyncTransforms();
             rb.isKinematic = false; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
             cam.enabled = true;
+            if (hudCanvas != null) hudCanvas.enabled = true;
             busy = false; Servicing = false; cooldown = 6f;
         }
     }
