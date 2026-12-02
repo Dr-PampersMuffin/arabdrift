@@ -33,6 +33,16 @@ namespace DriftKuwait
         {
             car = GetComponent<DriftCarController>();
             sampleRate = AudioSettings.outputSampleRate;
+            // Live synthesised engines (EngineVoice): the deep six, the V8 monster, the deep four
+            if (EngineVoice.TryGet(engineSet, out var prof))
+            {
+                voice = new EngineVoice(prof, sampleRate);
+                var vclip = AudioClip.Create("EngineVoice_" + engineSet, sampleRate, 1, sampleRate, true, d => voice.Render(d, 1, aRpm, aLoad, aBoost, aCut));
+                synthSource = MakeSource(vclip, true, 0.95f);
+                ClipKeys = new string[0];
+                AttachExtras();
+                return;
+            }
             string set = string.IsNullOrEmpty(engineSet) || Resources.Load<AudioClip>("DriftKuwait/Audio/" + engineSet + "_idle") == null ? "shaheen" : engineSet;
             ClipKeys = new string[ClipRpmKeys.Length];
             for (int i = 0; i < ClipKeys.Length; i++) ClipKeys[i] = set + "_" + ClipRpmKeys[i];
@@ -75,6 +85,14 @@ namespace DriftKuwait
                 synthSource = MakeSource(clip, true, 0.9f);
             }
 
+            AttachExtras();
+        }
+
+        EngineVoice voice;
+
+        /// Blow-off valve and gearbox clunk, shared by every engine type.
+        void AttachExtras()
+        {
             var bo = Resources.Load<AudioClip>("DriftKuwait/Audio/shaheen_blowoff");
             if (bo != null) blowoff = MakeSource(bo, false, 0.8f);
             // Manual shifts: a gearbox clunk, and a blow-off on the way up
