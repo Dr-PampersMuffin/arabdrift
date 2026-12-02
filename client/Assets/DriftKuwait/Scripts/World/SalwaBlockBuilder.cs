@@ -94,6 +94,7 @@ namespace DriftKuwait
             roads.Clear(); plazas.Clear(); islands.Clear();
             var root = new GameObject("Salwa").transform;
             root.SetParent(parent, false);
+            buildRoot = root; workshopBuilt = false; arenaBuilt = false;
 
             houseKits = new MeshKit[HousePalette.Length];
             for (int i = 0; i < houseKits.Length; i++) houseKits[i] = new MeshKit();
@@ -343,6 +344,7 @@ namespace DriftKuwait
             // Neighbourhood landmarks on two blocks by the avenue: the mosque, and a row of shops with a baqala
             if (!mosqueBuilt && r.Contains(-50f, -120f, 0f)) { mosqueBuilt = true; Mosque(slab, h); return; }
             if (!shopsBuilt && r.Contains(50f, -120f, 0f)) { shopsBuilt = true; Shops(slab, h); return; }
+            if (!workshopBuilt && r.Contains(60f, 40f, 0f)) { workshopBuilt = true; Workshop(slab, h, buildRoot); return; }
 
             var inner = slab.Shrink(2.5f);
             bool alongX = inner.W >= inner.D;
@@ -370,6 +372,7 @@ namespace DriftKuwait
         }
 
         static bool mosqueBuilt, shopsBuilt;
+        static Transform buildRoot;
         static MeshKit mosqueKit, shopKit, domeKit;
         static Texture2D mosqueTex, shopTex;
 

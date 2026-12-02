@@ -275,6 +275,35 @@ namespace DriftKuwait.Preview
                 }
                 Object.Destroy(pad);
                 yield return null;
+
+                // ---- the workshop: dent the car, wear the tyres, roll into the lift bay, pay for everything, roll out fixed
+                if (ServiceBay.Instance != null)
+                {
+                    var dmg2 = car.GetComponent<VehicleDamage>(); var tw2 = car.GetComponent<TyreWear>();
+                    if (dmg2 != null) dmg2.TestHit(car.transform.TransformPoint(new Vector3(0.4f, 0.6f, 2.1f)), 16000f);
+                    if (tw2 != null) { tw2.health[2] = 0.2f; tw2.health[3] = 0.5f; }
+                    long cash0 = Wallet.Cash;
+                    int price = ServiceBay.BodyPrice(dmg2) + ServiceBay.TyrePrice(tw2);
+                    car.Body.isKinematic = false;
+                    car.transform.SetPositionAndRotation(SalwaBlockBuilder.WorkshopLift + new Vector3(0f, 0.6f, -1.5f), Quaternion.LookRotation(Vector3.forward));
+                    car.Body.linearVelocity = Vector3.zero; Physics.SyncTransforms();
+                    float tw0 = Time.time;
+                    while (ServicePanel.Pending == null && Time.time - tw0 < 6f) yield return null;
+                    bool opened = ServicePanel.Pending != null;
+                    yield return new WaitForSeconds(0.5f);
+                    Capture("66_workshop_bill");
+                    ServicePanel.Pending?.Invoke(0);
+                    yield return new WaitForSeconds(1.6f);
+                    Capture("67_workshop_lift");
+                    float tw1 = Time.time;
+                    while (ServiceBay.Servicing && Time.time - tw1 < 15f) yield return null;
+                    yield return new WaitForSeconds(0.5f);
+                    bool okW = opened && !ServiceBay.Servicing && (dmg2 == null || dmg2.Body > 0.999f) && (tw2 == null || tw2.Stage(2) == 0)
+                               && Wallet.Cash == cash0 - price && price > 0 && Vector3.Distance(car.transform.position, SalwaBlockBuilder.WorkshopExit) < 3f;
+                    Debug.Log($"[Damage] {(okW ? "PASS" : "FAIL")} workshop: bill opened {opened}, price {price}, paid {cash0 - Wallet.Cash}, body {(dmg2 != null ? dmg2.Body : 1f):F2}, car at exit {Vector3.Distance(car.transform.position, SalwaBlockBuilder.WorkshopExit):F1} m");
+                    Capture("68_workshop_out");
+                    Wallet.Add(price, 0);
+                }
             }
 
             // Showroom angles of the car itself (front three-quarter, rear three-quarter, side).
