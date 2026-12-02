@@ -1006,9 +1006,11 @@ namespace DriftKuwait
                 wm.SetTextureOffset("_BumpMap", new Vector2(0f, -0.14f / 2.6f));
                 wallKit.ToObject("BoundaryWalls", village, wm);
             }
-            var gf = grimeFoot.ToObject("GrimeFoot", village, TyreFX.ParticleMaterial("M_GrimeFoot", GrimeTex(false), new Color(0.32f, 0.26f, 0.19f, 0.55f)));
+            var gfm = TyreFX.ParticleMaterial("M_GrimeFoot", GrimeTex(false), new Color(0.30f, 0.24f, 0.17f, 0.7f)); gfm.SetFloat("_Cull", 0f);
+            var gsm = TyreFX.ParticleMaterial("M_GrimeStreak", GrimeTex(true), new Color(0.24f, 0.21f, 0.18f, 0.55f)); gsm.SetFloat("_Cull", 0f);
+            var gf = grimeFoot.ToObject("GrimeFoot", village, gfm);
             gf.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var gs = grimeStreak.ToObject("GrimeStreaks", village, TyreFX.ParticleMaterial("M_GrimeStreak", GrimeTex(true), new Color(0.26f, 0.23f, 0.20f, 0.42f)));
+            var gs = grimeStreak.ToObject("GrimeStreaks", village, gsm);
             gs.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             for (int i = 0; i < gatePhotoKits.Length; i++)
                 if (gateTex[i] != null)
