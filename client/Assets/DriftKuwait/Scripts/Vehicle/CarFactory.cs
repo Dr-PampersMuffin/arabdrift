@@ -407,6 +407,12 @@ namespace DriftKuwait
         MaterialPropertyBlock mpb;
         bool lastNight = true;
 
+        readonly HashSet<Renderer> broken = new HashSet<Renderer>();
+        /// A smashed lamp stays dark (VehicleDamage); the garage fits new ones.
+        public void Break(Renderer r) { if (r != null && broken.Add(r)) { r.enabled = false; foreach (var b in beams) if (b != null && Vector3.Distance(b.transform.position, r.transform.position) < 0.6f) b.intensity *= 0.15f; } }
+        public void FixAll() { broken.Clear(); lastNight = !NightMode; }
+        public bool IsBroken(Renderer r) => broken.Contains(r);
+
         void Start() { car = GetComponent<DriftCarController>(); input = GetComponent<CarInput>(); mpb = new MaterialPropertyBlock(); lastNight = !NightMode; }
 
         void Update()
@@ -417,7 +423,7 @@ namespace DriftKuwait
             foreach (var r in tail)
             {
                 if (r == null) continue;
-                r.enabled = k > 0f;
+                r.enabled = k > 0f && !broken.Contains(r);
                 r.GetPropertyBlock(mpb);
                 mpb.SetColor("_BaseColor", new Color(4f, 0.25f, 0.12f, k));
                 r.SetPropertyBlock(mpb);
@@ -429,7 +435,7 @@ namespace DriftKuwait
                 foreach (var h in head)
                 {
                     if (h == null) continue;
-                    h.enabled = NightMode;
+                    h.enabled = NightMode && !broken.Contains(h);
                     h.GetPropertyBlock(mpb);
                     mpb.SetColor("_BaseColor", new Color(3.2f, 3f, 2.6f, 0.9f));
                     h.SetPropertyBlock(mpb);

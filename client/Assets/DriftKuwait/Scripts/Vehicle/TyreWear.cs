@@ -19,6 +19,11 @@ namespace DriftKuwait
         bool warned;
 
         public float Heat(int i) => heat[i];
+        public float Health(int i) => health[i];
+
+        /// Five stages per tyre: 0 new, 1 worn, 2 heavily worn, 3 damaged, 4 failed (blown).
+        public int Stage(int i) => blown[i] ? 4 : health[i] > 0.8f ? 0 : health[i] > 0.55f ? 1 : health[i] > 0.25f ? 2 : 3;
+        public static readonly string[] StageAr = { "جديد", "مستهلك", "مستهلك جداً", "تالف", "منفجر" };
         public bool Blown(int i) => blown[i];
 
         void Awake() { Current = this; }
@@ -105,10 +110,21 @@ namespace DriftKuwait
             for (int i = 0; i < car.wheels.Length && i < 4; i++)
             {
                 var w = car.wheels[i];
-                if (w.front) continue;
                 bool sandy = w.surface != null && w.surface.GetComponent<SurfaceType>() is SurfaceType st && st.grip < 0.8f;
+                if (w.front)
+                {
+                    // fronts only scrub: slow heat, slow wear, never blow
+                    float fw = w.grounded && !sandy ? w.skid * 0.03f : 0f;
+                    heat[i] = Mathf.Clamp01(heat[i] + fw * dt - 0.06f * dt);
+                    health[i] = Mathf.Max(0.05f, health[i] - fw * 0.02f * dt);
+                    w.gripMul = Mathf.Lerp(1f, 0.85f, 1f - health[i]);
+                    continue;
+                }
                 // heating: wheelspin cooks the rubber fastest; a slide heats it too; rolling and air cool it
                 float work = w.grounded && !sandy ? spin * 0.22f + w.skid * 0.07f : 0f;
+                // every slide takes a little rubber off (about five minutes of hard drifting wears a set out),
+                // a hot tyre goes much faster (below)
+                if (work > 0f) health[i] = Mathf.Max(0f, health[i] - work * 0.012f * dt);
                 heat[i] = Mathf.Clamp01(heat[i] + work * dt - (0.05f + car.SpeedKmh * 0.0008f) * dt * (work < 0.02f ? 1f : 0.3f));
                 // wear only once the tyre is really hot (a long burnout or a very long slide)
                 if (heat[i] > 0.8f && work > 0.05f) health[i] = Mathf.Max(0f, health[i] - (heat[i] - 0.75f) * work * 0.55f * dt);

@@ -230,6 +230,49 @@ namespace DriftKuwait.Preview
                     yield return Hold(0.3f);
                 }
                 car.counterSteerAssist = assist0;
+
+                // ---- damage and tyres: dents, zones, engine power, broken lamps, the five tyre stages, the garage fix
+                {
+                    Reset(P0, 0f);
+                    car.Body.isKinematic = true;
+                    yield return null;
+                    var dmg = car.GetComponent<VehicleDamage>();
+                    var twd = car.GetComponent<TyreWear>();
+                    if (dmg == null) Debug.LogError("[Damage] FAIL no VehicleDamage on the player car");
+                    else
+                    {
+                        var shell = car.transform.Find("Body").GetComponentInChildren<MeshFilter>();
+                        Vector3[] before = shell.sharedMesh.vertices;
+                        Vector3 nose = car.transform.TransformPoint(new Vector3(0.45f, 0.65f, 2.1f));
+                        for (int h = 0; h < 3; h++) { dmg.TestHit(nose, 15000f); yield return new WaitForSeconds(0.3f); }
+                        Vector3[] after = shell.sharedMesh.vertices;
+                        float maxMove = 0f; for (int j = 0; j < after.Length && j < before.Length; j++) maxMove = Mathf.Max(maxMove, (after[j] - before[j]).magnitude);
+                        bool okDent = maxMove > 0.03f && maxMove <= 0.14f && dmg.zone[0] < 0.6f && dmg.Engine < 1f && dmg.Dents == 3;
+                        Debug.Log($"[Damage] {(okDent ? "PASS" : "FAIL")} dents: deepest {maxMove * 100f:F1} cm, front zone {dmg.zone[0]:F2}, body {dmg.Body:F2}, engine {dmg.Engine:F2}, readable {shell.sharedMesh.isReadable}");
+                        var mainCam = Camera.main; var dc = mainCam != null ? mainCam.GetComponent<DriftCamera>() : null;
+                        if (dc != null) dc.enabled = false;
+                        if (mainCam != null) { mainCam.transform.position = car.transform.TransformPoint(new Vector3(2.6f, 1.1f, 4.2f)); mainCam.transform.LookAt(nose); }
+                        yield return new WaitForSeconds(0.2f);
+                        Capture("64_damage_front");
+                        if (dc != null) dc.enabled = true;
+                        dmg.Repair();
+                        Vector3[] fixedV = shell.sharedMesh.vertices; float back = 0f;
+                        for (int j = 0; j < fixedV.Length && j < before.Length; j++) back = Mathf.Max(back, (fixedV[j] - before[j]).magnitude);
+                        bool okFix = back < 1e-4f && dmg.Body > 0.999f;
+                        Debug.Log($"[Damage] {(okFix ? "PASS" : "FAIL")} repair: leftover {back * 1000f:F2} mm, body {dmg.Body:F2}");
+                    }
+                    if (twd != null)
+                    {
+                        int[] want = { 0, 1, 2, 3 }; float[] hp = { 0.95f, 0.7f, 0.4f, 0.1f }; bool okSt = true;
+                        for (int i = 0; i < 4; i++) { twd.health[i] = hp[i]; okSt &= twd.Stage(i) == want[i]; }
+                        yield return new WaitForSeconds(0.3f);
+                        Capture("65_condition_hud");
+                        twd.Refit();
+                        okSt &= twd.Stage(0) == 0 && twd.Stage(3) == 0;
+                        Debug.Log($"[Damage] {(okSt ? "PASS" : "FAIL")} tyre stages and refit");
+                    }
+                    car.Body.isKinematic = false;
+                }
                 Object.Destroy(pad);
                 yield return null;
             }

@@ -18,7 +18,7 @@ public class DKAssetPostprocessor : AssetPostprocessor
         mi.importTangents = ModelImporterTangents.CalculateMikk;
         mi.globalScale = 1f;
         mi.useFileScale = false;
-        mi.isReadable = false;
+        mi.isReadable = true;    // VehicleDamage dents the player's own copy of the body mesh
         mi.addCollider = false;
         mi.meshCompression = ModelImporterMeshCompression.Off;
         mi.importAnimation = false;

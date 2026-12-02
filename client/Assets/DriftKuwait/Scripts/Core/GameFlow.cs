@@ -182,6 +182,7 @@ namespace DriftKuwait
             if (car.GetComponent<DriftFX>() == null) car.AddComponent<DriftFX>();   // flames, sparks, tyre scream
             if (car.GetComponent<StuckGuard>() == null) car.AddComponent<StuckGuard>();   // never stay stuck
             if (car.GetComponent<TyreWear>() == null) car.AddComponent<TyreWear>();   // hot, shredded and blown tyres
+            if (car.GetComponent<VehicleDamage>() == null) car.AddComponent<VehicleDamage>();   // dents, broken lamps, lost power
             driftCam.target = car.GetComponent<Rigidbody>();
             driftCam.enabled = true;
             worldCam.enabled = true;

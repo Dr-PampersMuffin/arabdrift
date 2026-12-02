@@ -58,6 +58,7 @@ namespace DriftKuwait
             h.BuildMinimap(safe);
             h.BuildControls(safe);
             h.BuildGauge(safe);
+            h.BuildCondition(safe);
             scorer.OnCallout += h.Pop;
             return h;
         }
@@ -336,6 +337,59 @@ namespace DriftKuwait
             UIKit.Stretch(gearTxt.rectTransform);
         }
 
+        // ---------------- car condition: four tyres on a little top-down car, and the body ----------------
+        Image[] tyreImg; Image bodyImg; Text bodyTxt; RectTransform condRoot;
+        int[] lastStage = { 0, 0, 0, 0 }; float lastBody = 1f;
+        static readonly Color[] StageCol = { new Color(0.45f, 0.85f, 0.45f), new Color(0.85f, 0.85f, 0.35f), new Color(1f, 0.6f, 0.2f), new Color(0.95f, 0.25f, 0.2f), new Color(0.5f, 0.05f, 0.05f) };
+
+        void BuildCondition(RectTransform safe)
+        {
+            var p = UIKit.Panel(safe, "Condition", new Color(0.035f, 0.06f, 0.11f, 0.7f), "hud/panel");
+            condRoot = p.rectTransform;
+            UIKit.Place(condRoot, new Vector2(0f, 1f), new Vector2(156f, -226f), new Vector2(250f, 128f));
+            bodyImg = UIKit.Img(p.transform, "Body", null, new Color(0.75f, 0.75f, 0.72f, 0.9f));
+            UIKit.Place(bodyImg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-34f, 0f), new Vector2(46f, 100f));
+            tyreImg = new Image[4];
+            Vector2[] at = { new Vector2(-66f, 30f), new Vector2(-2f, 30f), new Vector2(-66f, -30f), new Vector2(-2f, -30f) };   // FL FR RL RR (car points up)
+            for (int i = 0; i < 4; i++)
+            {
+                tyreImg[i] = UIKit.Img(p.transform, "Tyre" + i, null, StageCol[0]);
+                UIKit.Place(tyreImg[i].rectTransform, new Vector2(1f, 0.5f), at[i], new Vector2(14f, 30f));
+            }
+            bodyTxt = UIKit.Label(p.transform, "Pct", "100%", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Digital, false);
+            UIKit.Place(bodyTxt.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 18f), new Vector2(120f, 44f));
+            var lbl = UIKit.Label(p.transform, "L", "حالة السيارة", 26, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, UIKit.Arabic);
+            UIKit.Place(lbl.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, -26f), new Vector2(130f, 36f));
+        }
+
+        void UpdateCondition()
+        {
+            if (tyreImg == null) return;
+            var tw = TyreWear.Current; var dmg = VehicleDamage.Current;
+            if (tw != null)
+                for (int i = 0; i < 4; i++)
+                {
+                    int st = tw.Stage(i);
+                    var c = StageCol[st];
+                    if (st >= 3) c.a = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * 5f));   // flashing when damaged / blown
+                    tyreImg[i].color = c;
+                    if (st > lastStage[i] && st >= 2)
+                    {
+                        string side = i < 2 ? "الأمامي" : "الخلفي";
+                        flow?.Toast(st == 4 ? "انفجر الكفر " + side + " .. روح الكراج" : st == 3 ? "الكفر " + side + " تالف .. بدّله بالكراج" : "الكفر " + side + " مستهلك");
+                    }
+                    lastStage[i] = st;
+                }
+            if (dmg != null)
+            {
+                float b = dmg.Body;
+                bodyImg.color = Color.Lerp(new Color(0.95f, 0.25f, 0.2f, 0.9f), new Color(0.75f, 0.75f, 0.72f, 0.9f), Mathf.Clamp01((b - 0.3f) / 0.7f));
+                bodyTxt.text = Mathf.RoundToInt(b * 100f) + "%";
+                if (b < 0.5f && lastBody >= 0.5f) flow?.Toast("السيارة متضررة .. صلّحها بالكراج");
+                lastBody = b;
+            }
+        }
+
         // ---------------- runtime ----------------
         void Update()
         {
@@ -417,6 +471,7 @@ namespace DriftKuwait
 
         void LateUpdate()
         {
+            UpdateCondition();
             if (car == null || mapCam == null) return;
             var p = car.transform.position;
             mapCam.transform.position = p + Vector3.up * 150f;
