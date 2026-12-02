@@ -48,22 +48,27 @@ namespace DriftKuwait
                 case "cobra":   // fitted to a supercharged 4.6 V8 (Terminator Cobra) recording, 1.7 dB spectral match
                     p = Cobra();
                     return true;
-                case "cobra_deep":    // سكاي لاين: the same family, lower and lumpier, a lighter blower, echo off the walls
-                    p = Cobra(); p.pitch = 0.85f; p.lope = 0.35f; p.whineLevel = 0.03f; p.formants = new[] { (520f, 1.2f, 0.45f), (100f, 0.8f, 1.3f), (52f, 1.0f, 0.9f) };
+                // The other cars: the Cobra's depth (tone curve, pipe boom, saturation) on their own engine types,
+                // so each one has its own firing rhythm, plus a slap-back echo off the walls.
+                case "cobra_deep":    // سكاي لاين: a deep straight-six howl
+                    p = Cobra(); p.bandAmp = null; p.bandRpm = null; p.amp = Deep6; p.firingOrder = 3f; p.pitch = 0.9f; p.lope = 0.3f;
+                    p.whineLevel = 0f; p.formants = new[] { (520f, 1.2f, 0.45f), (100f, 0.8f, 1.3f), (52f, 1.0f, 0.9f) };
                     p.echoMs = 95f; p.echoMix = 0.28f; p.echoFb = 0.25f;
                     return true;
-                case "cobra_light":   // زيد: higher and crisper, quicker revving
-                    p = Cobra(); p.pitch = 1.08f; p.lowpassHz = 4200f; p.drive = 1.8f; p.whineLevel = 0.04f;
-                    p.echoMs = 75f; p.echoMix = 0.22f; p.echoFb = 0.2f;
+                case "cobra_light":   // زيد: a high-revving straight-six scream, bright and quick
+                    p = Cobra(); p.bandAmp = null; p.bandRpm = null; p.amp = Deep6; p.firingOrder = 3f; p.pitch = 1.15f; p.lowpassHz = 5200f;
+                    p.drive = 2.0f; p.lope = 0.1f; p.whineLevel = 0f; p.formants = new[] { (700f, 1.4f, 0.6f), (140f, 1f, 0.8f) };
+                    p.echoMs = 70f; p.echoMix = 0.2f; p.echoFb = 0.18f;
                     return true;
-                case "cobra_turbo":   // سوبرا: the Cobra growl with a turbo whistle instead of the blower
-                    p = Cobra(); p.pitch = 0.95f; p.whineLevel = 0f; p.whistle = 1f;
+                case "cobra_turbo":   // سوبرا: a turbo six, smooth growl under a loud spooling whistle
+                    p = Cobra(); p.bandAmp = null; p.bandRpm = null; p.amp = Deep6; p.firingOrder = 3f; p.pitch = 1.0f; p.lope = 0.08f;
+                    p.whineLevel = 0f; p.whistle = 2.2f; p.lowpassHz = 3800f; p.formants = new[] { (600f, 1.2f, 0.5f), (120f, 0.9f, 1.0f) };
                     p.echoMs = 85f; p.echoMix = 0.25f; p.echoFb = 0.22f;
                     return true;
-                case "cobra_truck":   // هيليكس: the deepest, like a big truck with huge headers
-                    p = Cobra(); p.pitch = 0.72f; p.lope = 0.45f; p.lowpassHz = 2400f; p.drive = 1.9f; p.whineLevel = 0.02f;
-                    p.formants = new[] { (480f, 1.2f, 0.4f), (90f, 0.8f, 1.4f), (45f, 1.0f, 1.0f) };
-                    p.echoMs = 120f; p.echoMix = 0.3f; p.echoFb = 0.3f;
+                case "cobra_truck":   // هيليكس: a big lumpy four, the deepest, like a truck on huge headers
+                    p = Cobra(); p.bandAmp = null; p.bandRpm = null; p.amp = Four; p.firingOrder = 2f; p.pitch = 0.75f; p.lope = 0.5f;
+                    p.lowpassHz = 2200f; p.drive = 2.1f; p.whineLevel = 0f; p.formants = new[] { (420f, 1.2f, 0.4f), (85f, 0.8f, 1.5f), (42f, 1.0f, 1.1f) };
+                    p.echoMs = 125f; p.echoMix = 0.32f; p.echoFb = 0.32f;
                     return true;
                 case "deep4":
                     p = new Profile { amp = Four, firingOrder = 2f, formants = new[] { (90f, 2.5f, 1.3f), (240f, 3f, 0.7f) }, drive = 2.8f, lope = 0.25f, crackle = 0.7f, norm = 0.31f };
@@ -231,7 +236,7 @@ namespace DriftKuwait
                 if (prof.whistle > 0f && boost > 0.05f)
                 {
                     whistlePh += (1800f + boost * 3200f) / sr; if (whistlePh > 1f) whistlePh -= 1f;
-                    y += sinTab[(int)(whistlePh * N) & (N - 1)] * 0.06f * boost * smLoad * prof.whistle;
+                    y += sinTab[(int)(whistlePh * N) & (N - 1)] * 0.06f * boost * smLoad * prof.whistle / Mathf.Max(prof.norm, 0.05f) * 0.5f;
                 }
 
                 if (prof.whineRatio > 0f)
