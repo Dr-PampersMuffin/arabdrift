@@ -23,7 +23,14 @@ namespace DriftKuwait
             public float whineRatio, whineLevel;   // supercharger whine: pitch = crank speed x ratio
             public float rough;                    // random amplitude flutter (combustion roughness)
             public float lowpassHz = 0f;           // overall top-end roll-off (0 = off)
+            public float pitch = 1f;               // <1 = a bigger, lower-revving voice for the same rpm
+            public float echoMs, echoMix, echoFb;  // slap-back echo off the walls and villas
         }
+
+        /// The measured Cobra V8, the family every car's voice is built from.
+        static Profile Cobra() => new Profile { amp = CobraHigh, bandRpm = new[] { 1400f, 3300f, 5500f }, bandAmp = new[] { CobraLow, CobraMid, CobraHigh },
+            eqF = CobraEqF, eqDb = CobraEqDb, firingOrder = 4f, formants = new[] { (560f, 1.2f, 0.5f), (110f, 0.8f, 1.2f), (55f, 1.0f, 0.6f) },
+            drive = 1.6f, lope = 0.2f, crackle = 0.9f, noise = 0.2f, whineRatio = 16.5f, whineLevel = 0.06f, rough = 0.25f, lowpassHz = 3200f, norm = 0.3f, level = 0.8f };
 
         public static bool TryGet(string key, out Profile p)
         {
@@ -39,9 +46,24 @@ namespace DriftKuwait
                     p = new Profile { amp = V8, firingOrder = 4f, formants = new[] { (75f, 2f, 1.8f), (160f, 3f, 1.0f), (420f, 4f, 0.3f) }, drive = 3.0f, lope = 0.45f, crackle = 0.9f, norm = 0.245f };
                     return true;
                 case "cobra":   // fitted to a supercharged 4.6 V8 (Terminator Cobra) recording, 1.7 dB spectral match
-                    p = new Profile { amp = CobraHigh, bandRpm = new[] { 1400f, 3300f, 5500f }, bandAmp = new[] { CobraLow, CobraMid, CobraHigh },
-                                      eqF = CobraEqF, eqDb = CobraEqDb, firingOrder = 4f, formants = new[] { (560f, 1.2f, 0.5f), (110f, 0.8f, 1.2f), (55f, 1.0f, 0.6f) },
-                                      drive = 1.6f, lope = 0.2f, crackle = 0.9f, noise = 0.2f, whineRatio = 16.5f, whineLevel = 0.06f, rough = 0.25f, lowpassHz = 3200f, norm = 0.3f, level = 0.8f };
+                    p = Cobra();
+                    return true;
+                case "cobra_deep":    // سكاي لاين: the same family, lower and lumpier, a lighter blower, echo off the walls
+                    p = Cobra(); p.pitch = 0.85f; p.lope = 0.35f; p.whineLevel = 0.03f; p.formants = new[] { (520f, 1.2f, 0.45f), (100f, 0.8f, 1.3f), (52f, 1.0f, 0.9f) };
+                    p.echoMs = 95f; p.echoMix = 0.28f; p.echoFb = 0.25f;
+                    return true;
+                case "cobra_light":   // زيد: higher and crisper, quicker revving
+                    p = Cobra(); p.pitch = 1.08f; p.lowpassHz = 4200f; p.drive = 1.8f; p.whineLevel = 0.04f;
+                    p.echoMs = 75f; p.echoMix = 0.22f; p.echoFb = 0.2f;
+                    return true;
+                case "cobra_turbo":   // سوبرا: the Cobra growl with a turbo whistle instead of the blower
+                    p = Cobra(); p.pitch = 0.95f; p.whineLevel = 0f; p.whistle = 1f;
+                    p.echoMs = 85f; p.echoMix = 0.25f; p.echoFb = 0.22f;
+                    return true;
+                case "cobra_truck":   // هيليكس: the deepest, like a big truck with huge headers
+                    p = Cobra(); p.pitch = 0.72f; p.lope = 0.45f; p.lowpassHz = 2400f; p.drive = 1.9f; p.whineLevel = 0.02f;
+                    p.formants = new[] { (480f, 1.2f, 0.4f), (90f, 0.8f, 1.4f), (45f, 1.0f, 1.0f) };
+                    p.echoMs = 120f; p.echoMix = 0.3f; p.echoFb = 0.3f;
                     return true;
                 case "deep4":
                     p = new Profile { amp = Four, firingOrder = 2f, formants = new[] { (90f, 2.5f, 1.3f), (240f, 3f, 0.7f) }, drive = 2.8f, lope = 0.25f, crackle = 0.7f, norm = 0.31f };
@@ -77,6 +99,7 @@ namespace DriftKuwait
         readonly float[] sinTab = new float[N];
         float[][] tOn, tOff;     // per rev band (one band when the profile has a single order set)
         float roughLp, lpState, lpK;
+        float[] echo; int echoPos;
         readonly Profile prof;
         readonly int sr;
         // biquad state per formant
@@ -125,6 +148,7 @@ namespace DriftKuwait
             }
             for (int b = 0; b < nb; b++) for (int k = 0; k < N; k++) { tOn[b][k] /= mOn; tOff[b][k] /= mOn; }
             lpK = p.lowpassHz > 0f ? 1f - Mathf.Exp(-2f * Mathf.PI * p.lowpassHz / sr) : 1f;
+            if (p.echoMs > 0f && p.echoMix > 0f) echo = new float[Mathf.Max(1, (int)(p.echoMs * 0.001f * sr))];
 
             int m = p.formants.Length;
             b0 = new float[m]; b1 = new float[m]; b2 = new float[m]; a1 = new float[m]; a2 = new float[m]; z1 = new float[m]; z2 = new float[m];
@@ -151,7 +175,7 @@ namespace DriftKuwait
             {
                 smRpm += (rpm - smRpm) * 0.002f;
                 smLoad += (load - smLoad) * 0.0015f;
-                float f = smRpm / 120f;                               // one cycle = two crank turns
+                float f = smRpm * prof.pitch / 120f;                  // one cycle = two crank turns
                 phase += f / sr;
                 if (phase >= 1.0) { phase -= 1.0; cycleTarget = 1f + Rand() * 0.12f; }
                 cycleGain += (cycleTarget - cycleGain) * 0.01f;
@@ -212,11 +236,18 @@ namespace DriftKuwait
 
                 if (prof.whineRatio > 0f)
                 {
-                    whinePh += smRpm / 60f * prof.whineRatio / sr; if (whinePh > 1f) whinePh -= 1f;
+                    whinePh += smRpm * prof.pitch / 60f * prof.whineRatio / sr; if (whinePh > 1f) whinePh -= 1f;
                     y += sinTab[(int)(whinePh * N) & (N - 1)] * prof.whineLevel / Mathf.Max(prof.norm, 0.05f) * smLoad * Mathf.Clamp01((smRpm - 2000f) / 3000f);
                 }
                 lpState += (y - lpState) * lpK; y = lpState;
                 float s = Sat(y * prof.norm * prof.drive) * prof.level * (cut ? 0.35f : 1f) * (0.55f + 0.45f * smLoad);
+                if (echo != null)
+                {
+                    float e = echo[echoPos];
+                    echo[echoPos] = s + e * prof.echoFb;
+                    echoPos = (echoPos + 1) % echo.Length;
+                    s = s * (1f - prof.echoMix * 0.5f) + e * prof.echoMix;
+                }
                 for (int c = 0; c < channels; c++) data[i + c] = s;
             }
         }
