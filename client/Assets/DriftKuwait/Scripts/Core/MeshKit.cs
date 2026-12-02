@@ -36,6 +36,13 @@ namespace DriftKuwait
             tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
         }
 
+        /// Quad with explicit UVs, wound to face 'facing' (for single-sided overlays such as grime and decals).
+        public void QuadUvFacing(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Vector3 facing)
+        {
+            if (Vector3.Dot(Vector3.Cross(b - a, c - a), facing) >= 0f) QuadUv(a, b, c, d, ua, ub, uc, ud);
+            else QuadUv(a, d, c, b, ua, ud, uc, ub);
+        }
+
         // Planar box-projected UVs in metres (good for tiling textures later).
         static Vector2 Uv(Vector3 p, Vector3 n)
         {

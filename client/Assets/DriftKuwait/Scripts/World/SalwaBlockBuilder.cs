@@ -69,6 +69,7 @@ namespace DriftKuwait
             gateTex = new[] { Tex("gate_steel_a"), Tex("gate_steel_b") };
             gatePhotoKits = new[] { new MeshKit(), new MeshKit() };
             wallKit = new MeshKit();
+            grimeFoot = new MeshKit(); grimeStreak = new MeshKit();
         }
 
         /// Called by Atmosphere when the time of day changes: some windows glow warm at night.
@@ -494,6 +495,10 @@ namespace DriftKuwait
                     stoneKit.Box(pc + Vector3.up * 0.35f, new Vector3(T + 0.28f, 0.7f, 0.56f), rot, true);
                 }
                 collKit.Box(c, new Vector3(T, H, s1 - s0), rot);
+                Vector3 w0 = a + dir * s0, w1 = a + dir * s1;
+                Vector3 side = Vector3.Cross(Vector3.up, dir).normalized;
+                foreach (float sg in new[] { -1f, 1f })
+                    Grime(w0 + side * (sg * (T * 0.5f + 0.012f)), w1 + side * (sg * (T * 0.5f + 0.012f)), baseY, baseY + H, side * sg);
             }
             if (gateAt < 0f) { Seg(0f, len); return; }
             const float G = 4.2f;
@@ -518,6 +523,60 @@ namespace DriftKuwait
             for (int i = -3; i <= 3; i++)
                 gateKits[gateColour].Box(gc + dir * (i * 0.55f) + Vector3.up * 1.2f, new Vector3(0.05f, 0.25f, 0.05f), rot, true);
             collKit.Box(gc, new Vector3(0.1f, 2.3f, G), rot);
+        }
+
+        static MeshKit grimeFoot, grimeStreak;
+
+        /// Weathering on a vertical face from q0 to q1 (bottom edge at y0, top at y1): a dust splash up the foot and
+        /// rain/dust streaks running down from the top, as transparent overlays just proud of the surface.
+        static void Grime(Vector3 q0, Vector3 q1, float y0, float y1, Vector3 outward)
+        {
+            float len = Vector3.Distance(new Vector3(q0.x, 0f, q0.z), new Vector3(q1.x, 0f, q1.z));
+            if (len < 0.3f) return;
+            Vector3 b0 = new Vector3(q0.x, y0, q0.z), b1 = new Vector3(q1.x, y0, q1.z);
+            float u0 = Random.value * 4f, u1 = u0 + len / 3.5f;
+            float foot = Mathf.Min(0.75f, (y1 - y0) * 0.4f);
+            grimeFoot.QuadUvFacing(b0, b1, b1 + Vector3.up * foot, b0 + Vector3.up * foot, new Vector2(u0, 0f), new Vector2(u1, 0f), new Vector2(u1, 1f), new Vector2(u0, 1f), outward);
+            float st = Mathf.Min(1.6f, (y1 - y0) * 0.6f);
+            Vector3 t0 = new Vector3(q0.x, y1, q0.z), t1 = new Vector3(q1.x, y1, q1.z);
+            float v0 = Random.value * 4f, v1 = v0 + len / 4f;
+            grimeStreak.QuadUvFacing(t0 + Vector3.down * st, t1 + Vector3.down * st, t1, t0, new Vector2(v0, 0f), new Vector2(v1, 0f), new Vector2(v1, 1f), new Vector2(v0, 1f), outward);
+        }
+
+        static Texture2D grimeFootTex, grimeStreakTex;
+        static Texture2D GrimeTex(bool streaks)
+        {
+            if (streaks && grimeStreakTex != null) return grimeStreakTex;
+            if (!streaks && grimeFootTex != null) return grimeFootTex;
+            const int W = 256, H = 128;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, name = streaks ? "DK_GrimeStreaks" : "DK_GrimeFoot" };
+            var px = new Color[W * H];
+            var len = new float[W];
+            for (int x = 0; x < W; x++) len[x] = Mathf.Pow(Mathf.PerlinNoise(x * 0.09f, 3.1f), 2.2f) * 1.6f + Mathf.PerlinNoise(x * 0.7f, 9.3f) * 0.25f;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float v = y / (float)(H - 1), a;
+                    float n = Mathf.PerlinNoise(x * 0.05f, y * 0.08f) * 0.6f + Mathf.PerlinNoise(x * 0.23f, y * 0.31f) * 0.4f;
+                    if (!streaks)
+                    {
+                        // heavy at the ground, ragged top edge
+                        float edge = 0.35f + n * 0.65f;
+                        a = Mathf.Clamp01((edge - v) / edge);
+                        a = Mathf.Pow(a, 1.3f) * (0.6f + 0.4f * n);
+                    }
+                    else
+                    {
+                        // streaks hang from the top (v = 1) down by a per-column length
+                        float down = 1f - v;
+                        a = Mathf.Clamp01(1f - down / Mathf.Max(0.05f, len[x])) * (0.35f + 0.65f * n);
+                        a *= 0.5f + 0.5f * Mathf.PerlinNoise(x * 0.4f, 1.7f);
+                    }
+                    px[y * W + x] = new Color(1f, 1f, 1f, a);
+                }
+            t.SetPixels(px); t.Apply(true, true);
+            if (streaks) grimeStreakTex = t; else grimeFootTex = t;
+            return t;
         }
 
         static void Villa(R p, Vector3 face, float baseY, bool lastInRow, bool buildBack)
@@ -580,6 +639,18 @@ namespace DriftKuwait
             Vector3 size = new Vector3(hw * 2f, H, hd * 2f);
             houseKits[pal].Box(center + Vector3.up * (baseY + H * 0.5f), size, rot, true);
             collKit.Box(center + Vector3.up * (baseY + H * 0.5f), size, rot);
+            {
+                // dust splashed up the foot of the house and rain streaks from the parapet, all four sides
+                Vector3 ax = rot * Vector3.right * (hw + 0.015f), az = rot * Vector3.forward * (hd + 0.015f);
+                Vector3[] cs = { center - ax - az, center + ax - az, center + ax + az, center - ax + az };
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector3 q0 = cs[k], q1 = cs[(k + 1) % 4];
+                    Vector3 nrm = Vector3.Cross(q1 - q0, Vector3.up).normalized;
+                    if (Vector3.Dot(nrm, (q0 + q1) * 0.5f - center) < 0f) nrm = -nrm;
+                    Grime(q0, q1, baseY, baseY + H + 0.9f, nrm);
+                }
+            }
             if (fi >= 0)
             {
                 PhotoHouse(center, fwdIn, along, hw, hd, H, fw, fh, baseY, pal, fi, twoStorey);
@@ -863,17 +934,44 @@ namespace DriftKuwait
             // Kuwait Towers (1979) on the northern horizon, seen down the main avenue, at real size and real distance (KuwaitTowers.cs)
             KuwaitTowers(root);
 
-            // Low distant houses fading into the haze.
-            var far = new MeshKit();
-            for (int i = 0; i < 260; i++)
+            // Distant neighbourhoods fading into the haze: flat-roofed one- and two-storey houses with stepped parapets,
+            // stair huts and water tanks on the roofs, boundary walls, palms and the odd minaret, in three plaster tones.
+            var farKits = new[] { new MeshKit(), new MeshKit(), new MeshKit() };
+            var farDark = new MeshKit();
+            for (int i = 0; i < 300; i++)
             {
-                float a = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(470f, 900f);
+                float a = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(460f, 950f);
                 Vector3 p = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
                 if (p.z < -380f && p.x > -120f && p.x < 260f) continue;   // keep the desert highway clear
-                Vector3 s = new Vector3(Random.Range(12f, 26f), Random.Range(4f, 8f), Random.Range(12f, 26f));
-                far.Box(p + Vector3.up * s.y * 0.5f, s, Quaternion.Euler(0f, Random.Range(0f, 90f), 0f), true);
+                if ((p - TowersPos).sqrMagnitude < 140f * 140f) continue;
+                var k = farKits[Random.Range(0, 3)];
+                var rot = Quaternion.Euler(0f, Mathf.Round(Random.Range(0f, 4f)) * 90f + Random.Range(-4f, 4f), 0f);
+                float w = Random.Range(12f, 20f), d = Random.Range(12f, 20f);
+                float h = Random.value < 0.6f ? Random.Range(6.6f, 7.6f) : Random.Range(3.6f, 4.2f);
+                k.Box(p + Vector3.up * h * 0.5f, new Vector3(w, h, d), rot, true);
+                // parapet, stepped at the front
+                k.Box(p + Vector3.up * (h + 0.45f), new Vector3(w + 0.2f, 0.9f, d + 0.2f) - new Vector3(0f, 0f, 0f), rot, true);
+                if (Random.value < 0.6f) k.Box(p + rot * new Vector3(0f, h + 1.1f, -d * 0.5f), new Vector3(w * 0.4f, 0.5f, 0.3f), rot, true);
+                // stair hut and water tank
+                k.Box(p + rot * new Vector3(w * 0.25f, h + 1.3f, d * 0.2f), new Vector3(3f, 2.6f, 3.2f), rot, true);
+                farDark.Box(p + rot * new Vector3(-w * 0.25f, h + 1.25f, -d * 0.1f), new Vector3(1.6f, 1.4f, 1.6f), rot, true);
+                // a dark band of windows
+                farDark.Box(p + rot * new Vector3(0f, h * 0.62f, -d * 0.5f - 0.02f), new Vector3(w * 0.7f, 1.1f, 0.05f), rot, true);
+                // boundary wall round the plot
+                k.Box(p + rot * new Vector3(0f, 1.3f, -d * 0.5f - 4f), new Vector3(w + 6f, 2.6f, 0.3f), rot, true);
+                if (Random.value < 0.25f)
+                {
+                    Vector3 pp = p + rot * new Vector3(Random.Range(-w, w) * 0.5f, 0f, -d * 0.5f - 2.5f);
+                    farDark.Lathe(pp, new[] { new Vector2(0, 0), new Vector2(0.25f, 0), new Vector2(0.18f, 8f), new Vector2(0, 8f) }, 6);
+                    farDark.Lathe(pp + Vector3.up * 7.6f, new[] { new Vector2(0, -0.6f), new Vector2(3.2f, 0.2f), new Vector2(0, 1.2f) }, 7);
+                }
+                if (Random.value < 0.02f)
+                    k.Lathe(p + rot * new Vector3(0f, 0f, d * 0.5f + 6f), new[] { new Vector2(0, 0), new Vector2(1.6f, 0), new Vector2(1.2f, 24f), new Vector2(1.6f, 25f), new Vector2(1.6f, 26f), new Vector2(0, 29f) }, 10);
             }
-            far.ToObject("FarHouses", root, Mat.Paint("M_Far", new Color(0.84f, 0.76f, 0.63f), 0.1f));
+            Color[] farCols = { new Color(0.86f, 0.79f, 0.67f), new Color(0.80f, 0.76f, 0.70f), new Color(0.90f, 0.86f, 0.78f) };
+            for (int i = 0; i < 3; i++)
+                farKits[i].ToObject("FarHouses_" + i, root, Mat.Textured("M_Far_" + i, TextureKit.Plaster, farCols[i], 0.08f, new Vector2(0.12f, 0.12f)));
+            farDark.ToObject("FarDetail", root, Mat.Paint("M_FarDark", new Color(0.30f, 0.30f, 0.28f), 0.15f));
         }
 
         // ------------------------------------------------------------------ flush batches
@@ -905,6 +1003,10 @@ namespace DriftKuwait
                 wm.SetTextureOffset("_BumpMap", new Vector2(0f, -0.14f / 2.6f));
                 wallKit.ToObject("BoundaryWalls", village, wm);
             }
+            var gf = grimeFoot.ToObject("GrimeFoot", village, TyreFX.ParticleMaterial("M_GrimeFoot", GrimeTex(false), new Color(0.32f, 0.26f, 0.19f, 0.55f)));
+            gf.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var gs = grimeStreak.ToObject("GrimeStreaks", village, TyreFX.ParticleMaterial("M_GrimeStreak", GrimeTex(true), new Color(0.26f, 0.23f, 0.20f, 0.42f)));
+            gs.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             for (int i = 0; i < gatePhotoKits.Length; i++)
                 if (gateTex[i] != null)
                 {
