@@ -40,7 +40,7 @@ namespace DriftKuwait
                 topSpeed = 8.0f, accel = 8.4f, handling = 5.8f, braking = 6.0f, drift = 7.6f,
                 mass = 1380f, baseTorque = 360f, maxRpm = 6000f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.1f, rearGrip = 0.92f, handbrakeGrip = 0.4f,
-                rimSpokes = 10, rimColor = new Color(0.75f, 0.75f, 0.77f), rimLip = new Color(0.8f, 0.8f, 0.82f), engineSet = "v8monster" },
+                rimSpokes = 10, rimColor = new Color(0.75f, 0.75f, 0.77f), rimLip = new Color(0.8f, 0.8f, 0.82f), engineSet = "cobra" },
             new CarSpec { id = "wanait", nameAr = "هيليكس", nameEn = "HELIKS", taglineAr = "ملك البر .. تطعيس", cylinderAr = "٤ سلندر",
                 topSpeed = 5.6f, accel = 5.4f, handling = 5.2f, braking = 5.6f, drift = 6.2f,
                 mass = 1320f, baseTorque = 190f, maxRpm = 5400f, turboSpool = 0.1f, boost = 0f, turbo = false,
@@ -58,7 +58,7 @@ namespace DriftKuwait
             id = "dawriya", nameAr = "دورية سيدان", nameEn = "PATROL", taglineAr = "الدورية", cylinderAr = "V8", police = true,
             mass = 1700f, baseTorque = 330f, maxRpm = 5200f, turboSpool = 0.1f, boost = 0f,
             frontGrip = 1.1f, rearGrip = 1.05f, handbrakeGrip = 0.5f,
-            rimSpokes = 0, rimColor = new Color(0.08f, 0.08f, 0.08f), rimLip = new Color(0.6f, 0.6f, 0.62f), engineSet = "v8monster",
+            rimSpokes = 0, rimColor = new Color(0.08f, 0.08f, 0.08f), rimLip = new Color(0.6f, 0.6f, 0.62f), engineSet = "cobra",
         };
 
         static readonly System.Collections.Generic.Dictionary<string, CarSpec> extra = new System.Collections.Generic.Dictionary<string, CarSpec>();
