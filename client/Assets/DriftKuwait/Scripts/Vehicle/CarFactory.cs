@@ -163,7 +163,7 @@ namespace DriftKuwait
             rb.centerOfMass = new Vector3(0f, data.radius + 0.05f, (data.fl.z + data.rl.z) * 0.5f + 0.05f);
 
             root.AddComponent<TyreFX>();
-            root.AddComponent<EngineAudio>();
+            root.AddComponent<EngineAudio>().engineSet = spec.engineSet;
             root.AddComponent<TyreAudio>();
             var lights = root.AddComponent<CarLights>();
             lights.tail = visual.tail;

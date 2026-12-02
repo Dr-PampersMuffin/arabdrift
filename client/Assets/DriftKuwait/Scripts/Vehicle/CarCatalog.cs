@@ -14,7 +14,7 @@ namespace DriftKuwait
         public bool turbo;
         public int rimSpokes;          // 0 = mesh/cross-spoke wheel
         public Color rimColor, rimLip;
-        public string engineSet;       // ElevenLabs engine loop set (Audio/Engines/<set>_*)
+        public string engineSet;       // engine loop set: Audio/<set>_idle|2000|4000|6000 (+ _rasp, _sub): shaheen (turbo four), six, v8, four
         public bool police;
         // workshop tuning (Tuning.Effective)
         public float rideDrop, springMul = 1f, antiRollMul = 1f;
@@ -35,22 +35,22 @@ namespace DriftKuwait
                 topSpeed = 7.8f, accel = 6.6f, handling = 7.6f, braking = 6.5f, drift = 8.4f,
                 mass = 1250f, baseTorque = 215f, maxRpm = 6600f, turboSpool = 0.7f, boost = 0.35f, turbo = true,
                 frontGrip = 1.12f, rearGrip = 1.0f, handbrakeGrip = 0.45f,
-                rimSpokes = 0, rimColor = new Color(0.78f, 0.78f, 0.8f), rimLip = new Color(0.85f, 0.85f, 0.87f), engineSet = "ghazal" },
+                rimSpokes = 0, rimColor = new Color(0.78f, 0.78f, 0.8f), rimLip = new Color(0.85f, 0.85f, 0.87f), engineSet = "six" },
             new CarSpec { id = "faris", nameAr = "كوبرا ٧٩", nameEn = "KOBRA 79", taglineAr = "عزم قوي .. تحكم صعب", cylinderAr = "V8 ٥٫٠",
                 topSpeed = 8.0f, accel = 8.4f, handling = 5.8f, braking = 6.0f, drift = 7.6f,
                 mass = 1380f, baseTorque = 360f, maxRpm = 6000f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.1f, rearGrip = 0.92f, handbrakeGrip = 0.4f,
-                rimSpokes = 10, rimColor = new Color(0.75f, 0.75f, 0.77f), rimLip = new Color(0.8f, 0.8f, 0.82f), engineSet = "faris" },
+                rimSpokes = 10, rimColor = new Color(0.75f, 0.75f, 0.77f), rimLip = new Color(0.8f, 0.8f, 0.82f), engineSet = "v8" },
             new CarSpec { id = "wanait", nameAr = "هيليكس", nameEn = "HELIKS", taglineAr = "ملك البر .. تطعيس", cylinderAr = "٤ سلندر",
                 topSpeed = 5.6f, accel = 5.4f, handling = 5.2f, braking = 5.6f, drift = 6.2f,
                 mass = 1320f, baseTorque = 190f, maxRpm = 5400f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.05f, rearGrip = 0.95f, handbrakeGrip = 0.38f,
-                rimSpokes = 5, rimColor = new Color(0.86f, 0.86f, 0.88f), rimLip = new Color(0.86f, 0.86f, 0.88f), engineSet = "wanait" },
+                rimSpokes = 5, rimColor = new Color(0.86f, 0.86f, 0.88f), rimLip = new Color(0.86f, 0.86f, 0.88f), engineSet = "four" },
             new CarSpec { id = "abusitta", nameAr = "سكاي لاين", nameEn = "SKAI LAIN", taglineAr = "قوة هادئة .. زلق طويل", cylinderAr = "٦ سلندر",
                 topSpeed = 7.0f, accel = 6.5f, handling = 6.0f, braking = 6.8f, drift = 8.5f,
                 mass = 1360f, baseTorque = 240f, maxRpm = 6200f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.12f, rearGrip = 0.97f, handbrakeGrip = 0.44f,
-                rimSpokes = 0, rimColor = new Color(0.78f, 0.62f, 0.30f), rimLip = new Color(0.88f, 0.88f, 0.9f), engineSet = "abusitta" },
+                rimSpokes = 0, rimColor = new Color(0.78f, 0.62f, 0.30f), rimLip = new Color(0.88f, 0.88f, 0.9f), engineSet = "six" },
         };
 
         public static readonly CarSpec Patrol = new CarSpec
@@ -58,7 +58,7 @@ namespace DriftKuwait
             id = "dawriya", nameAr = "دورية سيدان", nameEn = "PATROL", taglineAr = "الدورية", cylinderAr = "V8", police = true,
             mass = 1700f, baseTorque = 330f, maxRpm = 5200f, turboSpool = 0.1f, boost = 0f,
             frontGrip = 1.1f, rearGrip = 1.05f, handbrakeGrip = 0.5f,
-            rimSpokes = 0, rimColor = new Color(0.08f, 0.08f, 0.08f), rimLip = new Color(0.6f, 0.6f, 0.62f), engineSet = "dawriya",
+            rimSpokes = 0, rimColor = new Color(0.08f, 0.08f, 0.08f), rimLip = new Color(0.6f, 0.6f, 0.62f), engineSet = "v8",
         };
 
         static readonly System.Collections.Generic.Dictionary<string, CarSpec> extra = new System.Collections.Generic.Dictionary<string, CarSpec>();
@@ -74,7 +74,7 @@ namespace DriftKuwait
                     extra[id] = t = new CarSpec { id = id, nameAr = "", nameEn = id, taglineAr = "", cylinderAr = "",
                         mass = 1350f, baseTorque = 200f, maxRpm = 5800f, turboSpool = 0.1f, boost = 0f,
                         frontGrip = 1.1f, rearGrip = 1.0f, handbrakeGrip = 0.45f,
-                        rimSpokes = 0, rimColor = new Color(0.62f, 0.62f, 0.64f), rimLip = new Color(0.7f, 0.7f, 0.72f), engineSet = "abusitta" };
+                        rimSpokes = 0, rimColor = new Color(0.62f, 0.62f, 0.64f), rimLip = new Color(0.7f, 0.7f, 0.72f), engineSet = "six" };
                 return t;
             }
             return Garage[0];

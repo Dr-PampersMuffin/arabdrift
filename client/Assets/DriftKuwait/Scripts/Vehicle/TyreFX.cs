@@ -9,6 +9,8 @@ namespace DriftKuwait
     {
         DriftCarController car;
         ParticleSystem[] smoke;
+        ParticleSystem bank;      // the slow lingering cloud a long slide leaves hanging over the road
+        float bankFeed;
         TyreWear wear;
         CarCustoms customs; bool customsChecked;
         ParticleSystem.MinMaxGradient customSmoke;
@@ -45,6 +47,7 @@ namespace DriftKuwait
                 lastSkid[i] = -1;
                 smoke[i] = MakeSmoke(car.wheels[i].front ? 0.35f : 1f);
             }
+            if (GfxTier.Current != GfxTier.Level.Low) bank = MakeBank(GfxTier.Current == GfxTier.Level.High ? 160 : 80);
             SkidMarks.Ensure();
         }
 
@@ -167,6 +170,50 @@ namespace DriftKuwait
             return ps;
         }
 
+        /// A second, slower layer: big soft puffs that live 5-8 s, swell to 8-10 m and drift on the breeze, so a session
+        /// of slides leaves the roundabout hazy with smoke the way it does at a real meet.
+        ParticleSystem MakeBank(int max)
+        {
+            var go = new GameObject("SmokeBank");
+            go.transform.SetParent(transform, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 1f; main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(2.4f, 3.6f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = AsphaltSmoke;
+            main.gravityModifier = -0.006f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = max;
+            var em = ps.emission; em.rateOverTime = 0f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.8f;
+            var sol = ps.sizeOverLifetime; sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.4f, 1.8f), new Keyframe(1f, 3f)));
+            var inherit = ps.inheritVelocity; inherit.enabled = true; inherit.mode = ParticleSystemInheritVelocityMode.Initial; inherit.curve = new ParticleSystem.MinMaxCurve(0.15f);
+            var limit = ps.limitVelocityOverLifetime; limit.enabled = true; limit.dampen = 0.05f; limit.limit = new ParticleSystem.MinMaxCurve(0.6f);
+            var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(0.35f); vel.y = new ParticleSystem.MinMaxCurve(0.05f); vel.z = new ParticleSystem.MinMaxCurve(0.2f);   // the evening breeze off the Gulf
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.2f, 0.15f), new GradientAlphaKey(0.13f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.3f; noise.frequency = 0.12f; noise.scrollSpeed = 0.05f;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            if (smokeMat == null) smokeMat = SmokeMaterial();
+            r.sharedMaterial = smokeMat;
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.sortMode = ParticleSystemSortMode.Distance;
+            r.maxParticleSize = 0.5f;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ps.Play();
+            return ps;
+        }
+
         static bool smokeNight;
         static bool smokeTinted;
 
@@ -210,6 +257,8 @@ namespace DriftKuwait
                 rate *= 1f + hot * 0.5f;   // hot tyres pour out smoke
                 em.rateOverTime = rate * camK * Mathf.Lerp(0.25f, 1.4f, GameSettings.Smoke);
 
+                if (bank != null && !w.front && w.grounded && !sandy)
+                    bankFeed = Mathf.Max(bankFeed, rate);
                 // Skid marks only on hard surfaces (sand gets tracks later)
                 if (w.grounded && w.skid > 0.3f && !sandy)
                 {
@@ -220,6 +269,16 @@ namespace DriftKuwait
                     }
                 }
                 else lastSkid[i] = -1;
+            }
+            if (bank != null)
+            {
+                // fed by a sustained slide (both rear tyres burning), sits behind the rear axle
+                bank.transform.position = transform.position - transform.forward * 1.6f + Vector3.up * 0.9f;
+                var bem = bank.emission;
+                bem.rateOverTime = Mathf.Clamp(bankFeed * 0.16f, 0f, 9f) * Mathf.Lerp(0.3f, 1.3f, GameSettings.Smoke);
+                var bm = bank.main;
+                bm.startColor = customs != null && customs.smoke != null ? customSmoke : AsphaltSmoke;
+                bankFeed = 0f;
             }
         }
     }

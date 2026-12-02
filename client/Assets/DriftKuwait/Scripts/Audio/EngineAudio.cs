@@ -10,7 +10,10 @@ namespace DriftKuwait
     [RequireComponent(typeof(DriftCarController))]
     public class EngineAudio : MonoBehaviour
     {
-        static readonly string[] ClipKeys = { "shaheen_idle", "shaheen_2000", "shaheen_4000", "shaheen_6000" };
+        static readonly string[] ClipRpmKeys = { "idle", "2000", "4000", "6000" };
+        /// Which engine this car has (CarSpec.engineSet): shaheen = turbo four, six = straight-six, v8, four = pickup four.
+        public string engineSet = "shaheen";
+        string[] ClipKeys;
         static readonly float[] ClipRpm = { 900f, 2000f, 4000f, 6000f };
 
         DriftCarController car;
@@ -30,6 +33,9 @@ namespace DriftKuwait
         {
             car = GetComponent<DriftCarController>();
             sampleRate = AudioSettings.outputSampleRate;
+            string set = string.IsNullOrEmpty(engineSet) || Resources.Load<AudioClip>("DriftKuwait/Audio/" + engineSet + "_idle") == null ? "shaheen" : engineSet;
+            ClipKeys = new string[ClipRpmKeys.Length];
+            for (int i = 0; i < ClipKeys.Length; i++) ClipKeys[i] = set + "_" + ClipRpmKeys[i];
 
             var clips = new AudioClip[ClipKeys.Length];
             bool all = true;
