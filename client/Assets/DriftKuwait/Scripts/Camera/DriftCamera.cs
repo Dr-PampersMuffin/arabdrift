@@ -5,9 +5,18 @@ namespace DriftKuwait
     /// Chase camera built for drifting: swings wide to show the car's angle, pulls back with
     /// speed (FOV 62 -> 78), punches in on near-misses, shakes on hits.
     /// Tap camera button = next mode; long-press = toggle near/far.
+    /// Low: the street-video chase, a metre off the tarmac and swinging wide with the slide.
+    /// Side: tracks the car from the outside of the slide, low, like a camera car running alongside.
+    /// Comfort (pause menu): no shake, no slow-motion punch, calmer FOV.
     public class DriftCamera : MonoBehaviour
     {
-        public enum Mode { ChaseNear, ChaseFar, Bumper, Hood }
+        public enum Mode { ChaseNear, ChaseFar, Low, Side, Bumper, Hood }
+        public static bool Comfort
+        {
+            get { try { return PlayerPrefs.GetInt("dk_cam_comfort", 0) == 1; } catch { return false; } }
+            set { PlayerPrefs.SetInt("dk_cam_comfort", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        float sideSign = 1f;
         public Rigidbody target;
         public Mode mode = Mode.ChaseNear;
 
@@ -39,7 +48,7 @@ namespace DriftKuwait
             initialised = false;
         }
 
-        public void NextMode() => mode = (Mode)(((int)mode + 1) % 4);
+        public void NextMode() => mode = (Mode)(((int)mode + 1) % System.Enum.GetValues(typeof(Mode)).Length);
         public void ToggleNearFar() => mode = mode == Mode.ChaseNear ? Mode.ChaseFar : Mode.ChaseNear;
         public void Punch() => punch = 0.3f;
 
@@ -90,6 +99,37 @@ namespace DriftKuwait
                 transform.rotation = Quaternion.LookRotation(look - shown, up);
                 baseFov = far ? Mathf.Lerp(58f, 72f, speedT) : Mathf.Lerp(62f, 78f, speedT);
             }
+            else if (mode == Mode.Low)
+            {
+                float swing = Mathf.Clamp01(driftAbs / 35f);
+                Vector3 lookDir = Vector3.Slerp(fwd, travelDir, 0.5f + swing * 0.45f).normalized;
+                float dist = 6.2f + speedT * 1.2f;
+                Vector3 desired = t.position - lookDir * dist + up * 0.85f;
+                if (!initialised) { pos = desired; initialised = true; }
+                pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-5.5f * dt));      // lags a little, like a following camera car
+                if (pos.y < t.position.y + 0.45f) pos.y = t.position.y + 0.45f;
+                Vector3 pivot = t.position + up * 0.9f, toCam = pos - pivot, shown = pos;
+                if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var hitL, toCam.magnitude, 1, QueryTriggerInteraction.Ignore) && hitL.rigidbody == null)
+                    shown = pivot + toCam.normalized * Mathf.Max(0.8f, hitL.distance - 0.1f);
+                transform.position = shown;
+                transform.rotation = Quaternion.LookRotation(t.position + up * 0.55f + travelDir * 0.8f - shown, up);
+                baseFov = Mathf.Lerp(58f, 70f, speedT);
+            }
+            else if (mode == Mode.Side)
+            {
+                // run alongside on the outside of the slide (the side the tail swings to), slightly behind
+                if (driftAbs > 12f) sideSign = Mathf.Lerp(sideSign, -Mathf.Sign(car.DriftAngle), 1f - Mathf.Exp(-1.5f * dt));
+                Vector3 right = Vector3.Cross(up, travelDir).normalized;
+                Vector3 desired = t.position + right * (7.5f * Mathf.Sign(sideSign == 0f ? 1f : sideSign)) - travelDir * 2.5f + up * 1.1f;
+                if (!initialised) { pos = desired; initialised = true; }
+                pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-4f * dt));
+                Vector3 pivot = t.position + up * 1f, toCam = pos - pivot, shown = pos;
+                if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var hitS, toCam.magnitude, 1, QueryTriggerInteraction.Ignore) && hitS.rigidbody == null)
+                    shown = pivot + toCam.normalized * Mathf.Max(1.2f, hitS.distance - 0.1f);
+                transform.position = shown;
+                transform.rotation = Quaternion.LookRotation(t.position + up * 0.6f - shown, up);
+                baseFov = 55f;
+            }
             else if (mode == Mode.Bumper)
             {
                 transform.SetPositionAndRotation(t.TransformPoint(new Vector3(0f, 0.55f, 2.5f)), t.rotation);
@@ -105,6 +145,7 @@ namespace DriftKuwait
             }
 
             // Near-miss punch-in with a touch of slow motion
+            if (punch > 0f && Comfort) punch = 0f;
             if (punch > 0f)
             {
                 punch -= dt;
@@ -113,9 +154,11 @@ namespace DriftKuwait
             }
             else if (Time.timeScale < 1f) Time.timeScale = 1f;
 
+            if (Comfort) baseFov = Mathf.Lerp(62f, baseFov, 0.4f);
             fov = Mathf.Lerp(fov, baseFov, 1f - Mathf.Exp(-6f * dt));
             cam.fieldOfView = fov;
 
+            if (Comfort) shake = 0f;
             if (shake > 0.001f)
             {
                 transform.position += Random.insideUnitSphere * shake * 0.18f;

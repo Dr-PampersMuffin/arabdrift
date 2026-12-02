@@ -10,7 +10,7 @@ namespace DriftKuwait
         static PauseMenu open;
         GameFlow flow;
         bool inDrive;
-        Text layoutVal, timeVal, numVal, camVal, gearVal;
+        Text layoutVal, timeVal, numVal, camVal, gearVal, comfortVal, gfxVal;
 
         public static void Open(GameFlow flow, bool inDrive)
         {
@@ -52,6 +52,11 @@ namespace DriftKuwait
             });
             if (inDrive)
                 camVal = Row(colR, ref y, "الكاميرا", CamName(), () => { flow.driftCam.NextMode(); camVal.text = UIKit.Ar(CamName()); });
+            comfortVal = Row(colR, ref y, "هزّة الكاميرا", DriftCamera.Comfort ? "مريحة" : "قوية", () =>
+            {
+                DriftCamera.Comfort = !DriftCamera.Comfort;
+                comfortVal.text = UIKit.Ar(DriftCamera.Comfort ? "مريحة" : "قوية");
+            });
 
             y = -140f;
             if (inDrive)
@@ -64,6 +69,11 @@ namespace DriftKuwait
             SliderRow(colL, ref y, "الدخان", GameSettings.Smoke, v => GameSettings.Smoke = v);
             SliderRow(colL, ref y, "الموسيقى", GameSettings.Music, v => GameSettings.Music = v);
             SliderRow(colL, ref y, "المؤثرات", GameSettings.Effects, v => GameSettings.Effects = v);
+            gfxVal = Row(colL, ref y, "الجرافيكس", GfxName(), () =>
+            {
+                GfxTier.Current = (GfxTier.Level)(((int)GfxTier.Current + 1) % 3);
+                gfxVal.text = UIKit.Ar(GfxName());
+            });
             numVal = Row(colL, ref y, "الأرقام", GameSettings.EasternNumerals ? "١٢٣" : "123", () =>
             {
                 GameSettings.EasternNumerals = !GameSettings.EasternNumerals;
@@ -118,12 +128,13 @@ namespace DriftKuwait
             }
         }
 
+        static string GfxName() => GfxTier.Current == GfxTier.Level.High ? "عالي" : GfxTier.Current == GfxTier.Level.Medium ? "متوسط" : "منخفض";
         static string GearName() => GameSettings.Manual ? "يدوي" : "أوتوماتيك";
         static string LayoutName() => GameSettings.Layout == GameSettings.Controls.Buttons ? "أسهم" : GameSettings.Layout == GameSettings.Controls.Wheel ? "دركسون" : "ميلان";
         string CamName()
         {
             var m = flow.driftCam.mode;
-            return m == DriftCamera.Mode.ChaseNear ? "قريبة" : m == DriftCamera.Mode.ChaseFar ? "بعيدة" : m == DriftCamera.Mode.Bumper ? "صدام" : "كبوت";
+            return m == DriftCamera.Mode.ChaseNear ? "قريبة" : m == DriftCamera.Mode.ChaseFar ? "بعيدة" : m == DriftCamera.Mode.Low ? "منخفضة" : m == DriftCamera.Mode.Side ? "جانبية" : m == DriftCamera.Mode.Bumper ? "صدام" : "كبوت";
         }
 
         Text Row(Transform tr, ref float y, string label, string value, System.Action onTap)
