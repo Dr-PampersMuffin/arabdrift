@@ -78,11 +78,16 @@ namespace DriftKuwait
             UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 640f));
             var t = UIKit.Label(p.transform, "T", "النتيجة", 64, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(900f, 90f));
+            // each row shaped on its own (shaping a multi-line string flips the line order); the rank sits on the right
             var sb = new System.Text.StringBuilder();
             int i = 1;
-            foreach (var st in s.standings) sb.AppendLine(i++ + ".  " + (st.name ?? "") + "   " + Mathf.RoundToInt(st.score).ToString("N0"));
-            var l = UIKit.Label(p.transform, "L", sb.ToString(), 44, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Black);
-            UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -280f), new Vector2(900f, 320f));
+            foreach (var st in s.standings)
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(UIKit.Ar((st.name ?? "") + "   " + Mathf.RoundToInt(st.score).ToString("N0")) + "   ." + UIKit.Num(i++));
+            }
+            var l = UIKit.Label(p.transform, "L", sb.ToString(), 44, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Black, false);
+            UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(900f, 300f));   // between the title and the buttons
             void Btn(string txt, Vector2 at, System.Action a, bool gold)
             {
                 var b = UIKit.Button(p.transform, txt, gold ? UIKit.Gold : UIKit.Ink, a, "hud/panel_sharp");
@@ -127,14 +132,18 @@ namespace DriftKuwait
                         dh.MissionSub = "قحّص .. والتاندم يضاعف"; dh.MissionTime = (sl / 60) + ":" + (sl % 60).ToString("00"); break;
                 }
             }
-            var sb = new System.Text.StringBuilder();
-            if (s.standings.Count > 0) foreach (var st in s.standings) sb.AppendLine((st.name ?? "") + "   " + Mathf.RoundToInt(st.score).ToString("N0"));
+            // best first; each row shaped on its own so the order on screen stays top-down
+            var rows = new System.Collections.Generic.List<(string n, float v)>();
+            if (s.standings.Count > 0) foreach (var st in s.standings) rows.Add((st.name ?? "", st.score));
             else
             {
-                sb.AppendLine(s.transport.LocalName + "   " + Mathf.RoundToInt(s.myScore).ToString("N0"));
-                foreach (var p in s.peers.Values) sb.AppendLine(p.name + "   " + Mathf.RoundToInt(p.reported).ToString("N0"));
+                rows.Add((s.transport.LocalName, s.myScore));
+                foreach (var p in s.peers.Values) rows.Add((p.name, p.reported));
             }
-            list.text = UIKit.Ar(sb.ToString());
+            rows.Sort((a, b) => b.v.CompareTo(a.v));
+            var sb = new System.Text.StringBuilder();
+            foreach (var r in rows) { if (sb.Length > 0) sb.Append('\n'); sb.Append(UIKit.Ar(r.n + "   " + Mathf.RoundToInt(r.v).ToString("N0"))); }
+            list.text = sb.ToString();
             big.text = s.phase == NetSession.Phase.Countdown ? Mathf.Max(1, Mathf.CeilToInt(s.Countdown)).ToString() : "";
             tandem.gameObject.SetActive(s.phase == NetSession.Phase.Running && s.myTandem);
         }

@@ -365,6 +365,9 @@ namespace DriftKuwait
         void UpdateCondition()
         {
             if (tyreImg == null) return;
+            // a character speaking takes this corner; the condition box steps aside until the line ends
+            bool talk = dialogRoot != null && dialogRoot.activeSelf;
+            if (condRoot.gameObject.activeSelf == talk) condRoot.gameObject.SetActive(!talk);
             var tw = TyreWear.Current; var dmg = VehicleDamage.Current;
             if (tw != null)
                 for (int i = 0; i < 4; i++)
