@@ -12,6 +12,7 @@ namespace DriftKuwait
         Canvas c;
         Text top, list, big, tandem;
         GameObject lobby, results;
+        DriveHUD dh;
         public static OnlineHUD Instance { get; private set; }
 
         /// From the pause menu: open Apple's matchmaker; when a match is found, start the session.
@@ -42,12 +43,14 @@ namespace DriftKuwait
         {
             c = UIKit.MakeCanvas("DK_Online", 30);
             var safe = UIKit.SafeArea(c.transform);
+            // the standings sit under the condition widget on the left, out of the way of the road; the clock and the
+            // phase go in the HUD's own mission panel
             var p = UIKit.Panel(safe, "Board", new Color(0.035f, 0.06f, 0.11f, 0.72f), "hud/panel");
-            UIKit.Place(p.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(440f, 290f));   // top centre, clear of the gauge and the side buttons
-            top = UIKit.Label(p.transform, "Top", "", 36, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
-            UIKit.Place(top.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(420f, 50f));
+            UIKit.Place(p.rectTransform, new Vector2(0f, 1f), new Vector2(500f, -226f), new Vector2(380f, 196f));
+            top = UIKit.Label(p.transform, "Top", "", 30, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
+            top.gameObject.SetActive(false);
             list = UIKit.Label(p.transform, "List", "", 30, UIKit.Cream, TextAnchor.UpperRight, UIKit.Black);
-            UIKit.Place(list.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(400f, 220f));
+            UIKit.Place(list.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(350f, 176f));
             big = UIKit.Label(safe, "Big", "", 160, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(big.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(900f, 220f));
             tandem = UIKit.Label(safe, "Tandem", "تاندم ×1.5", 54, new Color(1f, 0.75f, 0.25f), TextAnchor.MiddleCenter, UIKit.Black);
@@ -110,11 +113,19 @@ namespace DriftKuwait
         {
             if (s == null) { if (c != null) Destroy(c.gameObject); Destroy(gameObject); return; }
             lobby.SetActive(s.phase == NetSession.Phase.Lobby && s.IsHost && s.peers.Count > 0);
-            switch (s.phase)
+            if (dh == null) dh = FindAnyObjectByType<DriveHUD>();
+            if (dh != null)
             {
-                case NetSession.Phase.Lobby: top.text = UIKit.Ar(s.IsHost ? "أنت المضيف" : "بانتظار المضيف"); break;
-                case NetSession.Phase.Countdown: top.text = UIKit.Ar("استعد"); break;
-                default: top.text = UIKit.Ar("دوّار الدلّة  •  " + Mathf.Max(0, Mathf.CeilToInt(s.timeLeft)) + "ث"); break;
+                dh.MissionTitle = "أونلاين  •  دوّار الدلّة";
+                switch (s.phase)
+                {
+                    case NetSession.Phase.Lobby: dh.MissionSub = s.IsHost ? "أنت المضيف .. ابدأ لما يكتمل الربع" : "بانتظار المضيف"; dh.MissionTime = ""; break;
+                    case NetSession.Phase.Countdown: dh.MissionSub = "استعد"; dh.MissionTime = ""; break;
+                    case NetSession.Phase.Results: dh.MissionSub = "النتيجة"; dh.MissionTime = ""; break;
+                    default:
+                        int sl = Mathf.Max(0, Mathf.CeilToInt(s.timeLeft));
+                        dh.MissionSub = "قحّص .. والتاندم يضاعف"; dh.MissionTime = (sl / 60) + ":" + (sl % 60).ToString("00"); break;
+                }
             }
             var sb = new System.Text.StringBuilder();
             if (s.standings.Count > 0) foreach (var st in s.standings) sb.AppendLine((st.name ?? "") + "   " + Mathf.RoundToInt(st.score).ToString("N0"));

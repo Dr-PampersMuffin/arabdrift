@@ -88,7 +88,7 @@ namespace DriftKuwait
 
         void Update()
         {
-            if (car == null || hud == null || hud.InPursuit || DesertActivities.Busy) { if (arrow != null) arrow.gameObject.SetActive(false); return; }
+            if (car == null || hud == null || hud.InPursuit || DesertActivities.Busy || NetSession.Main != null) { if (arrow != null) arrow.gameObject.SetActive(false); return; }
 
             // The next level, always on screen
             goalCheck -= Time.deltaTime;
