@@ -308,16 +308,20 @@ namespace DriftKuwait
             s.Tube(new Vector3(0f, 1.47f, -0.005f), new Vector3(0f, 1.60f, 0f), 0.05f, 0.048f, 10, Skin, p => One(B.Neck));
             System.Func<Vector3, BoneWeight> headW = p => One(B.Head);
             s.Ellipsoid(new Vector3(0f, 1.665f, 0.005f), new Vector3(0.087f, 0.112f, 0.100f), 14, 9, Skin, headW);
-            s.Box(new Vector3(0f, 1.655f, 0.103f), new Vector3(0.026f, 0.048f, 0.03f), Quaternion.Euler(-12f, 0f, 0f), Skin, headW);           // nose
-            s.Box(new Vector3(-0.088f, 1.66f, 0f), new Vector3(0.02f, 0.05f, 0.035f), Quaternion.identity, Skin, headW);                      // ears
-            s.Box(new Vector3(0.088f, 1.66f, 0f), new Vector3(0.02f, 0.05f, 0.035f), Quaternion.identity, Skin, headW);
+            // the face: rounded features rather than blocks, so it reads as a face at a few metres
+            s.Ellipsoid(new Vector3(0f, 1.700f, 0.084f), new Vector3(0.074f, 0.013f, 0.018f), 10, 5, Skin, headW);                       // brow ridge
+            s.Ellipsoid(new Vector3(0f, 1.657f, 0.098f), new Vector3(0.013f, 0.027f, 0.017f), 8, 6, Skin, headW);                        // nose bridge
+            s.Ellipsoid(new Vector3(0f, 1.637f, 0.110f), new Vector3(0.016f, 0.013f, 0.013f), 8, 5, Skin, headW);                        // nose tip
             foreach (int sd in new[] { -1, 1 })
             {
-                s.Box(new Vector3(sd * 0.033f, 1.684f, 0.089f), new Vector3(0.024f, 0.011f, 0.008f), Quaternion.identity, Black, headW);       // eyes
-                s.Box(new Vector3(sd * 0.034f, 1.703f, 0.092f), new Vector3(0.032f, 0.008f, 0.01f), Quaternion.Euler(0, 0, sd * -6f), Hair, headW);   // brows
+                s.Ellipsoid(new Vector3(sd * 0.087f, 1.66f, -0.002f), new Vector3(0.013f, 0.029f, 0.021f), 8, 5, Skin, headW);          // ears
+                s.Ellipsoid(new Vector3(sd * 0.052f, 1.638f, 0.074f), new Vector3(0.026f, 0.02f, 0.022f), 8, 5, Skin, headW);           // cheekbones
+                s.Ellipsoid(new Vector3(sd * 0.033f, 1.683f, 0.088f), new Vector3(0.0145f, 0.0075f, 0.009f), 8, 5, White, headW);       // eyes
+                s.Ellipsoid(new Vector3(sd * 0.033f, 1.683f, 0.0935f), new Vector3(0.0062f, 0.0062f, 0.005f), 8, 5, Black, headW);     // irises
+                s.Box(new Vector3(sd * 0.034f, 1.703f, 0.097f), new Vector3(0.03f, 0.007f, 0.008f), Quaternion.Euler(0, 0, sd * -6f), Hair, headW);   // brows
             }
-            s.Box(new Vector3(0f, 1.628f, 0.094f), new Vector3(0.062f, 0.013f, 0.012f), Quaternion.identity, Hair, headW);                    // moustache
-            s.Box(new Vector3(0f, 1.611f, 0.091f), new Vector3(0.036f, 0.008f, 0.008f), Quaternion.identity, Lip, headW);                     // mouth
+            s.Ellipsoid(new Vector3(0f, 1.627f, 0.097f), new Vector3(0.033f, 0.0085f, 0.009f), 10, 5, Hair, headW);                     // moustache
+            s.Ellipsoid(new Vector3(0f, 1.611f, 0.093f), new Vector3(0.021f, 0.0062f, 0.007f), 8, 5, Lip, headW);                       // lips
             if (l.beard)
                 s.Ellipsoid(new Vector3(0f, 1.598f, 0.022f), new Vector3(0.083f, 0.058f, 0.078f), 12, 6, Hair, headW);
 
