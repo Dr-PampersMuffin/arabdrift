@@ -550,7 +550,7 @@ namespace DriftKuwait.Preview
                     for (float t = 0f; t < 6f && ended == null; t += Time.deltaTime)
                     {
                         car.Body.linearVelocity = Vector3.zero;
-                        if (p0 != null) { var prb = p0.GetComponent<Rigidbody>(); p0.transform.position = car.transform.position + car.transform.right * 4f; if (prb != null) prb.linearVelocity = Vector3.zero; }
+                        if (p0 != null) { var prb = p0.GetComponent<Rigidbody>(); Vector3 bustAt = car.transform.position + car.transform.right * 4f; if (prb != null) { prb.position = bustAt; prb.linearVelocity = Vector3.zero; } p0.transform.position = bustAt; Physics.SyncTransforms(); }
                         bustT = t;
                         yield return null;
                     }

@@ -599,7 +599,7 @@ namespace DriftKuwait
         {
             if (car == null || hud == null) return;
             float dt = Time.deltaTime;
-            bool inDesert = car.transform.position.z < -420f;
+            bool inDesert = car.transform.position.z < -380f;   // the desert highway starts at z = -400
             if (photoBtn != null) photoBtn.SetActive(inDesert && !hud.InPursuit && InShot() != null);
             if (!inDesert && mode == Mode.None) return;
             BalloonsTick(dt);
