@@ -149,13 +149,13 @@ namespace DriftKuwait
                 if (e == from) continue;
                 if (!reliable && rnd.NextDouble() < loss) continue;
                 float delay = latency + (float)(rnd.NextDouble() * 2 - 1) * jitter;
-                flying.Add((Time.unscaledTime + delay, e, from.LocalId, (byte[])data.Clone()));
+                flying.Add((Time.time + delay, e, from.LocalId, (byte[])data.Clone()));
             }
         }
 
         public void Pump()
         {
-            float now = Time.unscaledTime;
+            float now = Time.time;
             for (int i = 0; i < flying.Count; i++)
                 if (flying[i].at <= now) { var f = flying[i]; flying.RemoveAt(i--); if (ends.Contains(f.to)) f.to.Deliver(f.from, f.data); }
         }

@@ -356,6 +356,7 @@ namespace DriftKuwait
         {
             var go = new GameObject("Pop"); go.transform.position = at;
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);   // a new system starts playing: stop it before setting it up
             var main = ps.main; main.duration = 0.3f; main.loop = false; main.startLifetime = 0.6f; main.startSpeed = 4f; main.startSize = 0.12f;
             main.startColor = new Color(1f, 1f, 1f, 0.9f); main.gravityModifier = 0.6f; main.stopAction = ParticleSystemStopAction.Destroy;
             var em = ps.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)24) });

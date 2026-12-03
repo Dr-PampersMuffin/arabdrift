@@ -309,6 +309,8 @@ namespace DriftKuwait.Preview
 
                 // ---- online: a four-player session at the dallah roundabout over a simulated network (80 ms, jitter, 2% loss)
                 {
+                    // game time per frame like a slow phone (the build machine draws a frame in about a second)
+                    float maxDtWas = Time.maximumDeltaTime; Time.maximumDeltaTime = 0.1f;
                     var hub = new LoopbackHub();
                     var me = NetSession.Create(hub.Join("a_player", "أنت"), new PlayerCarSource(car), false);
                     var sims = new NetSession[3];
@@ -380,6 +382,7 @@ namespace DriftKuwait.Preview
                     if (hud != null) Object.Destroy(hud.gameObject);
                     foreach (var cv in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (cv.name == "DK_Online") Object.Destroy(cv.gameObject);
                     if (dc != null) dc.enabled = true;
+                    Time.maximumDeltaTime = maxDtWas;
                     yield return null;
                 }
 

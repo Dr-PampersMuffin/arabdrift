@@ -87,7 +87,8 @@ namespace DriftKuwait
             public readonly List<NetState> buf = new List<NetState>();
             public RemoteCar car;
             public float reported, validated, allowance, lastScoreT;
-            public float claimed;                                  // what the player said, before the host's check
+            public float claimed;
+            public float lastSenderT = float.MinValue, clockOffset; public bool hasOffset;                                  // what the player said, before the host's check
             public bool tandem, flagged;
             public NetState last; public bool hasState;
         }
@@ -211,7 +212,12 @@ namespace DriftKuwait
         void OnReceived(string from, byte[] data)
         {
             if (data == null || data.Length < 1) return;
-            if (!peers.TryGetValue(from, out var p)) { OnPeerJoined(from, from); p = peers[from]; }
+            if (!peers.TryGetValue(from, out var p))
+            {
+                // only a Hello introduces a player; late packets from someone who just left must not bring them back
+                if ((Msg)data[0] != Msg.Hello) return;
+                OnPeerJoined(from, from); p = peers[from];
+            }
             using (var ms = new MemoryStream(data))
             using (var r = new BinaryReader(ms))
             {
@@ -227,7 +233,14 @@ namespace DriftKuwait
                     case Msg.State:
                     {
                         var s = NetState.Read(r);
-                        s.t = Time.time;                                       // stamp with our arrival time (clocks differ)
+                        if (s.t <= p.lastSenderT) break;                       // late and out of order: a newer state is already here
+                        p.lastSenderT = s.t;
+                        // Our clock for that moment: the sender's time plus the smallest offset seen (clocks differ; the
+                        // smallest offset is the fastest delivery), so states keep their real spacing despite jitter.
+                        float off = Time.time - s.t;
+                        p.clockOffset = !p.hasOffset ? off : Mathf.Min(off, p.clockOffset + 0.004f);
+                        p.hasOffset = true;
+                        s.t = s.t + p.clockOffset;
                         if (p.hasState && phase == Phase.Running)
                         {
                             // what this car could honestly have scored since its last state (host check)
@@ -302,7 +315,8 @@ namespace DriftKuwait
                     foreach (var p in peers.Values)
                     {
                         if (!p.hasState || !p.last.Drifting || Time.time - p.last.t > 0.6f) continue;
-                        Vector3 d = me.pos - p.last.pos; float dist = d.magnitude;
+                        Vector3 lp = p.last.pos + p.last.vel * Mathf.Min(0.3f, Time.time - p.last.t + 0.05f);   // where they are now, not when they sent it
+                        Vector3 d = me.pos - lp; float dist = d.magnitude;
                         if (dist < 1.5f || dist > 9f || Mathf.Sign(me.drift) != Mathf.Sign(p.last.drift)) continue;
                         if (Vector3.Dot(d, p.last.vel.normalized) < 0f) myTandem = true; else chased = true;
                     }
