@@ -120,6 +120,15 @@ namespace DriftKuwait
                 UIKit.Outline(unstick.transform, new Color(1, 1, 1, 0.25f), "hud/panel_sharp_outline");
                 var ut = UIKit.Label(unstick.transform, "T", "رجّع السيارة للشارع", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
                 UIKit.Stretch(ut.rectTransform);
+                // Online: up to four players at the dallah roundabout (Game Center)
+                if (NetSession.Main == null)
+                {
+                    var on = UIKit.Button(tr, "Online", UIKit.Ink, () => { Close(); OnlineHUD.FindMatch(flow); }, "hud/panel_sharp");
+                    UIKit.Place((RectTransform)on.transform, new Vector2(0.5f, 0f), new Vector2(0f, 256f), new Vector2(440f, 90f));
+                    UIKit.Outline(on.transform, new Color(1f, 0.8f, 0.3f, 0.5f), "hud/panel_sharp_outline");
+                    var ot = UIKit.Label(on.transform, "T", "تقحيص أونلاين مع ربعك", 34, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
+                    UIKit.Stretch(ot.rectTransform);
+                }
                 var quit = UIKit.Button(tr, "Quit", UIKit.Ink, () => { Close(); flow.ShowTitle(); }, "hud/panel_sharp");
                 UIKit.Place((RectTransform)quit.transform, new Vector2(0f, 0f), new Vector2(60f, 40f), new Vector2(520f, 100f));
                 UIKit.Outline(quit.transform, new Color(1, 1, 1, 0.25f), "hud/panel_sharp_outline");

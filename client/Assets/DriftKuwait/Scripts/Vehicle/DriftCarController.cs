@@ -113,8 +113,30 @@ namespace DriftKuwait
             return g;
         }
 
+        // ---------- Remote cars (online): no physics, the network drives the state and the visuals follow ----------
+        /// True for another player's car in an online session: position comes from NetSession, the wheels, sound and
+        /// smoke follow the received state.
+        [NonSerialized] public bool remote;
+
+        public void ApplyRemote(float speedKmh, float driftAngle, float steerDeg, float throttle, float rpm, int gear, float rearSkid, float frontSkid, float boost)
+        {
+            SpeedKmh = speedKmh; DriftAngle = driftAngle; ThrottleInput = throttle; Rpm = rpm; Gear = gear; Boost = boost;
+            LimiterCut = rpm > maxRpm - 120f && throttle > 0.9f;
+            steer = steerDeg;
+            float dt = Time.deltaTime;
+            foreach (var w in wheels)
+            {
+                w.grounded = true; w.compression = restLength * 0.4f;
+                w.skid = w.front ? frontSkid : rearSkid;
+                float surf = speedKmh / 3.6f * (w.front ? 1f : 1f + rearSkid * 0.6f);
+                w.spinDeg += surf / wheelRadius * Mathf.Rad2Deg * dt;
+            }
+            rearSpin = rearSkid;
+        }
+
         void FixedUpdate()
         {
+            if (remote) return;
             float dt = Time.fixedDeltaTime;
             Vector3 v = rb.linearVelocity;
             float fwdSpeed = Vector3.Dot(v, transform.forward);

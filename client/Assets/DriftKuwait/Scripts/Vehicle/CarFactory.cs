@@ -169,6 +169,7 @@ namespace DriftKuwait
             lights.tail = visual.tail;
             lights.head = visual.head;
             lights.beams = visual.beams;
+            root.AddComponent<CarSpecTag>().id = spec.id;
             return root;
         }
 

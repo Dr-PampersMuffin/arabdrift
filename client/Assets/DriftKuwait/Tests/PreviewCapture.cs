@@ -306,6 +306,82 @@ namespace DriftKuwait.Preview
                     Capture("68_workshop_out");
                     Wallet.Add(price, 0);
                 }
+
+                // ---- online: a four-player session at the dallah roundabout over a simulated network (80 ms, jitter, 2% loss)
+                {
+                    var hub = new LoopbackHub();
+                    var me = NetSession.Create(hub.Join("a_player", "أنت"), new PlayerCarSource(car), false);
+                    var sims = new NetSession[3];
+                    var srcs = new SimCarSource[3];
+                    string[] nm = { "بو فهد", "سعود", "الغشاش" };
+                    for (int i = 0; i < 3; i++)
+                    {
+                        srcs[i] = new SimCarSource { phase = i == 1 ? -0.22f : i * 2.2f, CarId = i == 0 ? "abusitta" : i == 1 ? "ghazal" : "wanait" };
+                        sims[i] = NetSession.Create(hub.Join("sim_" + i, nm[i]), srcs[i], true);
+                    }
+                    srcs[1].phase = srcs[0].phase - 5.5f / srcs[0].radius;   // سعود sits 5.5 m behind بو فهد: a tandem
+                    sims[2].cheatAdd = 4000f;                               // الغشاش pads every score report
+                    var hud = OnlineHUD.Attach(me);
+                    car.Body.isKinematic = false;
+                    car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, -33f), Quaternion.LookRotation(Vector3.right));
+                    car.Body.linearVelocity = Vector3.zero; Physics.SyncTransforms();
+                    for (float t = 0f; t < 1.5f; t += Time.deltaTime) { hub.Pump(); yield return null; }
+                    int remotes = 0; foreach (var p in me.peers.Values) if (p.car != null) remotes++;
+                    bool host = me.IsHost;
+                    me.HostStart(22f);
+                    float maxStep = 0f, maxSpeed = 0f; bool sawTandem = false, shot = false;
+                    var mainCam = Camera.main; var dc = mainCam != null ? mainCam.GetComponent<DriftCamera>() : null;
+                    if (dc != null) dc.enabled = false;
+                    for (float t = 0f; t < 14f; t += Time.deltaTime)
+                    {
+                        hub.Pump();
+                        if (mainCam != null) { mainCam.transform.position = new Vector3(-30f, 16f, -34f); mainCam.transform.LookAt(new Vector3(0f, 0f, 0f)); }
+                        if (me.phase == NetSession.Phase.Running)
+                            foreach (var p in me.peers.Values) if (p.car != null) { maxStep = Mathf.Max(maxStep, p.car.MaxStepThisFrame); maxSpeed = Mathf.Max(maxSpeed, p.last.vel.magnitude); }
+                        sawTandem |= sims[1].myTandem;
+                        if (t > 9f && !shot) { shot = true; Capture("69_online_roundabout"); }
+                        yield return null;
+                    }
+                    float frameDt = Mathf.Max(Time.maximumDeltaTime, 0.1f);
+                    bool okSync = remotes == 3 && host && maxStep < maxSpeed * frameDt * 1.6f + 0.4f;
+                    Debug.Log($"[Online] {(okSync ? "PASS" : "FAIL")} sync: {remotes} remote cars, host {host}, biggest step {maxStep:F2} m (speed {maxSpeed:F1} m/s)");
+                    var cheat = me.peers["sim_2"];
+                    bool okCheat = me.RejectedScores > 0 && cheat.flagged && cheat.validated < cheat.claimed * 0.6f && !me.peers["sim_0"].flagged;
+                    Debug.Log($"[Online] {(okCheat ? "PASS" : "FAIL")} host check: cheater claimed {cheat.claimed:F0}, accepted {cheat.validated:F0}, rejections {me.RejectedScores}; honest player flagged {me.peers["sim_0"].flagged}");
+                    bool okTandem = sawTandem && sims[1].myScore > sims[0].myScore;
+                    Debug.Log($"[Online] {(okTandem ? "PASS" : "FAIL")} tandem: chaser {sims[1].myScore:F0} vs leader {sims[0].myScore:F0}, tandem seen {sawTandem}");
+
+                    // a player drops out and comes back
+                    sims[2].Leave();
+                    for (float t = 0f; t < 0.6f; t += Time.deltaTime) { hub.Pump(); yield return null; }
+                    bool gone = !me.peers.ContainsKey("sim_2");
+                    sims[2] = NetSession.Create(hub.Join("sim_2", nm[2]), srcs[2], true);
+                    for (float t = 0f; t < 1.2f; t += Time.deltaTime) { hub.Pump(); yield return null; }
+                    bool back = me.peers.TryGetValue("sim_2", out var rp) && rp.car != null;
+                    Debug.Log($"[Online] {((gone && back) ? "PASS" : "FAIL")} leave and rejoin: removed {gone}, back with a car {back}");
+
+                    // the end, results, replay
+                    for (float t = 0f; t < 12f && me.phase != NetSession.Phase.Results; t += Time.deltaTime) { hub.Pump(); yield return null; }
+                    for (float t = 0f; t < 0.6f; t += Time.deltaTime) { hub.Pump(); yield return null; }
+                    bool okEnd = me.phase == NetSession.Phase.Results && sims[0].phase == NetSession.Phase.Results && me.standings.Count >= 3;
+                    for (int i = 1; i < me.standings.Count; i++) okEnd &= me.standings[i - 1].score >= me.standings[i].score;
+                    Debug.Log($"[Online] {(okEnd ? "PASS" : "FAIL")} results: {me.standings.Count} in the standings, everyone at results {sims[0].phase == NetSession.Phase.Results}");
+                    Capture("70_online_results");
+                    float recLen = me.replay.Length;
+                    hud.WatchReplay();
+                    yield return new WaitForSeconds(1.5f);
+                    var rpPlay = ReplayPlayer.Active;
+                    bool okReplay = recLen > 10f && rpPlay != null && rpPlay.PositionOf("sim_0").sqrMagnitude > 1f;
+                    Debug.Log($"[Online] {(okReplay ? "PASS" : "FAIL")} replay: {recLen:F0} s recorded, playing {rpPlay != null}");
+                    Capture("71_online_replay");
+                    if (rpPlay != null) rpPlay.Stop();
+                    foreach (var sm in sims) if (sm != null) sm.Leave();
+                    me.Leave();
+                    if (hud != null) Object.Destroy(hud.gameObject);
+                    foreach (var cv in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (cv.name == "DK_Online") Object.Destroy(cv.gameObject);
+                    if (dc != null) dc.enabled = true;
+                    yield return null;
+                }
             }
 
             // Showroom angles of the car itself (front three-quarter, rear three-quarter, side).
