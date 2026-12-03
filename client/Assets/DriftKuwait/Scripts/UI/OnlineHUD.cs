@@ -43,7 +43,7 @@ namespace DriftKuwait
             c = UIKit.MakeCanvas("DK_Online", 30);
             var safe = UIKit.SafeArea(c.transform);
             var p = UIKit.Panel(safe, "Board", new Color(0.035f, 0.06f, 0.11f, 0.72f), "hud/panel");
-            UIKit.Place(p.rectTransform, new Vector2(1f, 1f), new Vector2(-330f, -250f), new Vector2(440f, 300f));
+            UIKit.Place(p.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(440f, 290f));   // top centre, clear of the gauge and the side buttons
             top = UIKit.Label(p.transform, "Top", "", 36, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(top.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(420f, 50f));
             list = UIKit.Label(p.transform, "List", "", 30, UIKit.Cream, TextAnchor.UpperRight, UIKit.Black);
@@ -51,7 +51,7 @@ namespace DriftKuwait
             big = UIKit.Label(safe, "Big", "", 160, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(big.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(900f, 220f));
             tandem = UIKit.Label(safe, "Tandem", "تاندم ×1.5", 54, new Color(1f, 0.75f, 0.25f), TextAnchor.MiddleCenter, UIKit.Black);
-            UIKit.Place(tandem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(600f, 80f));
+            UIKit.Place(tandem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -470f), new Vector2(600f, 80f));
 
             lobby = new GameObject("Lobby", typeof(RectTransform)); lobby.transform.SetParent(safe, false);
             var start = UIKit.Button(lobby.transform, "Start", UIKit.Gold, () => s.HostStart(180f), "hud/panel_sharp");

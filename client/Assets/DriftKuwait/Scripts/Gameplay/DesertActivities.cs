@@ -437,7 +437,7 @@ namespace DriftKuwait
             var sr = new GameObject("HiddenSpots").transform; sr.SetParent(root, false);
             var stone = Mat.Paint("M_SpotStone", new Color(0.55f, 0.5f, 0.44f), 0.1f);
             var wood = Mat.Paint("M_SpotWood", new Color(0.36f, 0.26f, 0.17f), 0.15f);
-            var mud = Mat.Textured("M_SpotMud", TextureKit.Sand, new Color(0.82f, 0.64f, 0.44f), 0.05f, new Vector2(0.5f, 0.5f));
+            var mud = Mat.Textured("M_SpotMud", TextureKit.Plaster, new Color(0.95f, 0.82f, 0.64f), 0.05f, new Vector2(0.25f, 0.25f));   // sun-baked mud plaster
             var leaf = Mat.Paint("M_SidrLeaf", new Color(0.27f, 0.33f, 0.16f), 0.1f);
             var frond = Mat.Paint("M_Frond", new Color(0.6f, 0.5f, 0.3f), 0.05f);
             foreach (var (id, ar, p0) in Spots)
@@ -566,7 +566,7 @@ namespace DriftKuwait
             var safe = UIKit.SafeArea(ui.transform);
             var b = UIKit.Button(safe, "Photo", UIKit.Ink, () => Snap(), "hud/panel_sharp");
             photoBtn = b.gameObject;
-            UIKit.Place((RectTransform)b.transform, new Vector2(1f, 0.5f), new Vector2(-150f, 170f), new Vector2(220f, 96f));
+            UIKit.Place((RectTransform)b.transform, new Vector2(1f, 0.5f), new Vector2(-190f, 170f), new Vector2(220f, 96f));   // just left of the side buttons
             var l = UIKit.Label(b.transform, "T", "صوّر", 40, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black); UIKit.Stretch(l.rectTransform);
             photoBtn.SetActive(false);
             flash = UIKit.Img(ui.transform, "Flash", null, new Color(1f, 1f, 1f, 0f));
