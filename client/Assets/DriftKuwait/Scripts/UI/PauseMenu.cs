@@ -10,7 +10,7 @@ namespace DriftKuwait
         static PauseMenu open;
         GameFlow flow;
         bool inDrive;
-        Text layoutVal, timeVal, numVal, camVal, gearVal, comfortVal, gfxVal;
+        Text layoutVal, timeVal, numVal, camVal, gearVal, comfortVal, gfxVal, radioVal;
 
         public static void Open(GameFlow flow, bool inDrive)
         {
@@ -68,6 +68,7 @@ namespace DriftKuwait
                 });
             SliderRow(colL, ref y, "الدخان", GameSettings.Smoke, v => GameSettings.Smoke = v);
             SliderRow(colL, ref y, "الموسيقى", GameSettings.Music, v => GameSettings.Music = v);
+            if (inDrive) radioVal = Row(colL, ref y, "الراديو", Radio.Label, () => { Radio.Next(); radioVal.text = UIKit.Ar(Radio.Label); });
             SliderRow(colL, ref y, "المؤثرات", GameSettings.Effects, v => GameSettings.Effects = v);
             gfxVal = Row(colL, ref y, "الجرافيكس", GfxName(), () =>
             {

@@ -134,7 +134,7 @@ namespace DriftKuwait
                 ("video", "كاميرا", () => cam.NextMode()),
                 ("lights", "أضواء", () => Atmosphere.Apply(Atmosphere.IsNight ? Atmosphere.Day : Atmosphere.Preset.Night)),
                 ("horn", "هرن", () => Sfx.Play("horn", 0.9f)),
-                ("more", "", () => PauseMenu.Open(flow, true)),
+                ("music", "راديو", () => Callout(Radio.Next(), UIKit.Gold)),
             };
             for (int i = 0; i < items.Length; i++)
             {
@@ -394,6 +394,7 @@ namespace DriftKuwait
         void Update()
         {
             if (car == null) return;
+            Radio.Tick();
             // Controls -> input (preview runs script the inputs directly)
             if (!PreviewHooks.Active)
             {

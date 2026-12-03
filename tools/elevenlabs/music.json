@@ -47,6 +47,18 @@
    "seconds": 90,
    "source": "pearl-diving direction (Dr Z, Nov 2026)",
    "prompt": "Original traditional Kuwaiti pearl-diving sea music (fijiri / fjeeri), the songs sung on the wooden boom dhows of the Kuwaiti pearl divers, recorded like an old 1960s Kuwaiti radio archive: urgent and tense: the divers rowing fast against a storm, pounding tabl and jahla drums at about 120 bpm, rapid hand claps, the chorus chanting short sharp calls, wind and waves, no western instruments, no guitars, no synths, loopable"
+  },
+  {
+   "key": "mus_radio_gfunk_b",
+   "seconds": 120,
+   "source": "radio station 'ليل سلوى' (night cruising), in the approved gfunk_a feel",
+   "prompt": "Original mid-1990s West Coast G-funk hip-hop instrumental for cruising a desert highway at night: laid-back swung groove at 90 bpm, deep rolling round synth bass, high portamento synth lead singing a minor melody, talk-box style chord stabs, warm Rhodes, crisp snare and finger snaps, a subtle hand-drum shaker underneath, smooth and confident, loopable, instrumental, no vocals"
+  },
+  {
+   "key": "mus_radio_sea_b",
+   "seconds": 100,
+   "source": "radio station 'صوت البحر', pearl-diving direction (Dr Z, Nov 2026)",
+   "prompt": "Original traditional Kuwaiti pearl-diving sea music (fijiri), recorded like an old Kuwaiti radio archive: a calm evening song on the boom dhow returning to harbour, the nahham's long warm call answered by a soft chorus of sailors humming, slow jahla clay-pot drums and gentle hand claps, sea waves and creaking wood, peaceful and proud, no western instruments, loopable"
   }
  ]
 }

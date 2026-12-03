@@ -452,8 +452,11 @@ namespace DriftKuwait
         public static void StopVoice() { if (voice != null) voice.Stop(); }
         public static bool VoicePlaying => voice != null && voice.isPlaying;
 
+        public static bool IsPlaying(string key) => key != null && key == currentMusic;
+
         public static void Music(string key, float fade = 1.5f)
         {
+            if (key == "mus_drive_day" && Radio.Override != null) key = Radio.Override;   // the car radio, when it is on
             if (key == currentMusic) return;
             currentMusic = key;
             var host = Host();

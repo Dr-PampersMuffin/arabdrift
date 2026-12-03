@@ -575,6 +575,35 @@ namespace DriftKuwait.Preview
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -140f), Quaternion.identity); car.Body.linearVelocity = Vector3.zero; Physics.SyncTransforms();
                     yield return new WaitForSeconds(0.5f);
                 }
+
+                // ---- the radio: every station plays, tracks move on, a chase takes over and hands back, off restores the drive music
+                {
+                    while (Radio.Current != -1) Radio.Next();
+                    bool okSt = true; var heard = new System.Collections.Generic.List<string>();
+                    for (int st = 0; st < Radio.Stations.Length; st++)
+                    {
+                        string label = Radio.Next();
+                        yield return new WaitForSeconds(0.4f);
+                        bool on = Radio.Current == st && Radio.NowPlaying != null && Sfx.IsPlaying(Radio.NowPlaying) && System.Array.IndexOf(Radio.Stations[st].tracks, Radio.NowPlaying) >= 0;
+                        okSt &= on; heard.Add(Radio.NowPlaying ?? "none");
+                        if (st == 1) Capture("78_radio");
+                    }
+                    Debug.Log($"[Radio] {(okSt ? "PASS" : "FAIL")} stations: {string.Join(", ", heard)}");
+                    string before = Radio.NowPlaying;
+                    Radio.EndTrackNow(); Radio.Tick();
+                    yield return new WaitForSeconds(0.2f);
+                    bool okNext = Radio.NowPlaying != null && Radio.NowPlaying != before && Sfx.IsPlaying(Radio.NowPlaying);
+                    Debug.Log($"[Radio] {(okNext ? "PASS" : "FAIL")} next track: {before} -> {Radio.NowPlaying}");
+                    Sfx.Music("mus_pursuit", 0.2f);
+                    bool chase = Sfx.IsPlaying("mus_pursuit");
+                    Sfx.Music("mus_drive_day", 0.2f);
+                    bool okBack = chase && Sfx.IsPlaying(Radio.NowPlaying) && System.Array.IndexOf(Radio.Stations[Radio.Current].tracks, Radio.NowPlaying) >= 0;
+                    Debug.Log($"[Radio] {(okBack ? "PASS" : "FAIL")} chase music then back to the station ({Radio.NowPlaying})");
+                    Radio.Next();   // off
+                    yield return new WaitForSeconds(0.2f);
+                    bool okOff = Radio.Current == -1 && Sfx.IsPlaying("mus_drive_day");
+                    Debug.Log($"[Radio] {(okOff ? "PASS" : "FAIL")} off: drive music back {okOff}");
+                }
             }
 
             // Showroom angles of the car itself (front three-quarter, rear three-quarter, side).
