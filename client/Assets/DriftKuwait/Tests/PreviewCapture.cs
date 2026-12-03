@@ -382,6 +382,199 @@ namespace DriftKuwait.Preview
                     if (dc != null) dc.enabled = true;
                     yield return null;
                 }
+
+                // ---- the desert: hidden spots, wildlife photos, balloons, the cone course, the convoy
+                {
+                    var da = Object.FindAnyObjectByType<DesertActivities>();
+                    var dhud = Object.FindAnyObjectByType<DriveHUD>();
+                    if (da == null)
+                    {
+                        da = new GameObject("DK_Desert").AddComponent<DesertActivities>();
+                        da.car = car; da.hud = dhud; da.scorer = car.GetComponent<DriftScorer>();
+                        yield return null;
+                    }
+                    foreach (var sp in DesertActivities.Spots) PlayerPrefs.DeleteKey("dk_spot_" + sp.id);
+                    foreach (var sp in DesertActivities.Species) PlayerPrefs.DeleteKey("dk_photo_" + sp);
+                    void Put(Vector3 at, Vector3 fwd, float kmh)
+                    {
+                        fwd.y = 0f; fwd.Normalize();
+                        at.y = Animal.Ground(at) + 0.6f;
+                        car.Body.isKinematic = false;
+                        car.transform.SetPositionAndRotation(at, Quaternion.LookRotation(fwd));
+                        car.Body.linearVelocity = fwd * kmh / 3.6f; car.Body.angularVelocity = Vector3.zero;
+                        Physics.SyncTransforms();
+                    }
+
+                    // hidden spots: look at the ruin from a distance, then visit each one
+                    foreach (var sp in DesertActivities.Spots)
+                    {
+                        if (sp.id == "ruin" || sp.id == "well")
+                        {
+                            Put(sp.pos + new Vector3(18f, 0f, 22f), -new Vector3(18f, 0f, 22f), 0f);
+                            yield return new WaitForSeconds(1.2f);
+                            Capture("72_desert_" + sp.id);
+                        }
+                        Put(sp.pos + new Vector3(9f, 0f, 9f), -new Vector3(1f, 0f, 1f), 0f);
+                        yield return new WaitForSeconds(0.4f);
+                    }
+                    bool okSpots = DesertActivities.FoundCount == DesertActivities.Spots.Length;
+                    Debug.Log($"[Desert] {(okSpots ? "PASS" : "FAIL")} hidden spots: {DesertActivities.FoundCount}/{DesertActivities.Spots.Length} found");
+
+                    // wildlife: stop near the camels, the foxes and the houbara and take their photos; a moving car can't
+                    int snaps = 0; bool movingRefused = true;
+                    foreach (var spc in new[] { "camel", "fox", "houbara" })
+                    {
+                        Animal an = null; foreach (var x in da.animals) if (x != null && x.species == spc) { an = x; break; }
+                        if (an == null) continue;
+                        float back = spc == "camel" ? 26f : 11f;
+                        Vector3 dir = Quaternion.Euler(0f, 35f, 0f) * Vector3.forward;
+                        Put(an.transform.position - dir * back, dir, 0f);
+                        yield return new WaitForSeconds(1.3f);
+                        if (spc == "camel") { Capture("73_desert_camels"); car.Body.linearVelocity = dir * 15f; yield return new WaitForFixedUpdate(); movingRefused = !da.Snap(); car.Body.linearVelocity = Vector3.zero; yield return new WaitForSeconds(0.6f); }
+                        if (da.Snap()) snaps++;
+                        yield return new WaitForSeconds(0.5f);
+                    }
+                    bool okPhoto = snaps == 3 && DesertActivities.HasPhoto("camel") && DesertActivities.HasPhoto("fox") && DesertActivities.HasPhoto("houbara") && movingRefused;
+                    Debug.Log($"[Desert] {(okPhoto ? "PASS" : "FAIL")} photos: {snaps}/3 taken, album {DesertActivities.PhotoCount}/{DesertActivities.Species.Length}, refused while moving {movingRefused}");
+
+                    // balloons: the first pop starts the clock; pop them all
+                    Put(DesertActivities.BalloonField + new Vector3(0f, 0f, -150f), Vector3.forward, 0f);
+                    yield return new WaitForSeconds(1.2f);
+                    Capture("74_desert_balloons");
+                    for (int i = 0; i < da.BalloonCount; i++)
+                    {
+                        Put(da.BalloonPos(i), Vector3.forward, 10f);
+                        yield return null; yield return null;
+                    }
+                    yield return null;
+                    bool popAll = da.mode == DesertActivities.Mode.None && da.lastBalloonPay == da.BalloonCount * 150 + 2000;
+                    yield return new WaitForSeconds(1.5f);
+                    bool refilled = true; for (int i = 0; i < da.BalloonCount; i++) refilled &= da.BalloonUp(i);
+                    Debug.Log($"[Desert] {((popAll && refilled) ? "PASS" : "FAIL")} balloons: {da.popped}/{da.BalloonCount} popped, paid {da.lastBalloonPay}, back up {refilled}");
+
+                    // cone course: roll into the beacon, knock a cone, take every gate and come back through the first
+                    Put(da.CourseBeaconPos, da.gates[0].dir, 0f);
+                    yield return new WaitForSeconds(1.8f);
+                    bool started = da.mode == DesertActivities.Mode.Course;
+                    Put(da.gates[0].pos - da.gates[0].dir * 14f, da.gates[0].dir, 20f);
+                    yield return new WaitForSeconds(0.6f);
+                    Capture("75_desert_course");
+                    foreach (var rbc in Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (rbc.name == "Cone" && rbc.transform.parent != null && rbc.transform.parent.name == "ConeCourse") { rbc.position += Vector3.right * 1.2f; break; }
+                    yield return new WaitForFixedUpdate(); yield return null;
+                    for (int g = 0; g <= da.gates.Count; g++)
+                    {
+                        var gt = da.gates[g % da.gates.Count];
+                        Put(gt.pos, gt.dir, 40f);
+                        yield return null; yield return null;
+                    }
+                    yield return null;
+                    bool okCourse = started && da.courseDone && da.mode == DesertActivities.Mode.None && da.conesHit >= 1 && da.lastCoursePay > 0;
+                    Debug.Log($"[Desert] {(okCourse ? "PASS" : "FAIL")} cone course: started from beacon {started}, finished {da.courseDone}, cones hit {da.conesHit}, paid {da.lastCoursePay}");
+
+                    // convoy: start from its beacon, keep up all the way (the crew drives fast for the test), then lose them once
+                    Put(da.ConvoyBeaconPos, Vector3.back, 0f);
+                    yield return new WaitForSeconds(1.8f);
+                    bool cStarted = da.mode == DesertActivities.Mode.Convoy;
+                    da.convoyKmh = 320f;
+                    bool shotC = false;
+                    for (float t = 0f; t < 40f && da.mode == DesertActivities.Mode.Convoy; t += Time.deltaTime)
+                    {
+                        var tail = da.ConvoyTail;
+                        if (tail != null) Put(tail.position - tail.forward * 16f, tail.forward, 60f);
+                        if (!shotC && t > 1f) { da.convoyKmh = 78f; yield return new WaitForSeconds(0.8f); Capture("76_desert_convoy"); da.convoyKmh = 320f; shotC = true; }
+                        yield return null;
+                    }
+                    bool okConvoy = cStarted && da.convoyDone && !da.convoyFailed;
+                    da.convoyKmh = 78f;
+                    yield return new WaitForSeconds(0.5f);
+                    da.StartConvoy();
+                    Put(da.ConvoyBeaconPos + new Vector3(-300f, 0f, 0f), Vector3.back, 0f);
+                    for (float t = 0f; t < 12f && da.mode == DesertActivities.Mode.Convoy; t += Time.deltaTime) { car.Body.linearVelocity = Vector3.zero; yield return null; }
+                    okConvoy &= da.convoyFailed;
+                    Debug.Log($"[Desert] {(okConvoy ? "PASS" : "FAIL")} convoy: started {cStarted}, arrived {da.convoyDone}, fell behind fails {da.convoyFailed}");
+                    da.Stop();
+                    car.Body.linearVelocity = Vector3.zero;
+                    car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -140f), Quaternion.identity); Physics.SyncTransforms();
+                    yield return new WaitForSeconds(0.5f);
+                }
+
+                // ---- police: a hard manhunt (roadblocks, coordinated patrols), a bust and an easy escape
+                {
+                    var pu = Object.FindAnyObjectByType<Pursuit>();
+                    var phud = Object.FindAnyObjectByType<DriveHUD>();
+                    bool? ended = null;
+                    System.Action<bool> onEnd = e => ended = e;
+                    pu.OnEnd += onEnd;
+                    pu.Cleanup(); pu.allowHeat = false;
+                    pu.difficulty = 2; pu.roadblocks = true; pu.startHeat = 3;
+                    car.Body.isKinematic = false;
+                    car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms();
+                    pu.ForceStart();
+                    float drive = 0f; bool blockAhead = false; int maxPatrols = 0; var roles = new System.Collections.Generic.HashSet<Pursuit.Role>();
+                    for (float t = 0f; t < 21f && ended == null; t += Time.deltaTime)
+                    {
+                        // cruise up the avenue; loop back to the south end before the top
+                        drive += Time.deltaTime;
+                        if (car.transform.position.z > 300f) { car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms(); }
+                        car.Body.linearVelocity = Vector3.forward * 20f; car.Body.angularVelocity = Vector3.zero;
+                        car.transform.rotation = Quaternion.identity;
+                        maxPatrols = Mathf.Max(maxPatrols, pu.PatrolCount);
+                        for (int i = 0; i < pu.PatrolCount; i++) roles.Add(pu.RoleOf(i));
+                        if (!blockAhead && pu.RoadblockCount > 0) blockAhead = Vector3.Dot(pu.RoadblockPos(0) - car.transform.position, Vector3.forward) > 30f;
+                        // keep them off the player's bumper so the hunt runs its course
+                        for (int i = 0; i < pu.PatrolCount; i++) { var po = pu.PatrolObject(i); if (po != null && Vector3.Distance(po.transform.position, car.transform.position) < 9f) po.transform.position -= Vector3.forward * 20f; }
+                        yield return null;
+                    }
+                    bool okHunt = ended == null && maxPatrols >= 3 && roles.Count >= 3 && blockAhead && phud.Heat >= 3;
+                    Debug.Log($"[Police] {(okHunt ? "PASS" : "FAIL")} manhunt: {maxPatrols} patrols, {roles.Count} roles ({string.Join(",", roles)}), roadblock ahead {blockAhead}, heat {phud.Heat}");
+                    // through the roadblock's gap: look at it, then come out the far side
+                    if (pu.RoadblockCount > 0)
+                    {
+                        Vector3 bp = pu.RoadblockPos(0), al = pu.RoadblockAlong(0);
+                        car.transform.SetPositionAndRotation(bp - al * 30f + Vector3.up * 0.6f, Quaternion.LookRotation(al)); car.Body.linearVelocity = al * 8f; Physics.SyncTransforms();
+                        for (int i = 0; i < pu.PatrolCount; i++) { var po = pu.PatrolObject(i); if (po != null) po.transform.position = bp - al * 90f + Vector3.up * 0.6f; }
+                        yield return new WaitForSeconds(1.0f);
+                        Capture("77_police_roadblock");
+                        car.transform.SetPositionAndRotation(bp + al * 12f + Vector3.up * 0.6f, Quaternion.LookRotation(al)); Physics.SyncTransforms();
+                        yield return new WaitForSeconds(0.3f);
+                    }
+                    bool okPass = pu.RoadblocksPassed >= 1;
+                    Debug.Log($"[Police] {(okPass ? "PASS" : "FAIL")} roadblock: passed {pu.RoadblocksPassed}");
+                    // stop next to a patrol: busted within the hard bust time
+                    var p0 = pu.PatrolObject(0);
+                    car.Body.linearVelocity = Vector3.zero;
+                    float bustT = 0f;
+                    for (float t = 0f; t < 6f && ended == null; t += Time.deltaTime)
+                    {
+                        car.Body.linearVelocity = Vector3.zero;
+                        if (p0 != null) { var prb = p0.GetComponent<Rigidbody>(); p0.transform.position = car.transform.position + car.transform.right * 4f; if (prb != null) prb.linearVelocity = Vector3.zero; }
+                        bustT = t;
+                        yield return null;
+                    }
+                    bool okBust = ended == false && bustT < pu.BustTime + 1.2f && pu.PatrolCount == 0;
+                    Debug.Log($"[Police] {(okBust ? "PASS" : "FAIL")} bust: busted {ended == false} after {bustT:F1} s (hard limit {pu.BustTime:F1} s), patrols cleared {pu.PatrolCount == 0}");
+                    yield return new WaitForSeconds(3f);   // the impound
+
+                    // easy chase: get far enough away and hold it
+                    ended = null;
+                    pu.difficulty = 0; pu.roadblocks = false; pu.startHeat = 1;
+                    car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -140f), Quaternion.identity); Physics.SyncTransforms();
+                    pu.ForceStart();
+                    yield return new WaitForSeconds(1.5f);
+                    car.transform.SetPositionAndRotation(new Vector3(5f, 0.6f, -900f), Quaternion.identity); car.Body.linearVelocity = Vector3.zero; Physics.SyncTransforms();
+                    float escT = 0f;
+                    for (float t = 0f; t < 12f && ended == null; t += Time.deltaTime) { escT = t; car.Body.linearVelocity = Vector3.zero; yield return null; }
+                    bool okEsc = ended == true && pu.MaxPatrols == 2;
+                    Debug.Log($"[Police] {(okEsc ? "PASS" : "FAIL")} escape (easy): escaped {ended == true} after {escT:F1} s; easy allows {pu.MaxPatrols} patrols, hard allows 4");
+                    var mh = Career.Get("salwa_manhunt"); var rbk = Career.Get("salwa_roadblock"); var hd = Career.Get("salwa_hotdrop");
+                    bool okList = mh != null && rbk != null && hd != null && mh.difficulty == 2 && mh.police == 2 && rbk.police == 1 && hd.police == 3 && hd.dest != Vector3.zero;
+                    Debug.Log($"[Police] {(okList ? "PASS" : "FAIL")} mission list: roadblock, hot delivery, manhunt present with their difficulty");
+                    pu.OnEnd -= onEnd;
+                    pu.Cleanup(); pu.difficulty = 1; pu.startHeat = 1; pu.roadblocks = false;
+                    phud.InPursuit = false;
+                    car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -140f), Quaternion.identity); car.Body.linearVelocity = Vector3.zero; Physics.SyncTransforms();
+                    yield return new WaitForSeconds(0.5f);
+                }
             }
 
             // Showroom angles of the car itself (front three-quarter, rear three-quarter, side).

@@ -20,6 +20,7 @@ namespace DriftKuwait
         Pursuit pursuit;
         TrafficSystem traffic;
         FreeRoam freeRoam;
+        DesertActivities desert;
         AIDrifters drifters;
         CrowdSystem crowd;
         EventRunner runner;
@@ -215,6 +216,8 @@ namespace DriftKuwait
                 freeRoam.car = car.GetComponent<DriftCarController>(); freeRoam.scorer = scorer; freeRoam.hud = hud;
                 drifters = new GameObject("DK_AIDrifters").AddComponent<AIDrifters>();   // locals drifting the roundabouts: it can be done
                 drifters.player = freeRoam.car; drifters.hud = hud;
+                desert = new GameObject("DK_Desert").AddComponent<DesertActivities>();   // cone course, convoy, balloons, wildlife photos, hidden spots
+                desert.car = freeRoam.car; desert.hud = hud; desert.scorer = scorer;
             }
             if (!PreviewHooks.Active && runner == null && !HowToPlay.Seen) hud.PlayIntro();
         }
@@ -228,6 +231,7 @@ namespace DriftKuwait
             if (pursuit != null) { pursuit.Cleanup(); Destroy(pursuit.gameObject); }
             if (traffic != null) Destroy(traffic.gameObject);
             if (freeRoam != null) Destroy(freeRoam.gameObject);
+            if (desert != null) Destroy(desert.gameObject);
             if (drifters != null) Destroy(drifters.gameObject);
             if (crowd != null) Destroy(crowd.gameObject);
             if (car != null) Destroy(car);

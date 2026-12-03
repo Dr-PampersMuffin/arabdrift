@@ -34,16 +34,28 @@ namespace DriftKuwait
         void Start()
         {
             pursuit.allowHeat = false;
+            if (ev.kind == Career.Kind.Escape) { pursuit.difficulty = ev.difficulty; pursuit.startHeat = ev.startHeat; pursuit.roadblocks = ev.police == 1 || ev.police == 2; }
             if (ev.kind == Career.Kind.Zone) zoneRing = ZoneRing(ev.zone, ev.zoneRadius);
-            pursuit.OnEnd += escaped => { if (ev.kind == Career.Kind.Escape && running) Finish(escaped ? (long)Mathf.Max(1f, elapsed) : 0); };
+            pursuit.OnEnd += escaped =>
+            {
+                if (ev.kind != Career.Kind.Escape || !running) return;
+                if (ev.police == 3)
+                {
+                    if (!escaped) { Finish(0); return; }
+                    hud.Callout("فقدوك .. وصّل الشحنة قبل لا يرجعون", UIKit.Gold);   // lost them: the drop still has to be made
+                    StartCoroutine(BackOnYourTail());
+                    return;
+                }
+                Finish(escaped ? (long)Mathf.Max(1f, elapsed) : 0);
+            };
             car.OnImpact += (imp, _) => { if (running && imp > 3000f) hits++; };
-            if (ev.kind == Career.Kind.Delivery)
+            if (ev.kind == Career.Kind.Delivery || ev.police == 3)
             {
                 // A tall, solid green column at the customer (seen over the rooftops in bright daylight) and a green arrow over the car
                 dropBeacon = FreeRoam.MakeBeacon("DK_DropOff", ev.dest, TyreFX.ParticleMaterial("DK_DropMat", Texture2D.whiteTexture, new Color(0.2f, 1f, 0.35f, 0.9f)));
                 dropBeacon.transform.localScale = new Vector3(1.4f, 4f, 1.4f);
                 dropArrow = FreeRoam.MakeGuideArrow(new Color(0.25f, 1f, 0.4f, 0.95f), "DK_DropArrowMat");
-                car.OnImpact += (imp, _) =>
+                if (ev.kind == Career.Kind.Delivery) car.OnImpact += (imp, _) =>
                 {
                     if (!running || imp < 1500f) return;
                     float dmg = Mathf.Clamp((imp - 1500f) / 400f, 2f, 30f);
@@ -138,6 +150,15 @@ namespace DriftKuwait
                 if (timeLeft <= 0f) Finish(0);
                 return;
             }
+            if (ev.police == 3 && dropArrow != null)
+            {
+                // delivery under chase: the green arrow and the drop; arriving is the escape
+                Vector3 to = ev.dest - car.transform.position; to.y = 0f;
+                dropArrow.gameObject.SetActive(to.magnitude > 12f);
+                dropArrow.position = car.transform.position + Vector3.up * (2.6f + Mathf.Sin(Time.time * 3f) * 0.12f);
+                if (to.sqrMagnitude > 0.01f) dropArrow.rotation = Quaternion.Slerp(dropArrow.rotation, Quaternion.LookRotation(to.normalized), 1f - Mathf.Exp(-8f * Time.deltaTime));
+                if (to.magnitude < 9f && car.SpeedKmh < 60f) { pursuit.Cleanup(); hud.InPursuit = false; Finish((long)Mathf.Max(1f, elapsed)); return; }
+            }
             if (ev.kind != Career.Kind.Escape)
             {
                 if (!scorer.Drifting)
@@ -165,12 +186,23 @@ namespace DriftKuwait
             long next = NextTarget(result);
             int s = Mathf.Max(0, Mathf.CeilToInt(timeLeft));
             string clock = (s / 60) + ":" + (s % 60).ToString("00");
-            if (ev.kind == Career.Kind.Escape) hud.MissionTime = clock;
+            if (ev.kind == Career.Kind.Escape && ev.police == 3)
+            {
+                Vector3 dd = ev.dest - car.transform.position; dd.y = 0f;
+                hud.MissionTime = clock + "     " + UIKit.Num((long)dd.magnitude) + UIKit.Ar(" م");
+            }
+            else if (ev.kind == Career.Kind.Escape) hud.MissionTime = clock;
             else if (ev.kind == Career.Kind.Run) hud.MissionTime = clock + "     " + UIKit.Ar("المركز ") + place + "/3";
             else hud.MissionTime = clock + "     " + (next > 0 ? UIKit.Dig(result) + " / " + UIKit.Dig(next) : UIKit.Dig(result));
 
             if (ev.seconds > 0f && timeLeft <= 0f)
                 Finish(ev.kind == Career.Kind.Escape ? 0 : Result());
+        }
+
+        IEnumerator BackOnYourTail()
+        {
+            yield return new WaitForSeconds(6f);
+            if (running && !finished && !pursuit.Active) { pursuit.ForceStart(); hud.Pop("رجعت الدورية!", new Color(0.4f, 0.85f, 1f)); }
         }
 
         long Result()
@@ -188,6 +220,8 @@ namespace DriftKuwait
         /// The main thing that held the score back, in Kuwaiti.
         string Why()
         {
+            if (ev.kind == Career.Kind.Escape && ev.police == 3) return "لا توقف .. اتبع السهم الأخضر وخل الدورية وراك";
+            if (ev.kind == Career.Kind.Escape && (ev.police == 1 || ev.police == 2)) return "دوّر الفتحة جنب الرصيف في كل حاجز، وغيّر الشارع قبل لا يسكّرون التقاطع";
             if (ev.kind == Career.Kind.Escape) return "ابتعد عن الدورية واستخدم الشوارع الضيقة عشان تفقدك";
             if (ev.kind == Career.Kind.Delivery) return timeLeft <= 0f ? "تأخرت على الزبون .. خذ الشارع العام وخل التقحيص لبعدين" : "كل صدمة تنقص من حالة السيارة .. الزبون يبيها سليمة";
             if (ev.kind == Career.Kind.Run) return hits >= 3 ? $"صدمت {hits} مرات .. كل صدمة تبطّئك" : "خذ المنعطفات بتقحيصة قصيرة وخلك على الإسفلت .. الرمل يبطّئ";

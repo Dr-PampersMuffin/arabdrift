@@ -20,8 +20,34 @@ namespace DriftKuwait
 
         /// The escape event starts the chase straight away.
         public void ForceStart() { if (!active) { cooldown = 0f; StartCoroutine(Begin()); } }
-        float heatPoints, escapeTimer, bustTimer, cooldown = 25f, radioCooldown;
+        float heatPoints, escapeTimer, bustTimer, cooldown = 25f, radioCooldown, roadblockT;
         bool active;
+
+        // ---- Police missions: difficulty, escalation and roadblocks
+        /// 0 easy, 1 normal, 2 hard: how many patrols can join, how hard they drive, how quickly a stop is a bust,
+        /// how far you have to get to lose them.
+        public int difficulty = 1;
+        /// Heat the chase starts at (missions start hotter); heat climbs with time in the chase.
+        public int startHeat = 1;
+        /// Roadblocks across the road ahead (from heat 3 on, or from the start when set).
+        public bool roadblocks;
+        static readonly int[] MaxPatrolsBy = { 2, 3, 4 };
+        static readonly float[] PowerBy = { 1.45f, 1.7f, 1.95f }, BustBy = { 4f, 3f, 2.2f }, LoseDistBy = { 95f, 110f, 130f }, LoseHoldBy = { 4f, 5f, 6f }, HeatStepBy = { 30f, 25f, 18f };
+        public int MaxPatrols => MaxPatrolsBy[Mathf.Clamp(difficulty, 0, 2)];
+        public float BustTime => BustBy[Mathf.Clamp(difficulty, 0, 2)];
+        public bool Active => active;
+        public int PatrolCount { get { int n = 0; foreach (var p in patrols) if (p.go != null) n++; return n; } }
+        public int RoadblockCount => blocks.Count;
+        public Vector3 RoadblockPos(int i) => blocks[i].pos;
+        public Vector3 RoadblockAlong(int i) => blocks[i].along;
+        /// Tests: a patrol car.
+        public GameObject PatrolObject(int i) => i < patrols.Count ? patrols[i].go : null;
+        public int RoadblocksPassed { get; private set; }
+        /// Each patrol's job, so they do not all queue up behind you.
+        public enum Role { Chase, Intercept, Flank, CutOff }
+        public Role RoleOf(int i) => i < patrols.Count ? patrols[i].role : Role.Chase;
+        class Roadblock { public GameObject go; public Vector3 pos, along; public bool passed0; public bool Passed(Vector3 p) => Vector3.Dot(p - pos, along) > 6f; }
+        readonly List<Roadblock> blocks = new List<Roadblock>();
 
         class Patrol
         {
@@ -31,6 +57,8 @@ namespace DriftKuwait
             public AudioSource siren;
             public float stuck, reverse;
             public Light red, teal;
+            public Role role;
+            public bool holding;      // a cut-off car waiting at the junction ahead
         }
 
         void Start()
@@ -53,8 +81,21 @@ namespace DriftKuwait
 
             hud.InPursuit = true;
             hud.PursuitTime += dt;
-            hud.Heat = Mathf.Clamp(1 + Mathf.FloorToInt(hud.PursuitTime / 25f), 1, 5);
-            if (patrols.Count < Mathf.Min(hud.Heat, 3) && hud.PursuitTime > patrols.Count * 18f) Spawn(-1);
+            int heatWas = hud.Heat;
+            hud.Heat = Mathf.Clamp(startHeat + Mathf.FloorToInt(hud.PursuitTime / HeatStepBy[Mathf.Clamp(difficulty, 0, 2)]), 1, 5);
+            if (hud.Heat > heatWas && heatWas > 0) { hud.Pop("الحرارة " + UIKit.Num(hud.Heat), new Color(1f, 0.45f, 0.3f)); Escalated(hud.Heat); }
+            int want = Mathf.Min(hud.Heat + (difficulty >= 2 ? 1 : 0), MaxPatrols);
+            if (PatrolCount < want && hud.PursuitTime > PatrolCount * (difficulty >= 2 ? 9f : 18f)) Spawn(-1);
+            // roadblocks ahead from heat 3 (or from the start in a roadblock mission), one at a time
+            roadblockT -= dt;
+            if ((roadblocks || hud.Heat >= 3) && roadblockT <= 0f && blocks.Count < 2) { roadblockT = roadblocks ? 26f : 40f; SpawnRoadblock(); }
+            for (int i = blocks.Count - 1; i >= 0; i--)
+            {
+                var b = blocks[i];
+                bool was = b.passed0; bool now = b.Passed(player.transform.position);
+                if (now && !was) { b.passed0 = true; RoadblocksPassed++; hud.Callout("عدّيت الحاجز!", UIKit.Gold); }
+                if (now && Vector3.Distance(player.transform.position, b.pos) > 160f) { if (b.go != null) Destroy(b.go); blocks.RemoveAt(i); }
+            }
 
             float nearest = float.MaxValue;
             foreach (var p in patrols)
@@ -67,7 +108,8 @@ namespace DriftKuwait
                 p.teal.intensity = on ? 0f : 9f;
             }
 
-            if (nearest > 110f) escapeTimer += dt; else escapeTimer = Mathf.Max(0f, escapeTimer - dt * 0.5f);
+            int d = Mathf.Clamp(difficulty, 0, 2);
+            if (nearest > LoseDistBy[d]) escapeTimer += dt; else escapeTimer = Mathf.Max(0f, escapeTimer - dt * 0.5f);
             if (nearest < 7f && player.SpeedKmh < 12f) bustTimer += dt; else bustTimer = 0f;
 
             if (radioCooldown <= 0f && nearest < 40f)
@@ -77,8 +119,8 @@ namespace DriftKuwait
                 else hud.Say("pa_stop", "por_bader", "دورية ١٢:", "السيارة الفضية! وقّف على اليمين!");
             }
 
-            if (escapeTimer > 5f) End(true);
-            else if (bustTimer > 3f) End(false);
+            if (escapeTimer > LoseHoldBy[d]) End(true);
+            else if (bustTimer > BustTime) End(false);
         }
 
         IEnumerator Begin()
@@ -88,6 +130,7 @@ namespace DriftKuwait
             hud.PursuitTime = 0f;
             Sfx.Music("mus_pursuit", 1f);
             Spawn(-1);
+            roadblockT = roadblocks ? 6f : 40f;
             yield return new WaitForSeconds(1.2f);
             hud.Say("rd_spotted", "por_bader", "دورية ١٢:", "دورية اثنعش للعمليات .. عندنا سيارة فضية تقحص عند دوار سلوى.");
             radioCooldown = 10f;
@@ -104,8 +147,9 @@ namespace DriftKuwait
             foreach (var c in go.GetComponents<MonoBehaviour>())
                 if (c is EngineAudio || c is TyreAudio) Destroy(c);
             var p = new Patrol { go = go, car = go.GetComponent<DriftCarController>(), input = go.GetComponent<CarInput>() };
+            p.role = (Role)(patrols.Count % 4);
             p.input.ai = true;
-            p.car.gameplayPower = 1.7f;
+            p.car.gameplayPower = PowerBy[Mathf.Clamp(difficulty, 0, 2)];
             p.car.counterSteerAssist = 1f;
             p.siren = go.AddComponent<AudioSource>();
             p.siren.clip = Resources.Load<AudioClip>("DriftKuwait/Audio/siren_dawriya");
@@ -118,6 +162,73 @@ namespace DriftKuwait
             p.teal = BarLight(go.transform, new Vector3(0.35f, roofY, 0f), new Color(0.1f, 0.85f, 0.8f));  // teal
             patrols.Add(p);
             Sfx.Play("siren_yelp", 0.6f);
+            if (patrols.Count > 1 && p.role != Role.Chase && radioCooldown < 3f)
+            {
+                radioCooldown = 9f;
+                string[] calls = { "", "دورية ١٤: أنا جاي من الشارع الموازي .. بقطع عليه قدّام.", "دورية ١٧: آخذ يمينه .. لا تخلونه يلف.", "دورية ٢١: أسكّر عليه التقاطع اللي جاي." };
+                Sfx.Play("radio_squelch", 0.5f); hud.Say(null, "por_bader", "", calls[(int)p.role]);
+            }
+        }
+
+        void Escalated(int heat)
+        {
+            if (radioCooldown > 4f) return;
+            radioCooldown = 10f;
+            if (heat == 3) hud.Say(null, "por_bader", "العمليات:", "كل الدوريات القريبة .. حواجز على الطرق الرئيسية.");
+            else if (heat >= 4) hud.Say(null, "por_bader", "العمليات:", "المطاردة طوّلت .. سكّروا عليه المنطقة.");
+        }
+
+        /// Two patrol cars parked across the road ahead with their lights going and cones between them; a gap is left
+        /// near the kerb, so a clean line still gets through.
+        void SpawnRoadblock()
+        {
+            Vector3 fwd = Vector3.ProjectOnPlane(player.Body.linearVelocity.sqrMagnitude > 4f ? player.Body.linearVelocity : player.transform.forward, Vector3.up).normalized;
+            Vector3 c = RoadPointBehind(-120f);
+            int ri = RoadAt(player.transform.position, player.transform.position + fwd * 10f);
+            Vector3 along = fwd, across = Vector3.Cross(Vector3.up, fwd);
+            float halfW = 6f;
+            if (ri >= 0)
+            {
+                var r = Roads[ri]; bool ax = AlongX(r);
+                along = ax ? new Vector3(Mathf.Sign(fwd.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(fwd.z));
+                across = Vector3.Cross(Vector3.up, along);
+                halfW = (ax ? r.w - r.z : r.y - r.x) * 0.5f;
+            }
+            if (Vector3.Distance(c, player.transform.position) < 60f) return;   // no room ahead: try again later
+            if (Physics.Raycast(c + Vector3.up * 20f, Vector3.down, out var hit, 60f, ~(1 << 2))) c.y = hit.point.y;
+            var root = new GameObject("DK_Roadblock");
+            root.transform.position = c;
+            float gapSide = Random.value < 0.5f ? -1f : 1f;
+            for (int k = 0; k < 2; k++)
+            {
+                float off = (k == 0 ? -1f : 1f) * gapSide * Mathf.Min(halfW * 0.45f, 3.2f) - gapSide * 1.6f;
+                Vector3 pos = c + across * off + Vector3.up * 0.05f;
+                var car = CarFactory.BuildDisplay("dawriya", root.transform);
+                if (car == null) continue;
+                car.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Quaternion.AngleAxis(k == 0 ? 62f : -62f, Vector3.up) * along));
+                var bc = car.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.6f);
+                var rb = car.AddComponent<Rigidbody>(); rb.isKinematic = true;
+                var data = CarFactory.Load("dawriya");
+                float roofY = data != null ? data.height + 0.05f : 1.5f;
+                var l1 = BarLight(car.transform, new Vector3(-0.35f, roofY, 0f), new Color(1f, 0.55f, 0.1f));
+                var l2 = BarLight(car.transform, new Vector3(0.35f, roofY, 0f), new Color(0.1f, 0.85f, 0.8f));
+                car.AddComponent<BlockFlash>().Set(l1, l2);
+            }
+            // cones across the rest of the road, leaving the gap on the kerb side
+            for (float x = -halfW + 1f; x < halfW - 1f; x += 1.6f)
+            {
+                if (Mathf.Sign(x) == gapSide && Mathf.Abs(x) > halfW - 4.2f) continue;
+                Cone.Make(c + across * x + along * 3.5f, root.transform);
+            }
+            blocks.Add(new Roadblock { go = root, pos = c, along = along });
+            if (radioCooldown < 6f) { radioCooldown = 8f; hud.Say(null, "por_bader", "دورية ٢١:", "الحاجز جاهز .. خلّه يجي."); }
+        }
+
+        class BlockFlash : MonoBehaviour
+        {
+            Light a, b;
+            public void Set(Light x, Light y) { a = x; b = y; }
+            void Update() { bool on = (Time.time * 6f) % 2f < 1f; if (a != null) a.intensity = on ? 9f : 0f; if (b != null) b.intensity = on ? 0f : 9f; }
         }
 
         static Light BarLight(Transform car, Vector3 pos, Color c)
@@ -133,13 +244,26 @@ namespace DriftKuwait
         void Drive(Patrol p, float dt)
         {
             var t = p.go.transform;
-            Vector3 target = Route(t.position, player.transform.position + player.Body.linearVelocity * 0.8f);
+            Vector3 pv = player.Body.linearVelocity, pp = player.transform.position;
+            float toPlayer = Vector3.Distance(t.position, pp);
+            Vector3 aim = pp + pv * 0.8f;
+            switch (p.role)
+            {
+                case Role.Intercept: if (toPlayer > 18f) aim = pp + pv * 2.2f; break;                          // where you will be
+                case Role.Flank: if (toPlayer > 10f) aim = pp + pv * 1.1f + Vector3.Cross(Vector3.up, pv.normalized) * 7f; break;   // alongside
+                case Role.CutOff:
+                    if (!p.holding && toPlayer > 40f) { aim = pp + pv * 3.5f; if (Vector3.Distance(t.position, aim) < 14f) p.holding = true; }
+                    if (p.holding) { aim = t.position + t.forward; if (toPlayer < 25f || toPlayer > 200f) p.holding = false; }   // wait, then pounce
+                    break;
+            }
+            Vector3 target = Route(t.position, aim);
             Vector3 to = target - t.position;
             float dist = to.magnitude;
             float ang = Vector3.SignedAngle(t.forward, Vector3.ProjectOnPlane(to, Vector3.up), Vector3.up);
             p.input.aiSteer = Mathf.Clamp(ang / 30f, -1f, 1f);
             float wantKmh = Mathf.Lerp(40f, 150f, Mathf.InverseLerp(10f, 80f, dist));
             if (dist < 12f) wantKmh = Mathf.Max(20f, player.SpeedKmh - 5f);
+            if (p.holding) wantKmh = 0f;
             bool tooFast = p.car.SpeedKmh > wantKmh + 10f || (Mathf.Abs(ang) > 70f && p.car.SpeedKmh > 45f);
             p.input.aiThrottle = tooFast ? 0f : (Mathf.Abs(ang) > 100f ? 0.4f : 1f);
             p.input.aiBrake = tooFast ? 0.6f : 0f;
@@ -271,6 +395,8 @@ namespace DriftKuwait
         {
             foreach (var p in patrols) if (p.go != null) Destroy(p.go);
             patrols.Clear();
+            foreach (var b in blocks) if (b.go != null) Destroy(b.go);
+            blocks.Clear();
         }
     }
 }

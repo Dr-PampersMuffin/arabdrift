@@ -24,6 +24,9 @@ namespace DriftKuwait
             public string carId;               // repair jobs: the customer's car you drive (null = your own)
             public Vector3 dest;               // repair jobs: where the customer waits
             public string clientAr;            // repair jobs: who the car belongs to
+            public int police;                 // police missions: 0 plain escape, 1 roadblocks, 2 full manhunt, 3 delivery under chase
+            public int difficulty = 1;         // police missions: 0 easy, 1 normal, 2 hard
+            public int startHeat = 1;
         }
 
         public static readonly List<EventDef> Events = new List<EventDef>
@@ -64,6 +67,19 @@ namespace DriftKuwait
                 goalAr = "وصّل سيارة الشيخ .. اتبع السهم الأخضر، ولا خدش واحد", howAr = "هذي أغلى سيّارة دخلت الكراج. لو وصلت سليمة، اسمنا يكبر بالديرة.",
                 seconds = 110f, stars = new long[] { 70, 88, 97 }, cash = 9000, rep = 90, carId = "tr_sedan_big", needStars = 2,
                 spawn = new Vector3(180f, 0.6f, -200f), yaw = 0f, dest = new Vector3(-95f, 0f, 242f), mapPos = new Vector2(0.18f, 0.78f) },
+            // Police missions: the patrol gets organised. Roadblocks, cars that cut you off, and a full manhunt.
+            new EventDef { id = "salwa_roadblock", district = "salwa", kind = Kind.Escape, police = 1, difficulty = 1, startHeat = 2, titleAr = "الحواجز",
+                goalAr = "اهرب من الدورية .. وفيه حواجز قدّامك", howAr = "الدوريات سكّرت الشوارع. كل حاجز فيه فتحة صغيرة جنب الرصيف .. دوّرها وعدّ منها.",
+                seconds = 180f, stars = new long[] { 170, 110, 70 }, cash = 6500, rep = 90, needStars = 9,
+                spawn = new Vector3(-150f, 0.6f, -240f), yaw = 90f, mapPos = new Vector2(0.2f, 0.62f) },
+            new EventDef { id = "salwa_hotdrop", district = "salwa", kind = Kind.Escape, police = 3, difficulty = 1, startHeat = 1, titleAr = "شحنة الكاسيتات",
+                goalAr = "وصّل الكاسيتات للإذاعة والدورية وراك", howAr = "شحنة أشرطة للإذاعة لازم توصل الحين. الدورية شافتك .. لا توقف لين توصل العمود الأخضر.",
+                seconds = 120f, stars = new long[] { 110, 75, 50 }, cash = 7000, rep = 100, needStars = 10,
+                spawn = new Vector3(-190f, 0.6f, -160f), yaw = 0f, dest = new Vector3(90f, 0f, 160f), mapPos = new Vector2(0.3f, 0.75f) },
+            new EventDef { id = "salwa_manhunt", district = "salwa", kind = Kind.Escape, police = 2, difficulty = 2, startHeat = 3, titleAr = "الطوق",
+                goalAr = "أربع دوريات وحواجز .. اطلع من الطوق", howAr = "هالمرة كل دوريات سلوى وراك. وحدة تلحقك، وحدة تقطع عليك، وحدة تسكّر التقاطع. لا تمشي سيدة.",
+                seconds = 240f, stars = new long[] { 220, 150, 100 }, cash = 12000, rep = 150, needStars = 14,
+                spawn = new Vector3(3f, 0.6f, 200f), yaw = 180f, mapPos = new Vector2(0.85f, 0.18f) },
         };
 
         public static EventDef Get(string id) => Events.Find(e => e.id == id);

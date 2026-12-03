@@ -94,7 +94,7 @@ namespace DriftKuwait
             {
                 Vector3 p = new Vector3(Random.Range(-700f, 800f), 0f, Random.Range(-2300f, -480f));
                 float rad = Random.Range(22f, 70f), h = Random.Range(3f, 13f);
-                if (NearRoad(p, rad + 18f) || (p - Camp).magnitude < rad + 50f) continue;
+                if (NearRoad(p, rad + 18f) || (p - Camp).magnitude < rad + 50f || DesertActivities.Reserved(p, rad)) continue;
                 var prof = new List<Vector2>();
                 for (int k = 0; k <= 12; k++) { float t = k / 12f; prof.Add(new Vector2(rad * (1f - t), h * (0.5f - 0.5f * Mathf.Cos(t * Mathf.PI)))); }   // rounded, wind-blown mound
                 prof.Add(new Vector2(0f, h));
