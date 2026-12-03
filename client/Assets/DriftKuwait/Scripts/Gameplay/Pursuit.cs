@@ -88,7 +88,7 @@ namespace DriftKuwait
             if (PatrolCount < want && hud.PursuitTime > PatrolCount * (difficulty >= 2 ? 9f : 18f)) Spawn(-1);
             // roadblocks ahead from heat 3 (or from the start in a roadblock mission), one at a time
             roadblockT -= dt;
-            if ((roadblocks || hud.Heat >= 3) && roadblockT <= 0f && blocks.Count < 2) { roadblockT = roadblocks ? 26f : 40f; SpawnRoadblock(); }
+            if ((roadblocks || hud.Heat >= 3) && roadblockT <= 0f && blocks.Count < 2) { roadblockT = SpawnRoadblock() ? (roadblocks ? 26f : 40f) : 2f; }   // no room ahead: look again shortly
             for (int i = blocks.Count - 1; i >= 0; i--)
             {
                 var b = blocks[i];
@@ -180,7 +180,7 @@ namespace DriftKuwait
 
         /// Two patrol cars parked across the road ahead with their lights going and cones between them; a gap is left
         /// near the kerb, so a clean line still gets through.
-        void SpawnRoadblock()
+        bool SpawnRoadblock()
         {
             Vector3 fwd = Vector3.ProjectOnPlane(player.Body.linearVelocity.sqrMagnitude > 4f ? player.Body.linearVelocity : player.transform.forward, Vector3.up).normalized;
             Vector3 c = RoadPointBehind(-120f);
@@ -194,7 +194,7 @@ namespace DriftKuwait
                 across = Vector3.Cross(Vector3.up, along);
                 halfW = (ax ? r.w - r.z : r.y - r.x) * 0.5f;
             }
-            if (Vector3.Distance(c, player.transform.position) < 60f) return;   // no room ahead: try again later
+            if (Vector3.Distance(c, player.transform.position) < 60f) return false;   // no room ahead: try again shortly
             if (Physics.Raycast(c + Vector3.up * 20f, Vector3.down, out var hit, 60f, ~(1 << 2))) c.y = hit.point.y;
             var root = new GameObject("DK_Roadblock");
             root.transform.position = c;
@@ -222,6 +222,7 @@ namespace DriftKuwait
             }
             blocks.Add(new Roadblock { go = root, pos = c, along = along });
             if (radioCooldown < 6f) { radioCooldown = 8f; hud.Say(null, "por_bader", "دورية ٢١:", "الحاجز جاهز .. خلّه يجي."); }
+            return true;
         }
 
         class BlockFlash : MonoBehaviour
