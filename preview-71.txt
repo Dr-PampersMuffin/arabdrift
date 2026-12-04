@@ -1,0 +1,69 @@
+preview run 71 ref run/preview-71 sha d1efdae2c3923d75b61b39d909b818d68cf2bbb9 play=failure
+----- test results -----
+----- [Preview] / errors from the log -----
+2848:Assets/DriftKuwait/Tests/PreviewCapture.cs(542,33): error CS0136: A local or parameter named 'c' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2853:Assets/DriftKuwait/Tests/PreviewCapture.cs(542,33): error CS0136: A local or parameter named 'c' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2907:Assets/DriftKuwait/Tests/PreviewCapture.cs(542,33): error CS0136: A local or parameter named 'c' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+----- handling -----
+----- stress tests -----
+----- log tail -----
+Library/Bee/artifacts/mvdfrm/UnityEngine.UnityTestProtocolModule.dll_8F4FCC9D14B2FA7A.mvfrm
+Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestModule.dll_900B63630567508B.mvfrm
+Library/Bee/artifacts/mvdfrm/UnityEngine.VFXModule.dll_8446CD1AC4A3B803.mvfrm
+Library/Bee/artifacts/mvdfrm/UnityEngine.VirtualTexturingModule.dll_F088754EA1FAA886.mvfrm
+Library/Bee/artifacts/mvdfrm/UnityEngine.dll_598576F80646752D.mvfrmnotations.dll
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Tests/PreviewCapture.cs(542,33): error CS0136: A local or parameter named 'c' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+ssets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+sets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+ts/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+wait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Total cache size 22952944
+Total cache size after purge 22952944, took 00:00:00.0696930
+AssetDatabase: script compilation time: 78.588942s
+Scripts have compiler errors.
+
+SDL leaked 2 allocations
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
