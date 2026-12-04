@@ -539,14 +539,14 @@ namespace DriftKuwait.Preview
                     int d0 = hunt.doubles;
                     {
                         var ray = hcam.ViewportPointToRay(new Vector3(0.5f, 0.66f, 0f));
-                        Vector3 c = ray.GetPoint(40f), side = hcam.transform.right * 0.35f;
+                        Vector3 mid = ray.GetPoint(40f), gap = hcam.transform.right * 0.35f;
                         hunt.SpawnFlock(2, false);
                         System.Collections.Generic.List<Transform> two = new System.Collections.Generic.List<Transform>(); foreach (var bt in hunt.Alive) two.Add(bt);
-                        if (two.Count >= 2) { two[two.Count - 1].position = c + side; two[two.Count - 2].position = c - side; }
+                        if (two.Count >= 2) { two[two.Count - 1].position = mid + gap; two[two.Count - 2].position = mid - gap; }
                         hunt.sight = new Vector2(0.5f, 0.66f);
                         yield return null;
                         two = new System.Collections.Generic.List<Transform>(); foreach (var bt in hunt.Alive) two.Add(bt);
-                        if (two.Count >= 2) { two[two.Count - 1].position = c + side; two[two.Count - 2].position = c - side; }
+                        if (two.Count >= 2) { two[two.Count - 1].position = mid + gap; two[two.Count - 2].position = mid - gap; }
                         hunt.Fire();
                     }
                     bool okDouble = hunt.doubles == d0 + 1;
