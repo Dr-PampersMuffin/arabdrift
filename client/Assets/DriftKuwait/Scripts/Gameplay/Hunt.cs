@@ -24,11 +24,11 @@ namespace DriftKuwait
 
         // ---- state (public for the tests)
         public bool running, finished;
-        public int birds, shots, doubles, streak, bestStreak, shells;
+        public int birds, shots, hitShots, doubles, streak, bestStreak, shells;
         public float timeLeft;
         public long lastPay;
         public Vector2 sight = new Vector2(0.5f, 0.62f);   // viewport position of the sight
-        public float spreadDeg = 2.6f;
+        public float spreadDeg = 2.1f;
         public static long Best { get { try { return long.Parse(PlayerPrefs.GetString("dk_hunt_best", "0")); } catch { return 0; } } }
 
         GameObject beacon, truck;
@@ -80,7 +80,7 @@ namespace DriftKuwait
         {
             if (running || cum == null || car == null) return;
             running = true; finished = false;
-            birds = shots = doubles = streak = bestStreak = 0; shells = MagSize; timeLeft = RoundTime;
+            birds = shots = hitShots = doubles = streak = bestStreak = 0; shells = MagSize; timeLeft = RoundTime;
             reloading = false; fireCool = 0f; spawnT = 0.3f; sayT = 6f; pan = 0f; sight = new Vector2(0.5f, 0.62f);
             ClearBirds();
 
@@ -205,7 +205,7 @@ namespace DriftKuwait
             var wr = new GameObject("WingR").transform; wr.SetParent(proto.transform, false); wr.localPosition = new Vector3(0.09f, 0.04f, 0.04f);
             new Blob().E(new Vector3(-0.3f, 0f, -0.04f), new Vector3(0.3f, 0.015f, 0.12f), Quaternion.Euler(0f, 10f, 0f)).Make("W", wl, grey, false);
             new Blob().E(new Vector3(0.3f, 0f, -0.04f), new Vector3(0.3f, 0.015f, 0.12f), Quaternion.Euler(0f, -10f, 0f)).Make("W", wr, grey, false);
-            proto.transform.localScale = Vector3.one * 1.7f;
+            proto.transform.localScale = Vector3.one * 2.6f;
         }
 
         void ClearBirds()
@@ -227,12 +227,12 @@ namespace DriftKuwait
             Vector3 centre, vel;
             if (headOn)
             {
-                centre = cam.transform.position + F * Random.Range(110f, 140f) + R * Random.Range(-18f, 18f) + Vector3.up * Random.Range(22f, 32f);
+                centre = cam.transform.position + F * Random.Range(80f, 100f) + R * Random.Range(-14f, 14f) + Vector3.up * Random.Range(16f, 24f);
                 vel = -F * Random.Range(7f, 9f) + R * Random.Range(-1.5f, 1.5f);
             }
             else
             {
-                centre = cam.transform.position + F * Random.Range(55f, 85f) + R * side * Random.Range(42f, 60f) + Vector3.up * Random.Range(16f, 28f);
+                centre = cam.transform.position + F * Random.Range(38f, 62f) + R * side * Random.Range(30f, 44f) + Vector3.up * Random.Range(11f, 21f);
                 vel = -R * side * Random.Range(8.5f, 11.5f) + F * truckV * 0.85f;
             }
             var fl = new Flock { vel = vel };
@@ -331,7 +331,7 @@ namespace DriftKuwait
             if (scare) Sfx.Play("birds_takeoff", 0.6f);
             if (down > 0)
             {
-                birds += down; streak++; bestStreak = Mathf.Max(bestStreak, streak);
+                birds += down; hitShots++; streak++; bestStreak = Mathf.Max(bestStreak, streak);
                 Sfx.Play("bird_hit", 0.9f);
                 if (down >= 2) { doubles++; Popup(down == 2 ? "ضربة مزدوجة!" : "ضربة ثلاثية!", UIKit.Gold, true); }
                 else Popup(streak >= 3 ? "إصابة " + streak + "x" : "إصابة", streak >= 3 ? UIKit.Gold : UIKit.Cream, false);
@@ -398,7 +398,7 @@ namespace DriftKuwait
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 2f;
             sight += new Vector2(d.x / aspect, d.y);
             sight.x = Mathf.Clamp(sight.x, 0.06f, 0.94f);
-            sight.y = Mathf.Clamp(sight.y, 0.28f, 0.95f);
+            sight.y = Mathf.Clamp(sight.y, 0.3f, 0.82f);
         }
 
         /// Truck along the road, camera behind the gunner, the gun following the sight.
@@ -422,8 +422,8 @@ namespace DriftKuwait
             if (cam != null)
             {
                 var yaw = Quaternion.Euler(0f, camYaw, 0f);
-                Vector3 eye = truck.transform.position + yaw * new Vector3(0.9f, 3.9f, -6.6f);
-                cam.transform.SetPositionAndRotation(eye, yaw * Quaternion.Euler(-9f - kick * 1.5f, 0f, 0f));
+                Vector3 eye = truck.transform.position + yaw * new Vector3(0.7f, 3.4f, -7.6f);
+                cam.transform.SetPositionAndRotation(eye, yaw * Quaternion.Euler(-5f - kick * 1.5f, 0f, 0f));
                 if (cam.fieldOfView < 55f || cam.fieldOfView > 70f) cam.fieldOfView = 62f;
                 // the gunner turns to the sight; the gun points where the sight is
                 if (gunner != null && gun != null)
@@ -534,7 +534,7 @@ namespace DriftKuwait
             popTxt.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);
 
             var lp = UIKit.Panel(safe, "LineBox", new Color(0.035f, 0.06f, 0.11f, 0.8f), "hud/panel");
-            UIKit.Place(lp.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1100f, 110f));
+            UIKit.Place(lp.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(1100f, 100f));   // under the clock, clear of the truck
             lineTxt = UIKit.Label(lp.transform, "T", "", 40, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black, false);
             UIKit.Stretch(lineTxt.rectTransform, 24f, 24f, 8f, 8f);
             lp.gameObject.SetActive(false);
@@ -603,7 +603,7 @@ namespace DriftKuwait
             UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 620f));
             var t = UIKit.Label(p.transform, "T", record ? "رقم جديد!" : "انتهى الصيد", 64, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(900f, 90f));
-            float acc = shots > 0 ? birds * 100f / shots : 0f;
+            float acc = shots > 0 ? hitShots * 100f / shots : 0f;
             string[] rows =
             {
                 UIKit.Ar("صدت  " + UIKit.Num(birds) + "  طير"),
@@ -615,7 +615,7 @@ namespace DriftKuwait
             UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(900f, 280f));
             void Btn(string txt, Vector2 at, System.Action a, bool gold)
             {
-                var b = UIKit.Button(p.transform, txt, gold ? UIKit.Gold : UIKit.Ink, a, "hud/panel_sharp");
+                var b = UIKit.Button(p.transform, txt, gold ? UIKit.Gold : new Color(0.26f, 0.28f, 0.32f), a, "hud/panel_sharp");
                 UIKit.Place((RectTransform)b.transform, new Vector2(0.5f, 0f), at, new Vector2(300f, 100f));
                 var bl = UIKit.Label(b.transform, "T", txt, 38, gold ? new Color(0.12f, 0.08f, 0.03f) : UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black); UIKit.Stretch(bl.rectTransform);
             }
