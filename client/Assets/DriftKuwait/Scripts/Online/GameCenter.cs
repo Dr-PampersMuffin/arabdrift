@@ -10,6 +10,7 @@ namespace DriftKuwait
         public const string BestRun = "q8drift.best_run";
         public const string BestChain = "q8drift.best_chain";
         public const string TotalStars = "q8drift.total_stars";
+        public const string HuntBirds = "q8drift.hunt_birds";
 
         public static bool SignedIn => Application.platform == RuntimePlatform.IPhonePlayer && Social.localUser.authenticated;
         public static string PlayerName => SignedIn ? Social.localUser.userName : null;

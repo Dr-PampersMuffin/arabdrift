@@ -598,6 +598,7 @@ namespace DriftKuwait
         void Update()
         {
             if (car == null || hud == null) return;
+            if (Hunt.Running) { if (photoBtn != null) photoBtn.SetActive(false); return; }   // the hunt has the screen
             float dt = Time.deltaTime;
             bool inDesert = car.transform.position.z < -380f;   // the desert highway starts at z = -400
             if (photoBtn != null) photoBtn.SetActive(inDesert && !hud.InPursuit && InShot() != null);

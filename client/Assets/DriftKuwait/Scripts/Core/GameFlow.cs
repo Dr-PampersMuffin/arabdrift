@@ -218,6 +218,8 @@ namespace DriftKuwait
                 drifters.player = freeRoam.car; drifters.hud = hud;
                 desert = new GameObject("DK_Desert").AddComponent<DesertActivities>();   // cone course, convoy, balloons, wildlife photos, hidden spots
                 desert.car = freeRoam.car; desert.hud = hud; desert.scorer = scorer;
+                var hunt = desert.gameObject.AddComponent<Hunt>();   // bird hunt from the back of the pickup
+                hunt.car = freeRoam.car; hunt.hud = hud;
             }
             if (!PreviewHooks.Active && runner == null && !HowToPlay.Seen) hud.PlayIntro();
         }

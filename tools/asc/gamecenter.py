@@ -15,6 +15,7 @@ BOARDS = [
     ("q8drift.best_run", "Best event score", "Best Run", "أفضل جولة", "DESC"),
     ("q8drift.best_chain", "Best drift chain", "Longest Drift Chain", "أطول سلسلة تقحيص", "DESC"),
     ("q8drift.total_stars", "Career stars", "Career Stars", "نجوم المسيرة", "DESC"),
+    ("q8drift.hunt_birds", "Most birds in one hunt", "Bird Hunt", "صيد الطيور", "DESC"),
 ]
 
 

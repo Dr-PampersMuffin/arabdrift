@@ -20,6 +20,12 @@ FX = {
     "tyre_drift_roar": ("Heavy deep rubber roar of wide rear tyres sliding sideways on hot rough asphalt in a long car drift, thick low growling friction with a loud screech on top, very loud and close, continuous loop, no engine, no music", 5.0),
     "tyre_blowout": ("A car tyre exploding during a smoky burnout: one huge violent bang, then hissing air and rubber shreds slapping the wheel arch, very loud, close", 2.5),
     "rim_grind": ("A bare steel car wheel rim with a shredded tyre grinding and spinning on asphalt, harsh metallic screeching scrape with rubber flapping, continuous loop", 3.0),
+    # bird hunt (1.1)
+    "shotgun_fire": ("A single loud pump-action shotgun blast fired outdoors in the open desert, sharp boom with a short dry echo rolling away, no music", 1.6),
+    "shotgun_pump": ("The metallic double clack of a pump-action shotgun being racked to chamber the next shell, close, dry, no gunshot", 0.8),
+    "shotgun_shell": ("One shotgun shell being pushed into the loading port of a pump shotgun, short metallic click and slide, close, no gunshot", 0.6),
+    "birds_takeoff": ("A flock of wild ducks suddenly taking off from the desert, loud flapping of many wings and a few alarmed quacks, outdoors, no gunshot", 2.0),
+    "bird_hit": ("A soft feathery thump and a burst of fluttering feathers as a flying bird is hit, short, no blood, no gunshot", 0.8),
     "tyre_shred_flap": ("Shredded rubber strips of a torn car tyre slapping and flapping rapidly against the wheel arch while the car drives, rhythmic thwacking, continuous loop", 3.0),
 }
 def main():

@@ -496,6 +496,91 @@ namespace DriftKuwait.Preview
                     okConvoy &= da.convoyFailed;
                     Debug.Log($"[Desert] {(okConvoy ? "PASS" : "FAIL")} convoy: started {cStarted}, arrived {da.convoyDone}, fell behind fails {da.convoyFailed}");
                     da.Stop();
+
+                    // ---- bird hunt: start from the beacon, shoot, double, reload, a full round, leave; then an aim-bot stress round
+                    var hunt = da.GetComponent<Hunt>();
+                    if (hunt == null) { hunt = da.gameObject.AddComponent<Hunt>(); hunt.car = car; hunt.hud = dhud; yield return null; }
+                    var hcam = Camera.main;
+                    Vector3 hBeacon = hunt.BeaconPos;
+                    Put(hBeacon, Vector3.back, 0f);
+                    yield return new WaitForSeconds(1.8f);
+                    bool hStarted = Hunt.Running && !car.gameObject.activeSelf;
+                    Debug.Log($"[Hunt] {(hStarted ? "PASS" : "FAIL")} start: from beacon {Hunt.Running}, car parked {!car.gameObject.activeSelf}, shells {hunt.shells}");
+                    yield return new WaitForSeconds(0.8f);
+                    hunt.SpawnFlock(9, false);
+                    yield return new WaitForSeconds(1.6f);
+                    Capture("79_hunt_flock");
+                    // aim at a bird and fire
+                    int Aim()
+                    {
+                        Transform best = null; float bd = float.MaxValue;
+                        foreach (var bt in hunt.Alive)
+                        {
+                            if (bt == null) continue;
+                            var vp = hcam.WorldToViewportPoint(bt.position);
+                            if (vp.z <= 0f || vp.z > Hunt.Range - 5f || vp.x < 0.08f || vp.x > 0.92f || vp.y < 0.3f || vp.y > 0.94f) continue;
+                            if (vp.z < bd) { bd = vp.z; best = bt; }
+                        }
+                        if (best == null) return -1;
+                        var v = hcam.WorldToViewportPoint(best.position);
+                        hunt.sight = new Vector2(v.x, v.y);
+                        return hunt.Fire();
+                    }
+                    int first = -1;
+                    for (int tries = 0; tries < 30 && first <= 0; tries++) { first = Aim(); if (first <= 0) { if (hunt.Alive.Count == 0) hunt.SpawnFlock(9, false); yield return new WaitForSeconds(0.6f); } }
+                    yield return new WaitForSeconds(0.15f);
+                    Capture("79b_hunt_hit");
+                    bool okShot = first >= 1 && hunt.birds >= 1 && hunt.shots >= 1;
+                    // the pump: a second shot straight away is refused
+                    int shotsNow = hunt.shots; hunt.Fire(); bool pumpOk = hunt.shots == shotsNow;
+                    Debug.Log($"[Hunt] {((okShot && pumpOk) ? "PASS" : "FAIL")} shoot: birds down {first}, total {hunt.birds}, shots {hunt.shots}, pump blocks a 2nd shot {pumpOk}");
+                    // a double: two birds side by side, one shell
+                    yield return new WaitForSeconds(0.6f);
+                    int d0 = hunt.doubles;
+                    {
+                        var ray = hcam.ViewportPointToRay(new Vector3(0.5f, 0.66f, 0f));
+                        Vector3 c = ray.GetPoint(40f), side = hcam.transform.right * 0.35f;
+                        hunt.SpawnFlock(2, false);
+                        System.Collections.Generic.List<Transform> two = new System.Collections.Generic.List<Transform>(); foreach (var bt in hunt.Alive) two.Add(bt);
+                        if (two.Count >= 2) { two[two.Count - 1].position = c + side; two[two.Count - 2].position = c - side; }
+                        hunt.sight = new Vector2(0.5f, 0.66f);
+                        yield return null;
+                        two = new System.Collections.Generic.List<Transform>(); foreach (var bt in hunt.Alive) two.Add(bt);
+                        if (two.Count >= 2) { two[two.Count - 1].position = c + side; two[two.Count - 2].position = c - side; }
+                        hunt.Fire();
+                    }
+                    bool okDouble = hunt.doubles == d0 + 1;
+                    yield return new WaitForSeconds(0.2f);
+                    Capture("79c_hunt_double");
+                    Debug.Log($"[Hunt] {(okDouble ? "PASS" : "FAIL")} double: doubles {hunt.doubles}");
+                    // empty the gun, it reloads by itself shell by shell
+                    for (int k = 0; k < 8 && hunt.shells > 0; k++) { yield return new WaitForSeconds(0.6f); hunt.sight = new Vector2(0.5f, 0.9f); hunt.Fire(); }
+                    bool emptied = hunt.shells == 0;
+                    yield return new WaitForSeconds(0.9f);
+                    Capture("79d_hunt_reload");
+                    yield return new WaitForSeconds(2.2f);
+                    bool okReload = emptied && hunt.shells == Hunt.MagSize;
+                    Debug.Log($"[Hunt] {(okReload ? "PASS" : "FAIL")} reload: emptied {emptied}, back to {hunt.shells}/{Hunt.MagSize}");
+                    // stress: an aim-bot plays 25 s, then the clock runs out
+                    long cash0 = Wallet.Cash; int b0 = hunt.birds; int maxBirds = 0;
+                    for (float t = 0f; t < 25f; t += 0.6f)
+                    {
+                        Aim();
+                        int n = 0; foreach (var go in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (go.name == "Bird") n++;
+                        maxBirds = Mathf.Max(maxBirds, n);
+                        yield return new WaitForSeconds(0.6f);
+                    }
+                    int botBirds = hunt.birds - b0;
+                    hunt.timeLeft = 0.5f;
+                    yield return new WaitForSeconds(1.2f);
+                    Capture("79e_hunt_results");
+                    bool okRound = hunt.finished && !Hunt.Running && hunt.lastPay > 0 && Wallet.Cash >= cash0 + hunt.lastPay && Hunt.Best >= hunt.birds && botBirds >= 6 && maxBirds < 70;
+                    Debug.Log($"[Hunt] {(okRound ? "PASS" : "FAIL")} round: bot got {botBirds} in 25 s, total {hunt.birds} birds from {hunt.shots} shots, paid {hunt.lastPay}, best {Hunt.Best}, most birds alive {maxBirds}");
+                    hunt.Leave();
+                    yield return new WaitForSeconds(0.5f);
+                    var dcam = hcam != null ? hcam.GetComponent<DriftCamera>() : null;
+                    bool okLeave = car.gameObject.activeSelf && (car.transform.position - hBeacon).magnitude < 4f && (dcam == null || dcam.enabled) && dhud.GetComponent<Canvas>().enabled;
+                    Debug.Log($"[Hunt] {(okLeave ? "PASS" : "FAIL")} leave: car back {car.gameObject.activeSelf}, at beacon {(car.transform.position - hBeacon).magnitude:F1} m, camera back {(dcam == null || dcam.enabled)}, HUD back {dhud.GetComponent<Canvas>().enabled}");
                     car.Body.linearVelocity = Vector3.zero;
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -140f), Quaternion.identity); Physics.SyncTransforms();
                     yield return new WaitForSeconds(0.5f);
