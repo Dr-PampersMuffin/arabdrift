@@ -398,7 +398,7 @@ namespace DriftKuwait
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 2f;
             sight += new Vector2(d.x / aspect, d.y);
             sight.x = Mathf.Clamp(sight.x, 0.06f, 0.94f);
-            sight.y = Mathf.Clamp(sight.y, 0.3f, 0.82f);
+            sight.y = Mathf.Clamp(sight.y, 0.3f, 0.78f);
         }
 
         /// Truck along the road, camera behind the gunner, the gun following the sight.
@@ -598,6 +598,7 @@ namespace DriftKuwait
         {
             if (ui == null) BuildUI();
             if (sightRt != null) sightRt.gameObject.SetActive(false);
+            if (lineTxt != null) lineTxt.transform.parent.gameObject.SetActive(false);
             var p = UIKit.Panel(ui.transform, "Results", new Color(0.07f, 0.06f, 0.05f, 0.94f), "hud/panel");
             resultsPanel = p.gameObject;
             UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 620f));
