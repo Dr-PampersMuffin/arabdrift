@@ -8,8 +8,8 @@ name: In-app purchases setup
 #   attach-*  the newest processed build of the version onto the App Store version
 on:
   push:
-    tags: ["iap-*", "meta-*", "shots-*", "attach-*"]
-    branches: ["run/iap-*", "run/meta-*", "run/shots-*", "run/attach-*"]   # tag pushes are blocked from some sessions; a run/<name> branch works the same
+    tags: ["iap-*", "meta-*", "shots-*", "attach-*", "subs-*"]
+    branches: ["run/iap-*", "run/meta-*", "run/shots-*", "run/attach-*", "run/subs-*"]   # tag pushes are blocked from some sessions; a run/<name> branch works the same
   workflow_dispatch:
 
 jobs:
@@ -38,6 +38,7 @@ jobs:
           case "${GITHUB_REF_NAME#run/}" in
             meta-*)   python3 tools/asc/listing.py --pricing 2>&1 | tee gc.txt ;;
             attach-*) python3 tools/asc/listing.py --attach-build 2>&1 | tee gc.txt ;;
+            subs-*)   python3 tools/asc/subs.py 2>&1 | tee gc.txt ;;
             shots-*)
               git fetch -q origin ci-reports
               run=$(git ls-tree --name-only origin/ci-reports previews/ | sed 's/.*run-//' | sort -n | while read n; do git ls-tree --name-only origin/ci-reports "previews/run-$n/store/" | grep -q . && echo $n; done | tail -1)
