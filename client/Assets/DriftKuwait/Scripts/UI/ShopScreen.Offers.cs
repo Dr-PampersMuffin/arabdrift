@@ -44,6 +44,8 @@ namespace DriftKuwait
         {
             var t = UIKit.Label(p, "T", txt, size, c, a, f ?? UIKit.Black, ar);
             UIKit.Place(t.rectTransform, anchor, pos, sizeDelta);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UIKit.Fit(t, Mathf.Min(22, size), size);   // never spills out of its box
             return t;
         }
 
@@ -72,7 +74,7 @@ namespace DriftKuwait
                 UIKit.Place(rt, new Vector2(1f, 1f), new Vector2(0f, -86f), new Vector2(cw, 330f));
                 UIKit.Outline(c.transform, UIKit.Gold, "hud/panel_sharp_outline");
                 L(rt, "جواز الموسم " + UIKit.Num(Season.Number), 46, UIKit.Gold, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -10f), new Vector2(cw - 40f, 64f), UIKit.Display);
-                L(rt, UIKit.Num(Season.Levels) + " مستوى .. كاش ولؤلؤ مع كل مستوى", 32, UIKit.Cream, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -78f), new Vector2(cw - 40f, 48f));
+                L(rt, UIKit.Num(Season.Levels) + " مستوى .. جائزة مع كل مستوى", 32, UIKit.Cream, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -78f), new Vector2(cw - 40f, 48f));
                 L(rt, "يرجّع لك " + UIKit.Num(Season.PassPearlsTotal) + " لؤلؤة", 32, UIKit.Cream, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -126f), new Vector2(cw - 40f, 48f));
                 L(rt, "باقي " + UIKit.Num(Season.DaysLeft) + " يوم على نهاية الموسم", 30, Dim, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -174f), new Vector2(cw - 40f, 46f));
                 if (Season.HasPass) Pill(rt, "عندك الجواز .. افتح الموسم", new Color(0.2f, 0.5f, 0.28f), Color.white, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(cw - 40f, 76f), null);
@@ -96,7 +98,7 @@ namespace DriftKuwait
                 }
                 else
                 {
-                    L(rt, "اشتراك شهري يتجدد تلقائياً بنفس السعر، تقدر تلغيه من إعدادات حسابك قبل التجديد بـ٢٤ ساعة", 26, Dim, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-20f, -172f), new Vector2(cw - 40f, 70f));
+                    L(rt, "يتجدد كل شهر بنفس السعر .. ألغه من إعدادات حسابك قبل التجديد بيوم", 26, Dim, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-20f, -170f), new Vector2(cw - 40f, 66f), null, true).verticalOverflow = VerticalWrapMode.Truncate;
                     Pill(rt, IapStore.Price(IapStore.Card, IapStore.CardFallback) + " / شهرياً", UIKit.Gold, DarkTxt, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(cw - 40f, 76f), BuyCard);
                 }
             }
@@ -194,7 +196,6 @@ namespace DriftKuwait
             float top = 250f, arrow = 70f, gap = 10f;
             float cw = (W - 40f - arrow * 2f - gap * (PerPage + 1)) / PerPage, ch = 180f;
             L(body, "الجواز", 32, UIKit.Gold, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-8f, -top + 6f), new Vector2(200f, 40f));
-            L(body, "مجاني", 32, UIKit.Cream, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-8f, -top - ch - 40f), new Vector2(200f, 40f));
             for (int k = 0; k < PerPage; k++)
             {
                 int l = seasonPage * PerPage + k + 1;
@@ -227,17 +228,18 @@ namespace DriftKuwait
             var rt = (RectTransform)b.transform;
             UIKit.Place(rt, new Vector2(1f, 1f), pos, size);
             UIKit.Outline(b.transform, can ? UIKit.Gold : new Color(1f, 1f, 1f, pass ? 0.28f : 0.14f), "hud/panel_sharp_outline");
-            float y = -14f;
+            // pearls (icon + number on one line), then cash, then the state along the bottom
+            float y = -12f;
             if (r.pearls > 0)
             {
                 var pe = UIKit.Img(rt, "P", UIKit.S("hud/circle_mask"), PearlCol); pe.raycastTarget = false;
-                UIKit.Place(pe.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(40f, 40f));
-                L(rt, UIKit.Num(r.pearls), 32, PearlCol, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, y - 44f), new Vector2(size.x - 10f, 40f), UIKit.Digital, false);
-                y -= 88f;
+                UIKit.Place(pe.rectTransform, new Vector2(0.5f, 1f), new Vector2(36f, y - 4f), new Vector2(28f, 28f));
+                L(rt, UIKit.Num(r.pearls), 30, PearlCol, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(-14f, y), new Vector2(size.x - 70f, 36f), UIKit.Digital, false);
+                y -= 42f;
             }
-            else y -= 30f;
-            L(rt, UIKit.Dig(r.cash), 32, UIKit.Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(size.x - 10f, 40f), UIKit.Digital, false);
-            L(rt, "كاش", 26, Dim, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, y - 38f), new Vector2(size.x - 10f, 34f));
+            else y -= 24f;
+            L(rt, UIKit.Dig(r.cash), 30, UIKit.Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(size.x - 10f, 36f), UIKit.Digital, false);
+            L(rt, "كاش", 26, Dim, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, y - 36f), new Vector2(size.x - 10f, 32f));
             string state = claimed ? "✓" : locked ? "مقفول" : can ? "استلم" : reached ? "" : "";
             if (state.Length > 0)
                 L(rt, state, 28, claimed ? new Color(0.5f, 0.9f, 0.55f) : locked ? Dim : UIKit.Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(size.x - 10f, 36f), null, state != "✓");

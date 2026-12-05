@@ -474,12 +474,13 @@ namespace DriftKuwait
                     float ang = k * 2.4f, rad = 14f + 9f * Mathf.Sqrt(k);
                     var pearl = UIKit.Img(rt, "P", UIKit.S("hud/circle_mask"), Color.Lerp(PearlCol, new Color(0.8f, 0.86f, 0.95f), (k % 3) / 3f));
                     pearl.raycastTarget = false;
-                    UIKit.Place(pearl.rectTransform, new Vector2(0.5f, 1f), new Vector2(Mathf.Cos(ang) * rad * 0.8f, -50f + Mathf.Sin(ang) * rad * 0.45f), new Vector2(34f, 34f));
+                    UIKit.Place(pearl.rectTransform, new Vector2(0.5f, 1f), new Vector2(Mathf.Cos(ang) * rad * 0.6f, -34f + Mathf.Sin(ang) * rad * 0.3f), new Vector2(26f, 26f));
                 }
                 var amt = UIKit.Label(rt, "A", UIKit.Dig(p.pearls), 60, Color.white, TextAnchor.MiddleCenter, UIKit.Digital, false);
-                UIKit.Place(amt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -ch * 0.47f), new Vector2(cw - 20f, 64f));
-                var lb = UIKit.Label(rt, "L", "لؤلؤة", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
-                UIKit.Place(lb.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -ch * 0.47f - 50f), new Vector2(cw - 20f, 44f));
+                UIKit.Place(amt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Vector2(cw - 20f, 62f));
+                amt.fontSize = 52;
+                var lb = UIKit.Label(rt, "L", "لؤلؤة", 32, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
+                UIKit.Place(lb.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -122f), new Vector2(cw - 20f, 40f));
                 if (i == 2 || i == 5)
                 {
                     var best = UIKit.Label(rt, "B", i == 2 ? "الأوفر" : "الأكبر", 30, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Black);
@@ -487,7 +488,7 @@ namespace DriftKuwait
                 }
                 var pb = UIKit.Panel(rt, "Buy", UIKit.Gold, "hud/pill");
                 pb.raycastTarget = false;
-                UIKit.Place(pb.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(cw - 30f, 64f));
+                UIKit.Place(pb.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(cw - 30f, 58f));
                 var pt = UIKit.Label(pb.transform, "T", IapStore.Price(p.id, p.fallback), 38, new Color(0.12f, 0.08f, 0.03f), TextAnchor.MiddleCenter, UIKit.Black, false);
                 UIKit.Stretch(pt.rectTransform, 8f, 8f, 0f, 0f);
                 UIKit.Fit(pt, 24, 38);
