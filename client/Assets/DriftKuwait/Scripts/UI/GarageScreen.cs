@@ -94,7 +94,7 @@ namespace DriftKuwait
                 UIKit.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(48f, 48f));
                 var t = UIKit.Label(rt, "T", items[i].ar, 36, active ? UIKit.Gold : UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
                 UIKit.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(w - 4f, 58f));
-                UIKit.Fit(t, 28, 42);
+                UIKit.Fit(t, 22, 36);   // one line, shrunk to the tab's width so it never runs into the next tab
             }
 
             var bar = UIKit.Rect(safe, "TopRight");

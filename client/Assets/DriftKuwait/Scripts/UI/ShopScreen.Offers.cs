@@ -44,8 +44,7 @@ namespace DriftKuwait
         {
             var t = UIKit.Label(p, "T", txt, size, c, a, f ?? UIKit.Black, ar);
             UIKit.Place(t.rectTransform, anchor, pos, sizeDelta);
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UIKit.Fit(t, Mathf.Min(22, size), size);   // never spills out of its box
+            UIKit.Fit(t, Mathf.Min(20, size), size);   // one line, shrunk to its box so it never spills out
             return t;
         }
 
@@ -98,7 +97,9 @@ namespace DriftKuwait
                 }
                 else
                 {
-                    L(rt, "يتجدد كل شهر بنفس السعر .. ألغه من إعدادات حسابك قبل التجديد بيوم", 26, Dim, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-20f, -170f), new Vector2(cw - 40f, 66f), null, true).verticalOverflow = VerticalWrapMode.Truncate;
+                    // two short lines: one long shaped line would shrink too small to read
+                    L(rt, "اشتراك شهري يتجدد تلقائياً بنفس السعر", 26, Dim, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -170f), new Vector2(cw - 40f, 34f));
+                    L(rt, "ألغه من إعدادات حسابك قبل التجديد بيوم", 26, Dim, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-20f, -204f), new Vector2(cw - 40f, 34f));
                     Pill(rt, IapStore.Price(IapStore.Card, IapStore.CardFallback) + " / شهرياً", UIKit.Gold, DarkTxt, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(cw - 40f, 76f), BuyCard);
                 }
             }

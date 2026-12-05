@@ -47,7 +47,7 @@ namespace DriftKuwait
         void Build()
         {
             // the shop takes the right side; the garage's own side panels and carousel step away while it is open
-            foreach (var n in new[] { "Stats", "Tiles", "Actions", "PrevCar", "NextCar", "TopRight", "Back", "Workshop" })
+            foreach (var n in new[] { "Stats", "Tiles", "Actions", "PrevCar", "NextCar", "TopRight", "Back", "Workshop", "Tabs" })
             {
                 var t = safe.Find(n);
                 if (t != null && t.gameObject.activeSelf) { t.gameObject.SetActive(false); hidden.Add(t.gameObject); }
