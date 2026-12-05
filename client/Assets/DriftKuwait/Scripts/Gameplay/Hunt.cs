@@ -516,13 +516,13 @@ namespace DriftKuwait
             for (int i = 0; i < MagSize; i++)
             {
                 var sh = UIKit.Img(sb.transform, "Shell" + i, null, new Color(0.82f, 0.1f, 0.08f));
-                UIKit.Place(sh.rectTransform, new Vector2(0f, 0.5f), new Vector2(150f + i * 50f, 8f), new Vector2(34f, 74f));
+                UIKit.Place(sh.rectTransform, new Vector2(0f, 0.5f), new Vector2(146f + i * 52f, 8f), new Vector2(34f, 74f));
                 var brass = UIKit.Img(sh.transform, "Brass", null, new Color(0.85f, 0.66f, 0.25f));
                 UIKit.Place(brass.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(38f, 18f));
                 shellImgs[i] = sh;
             }
             var rl = UIKit.Label(sb.transform, "T", "تلقيم", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
-            UIKit.Place(rl.rectTransform, new Vector2(0f, 0.5f), new Vector2(70f, 0f), new Vector2(120f, 100f));
+            UIKit.Place(rl.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(112f, 100f));   // left of the shells, not under them
 
             // leave, top right
             var lv = UIKit.Button(safe, "Leave", UIKit.Ink, Leave, "hud/panel_sharp");
