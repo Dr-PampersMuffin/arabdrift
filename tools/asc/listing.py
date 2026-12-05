@@ -274,7 +274,8 @@ def main():
     for locale, t in L["locales"].items():
         loc_ids[locale] = upsert_localization(asc, "appStoreVersionLocalizations", "appStoreVersion", vid, locale, {
             "description": t["description"], "keywords": t["keywords"], "promotionalText": t["promotional_text"],
-            "supportUrl": L["support_url"], "marketingUrl": L.get("marketing_url")}, have)
+            "supportUrl": L["support_url"], "marketingUrl": L.get("marketing_url"),
+            **({"whatsNew": t["whats_new"]} if t.get("whats_new") and version != "1.0.0" else {})}, have)   # Apple refuses "what's new" on a first version
 
     contact = {k: os.environ.get(e) for k, e in (("contactFirstName", "REVIEW_FIRST_NAME"), ("contactLastName", "REVIEW_LAST_NAME"),
                                                  ("contactPhone", "REVIEW_PHONE"), ("contactEmail", "REVIEW_EMAIL"))}
