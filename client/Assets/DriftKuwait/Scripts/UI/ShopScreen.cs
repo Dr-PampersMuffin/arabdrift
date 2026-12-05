@@ -7,9 +7,9 @@ namespace DriftKuwait
     /// التعديل: the customs shop over the garage (the car stays on the turntable on the left so every choice can be
     /// tried on before buying). Three views: the 12 categories with big pictures, a category's items as big cards,
     /// and the pearl packs with the starter offer and "restore purchases".
-    public class ShopScreen : MonoBehaviour
+    public partial class ShopScreen : MonoBehaviour
     {
-        enum View { Categories, Items, Packs }
+        enum View { Categories, Items, Packs, Offers, SeasonPass }
 
         GarageScreen garage;
         GameFlow flow;
@@ -127,6 +127,8 @@ namespace DriftKuwait
             Refresh();
             if (v == View.Categories) BuildCategories();
             else if (v == View.Items) BuildItems();
+            else if (v == View.Offers) BuildOffers();
+            else if (v == View.SeasonPass) BuildSeason();
             else BuildPacks();
         }
 
@@ -453,21 +455,17 @@ namespace DriftKuwait
         // ------------------------------------------------------------------ pearl packs
         void BuildPacks()
         {
-            var head = UIKit.Label(body, "Cat", "اللؤلؤ", 54, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Display);
-            UIKit.Place(head.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, 0f), new Vector2(300f, 70f));
-            var hint = UIKit.Label(body, "Hint", "اللؤلؤ للشكل والستايل بس .. القوة بالتقحيص", 32, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleRight, UIKit.Arabic);
-            UIKit.Place(hint.rectTransform, new Vector2(1f, 1f), new Vector2(-320f, -8f), new Vector2(W - 380f, 56f));
-            UIKit.Fit(hint, 24, 32);
+            Tabs(View.Packs);
             float top = 86f;
             if (!Customs.StarterOwned) { StarterBanner(body, top); top += 122f; }
-            float cw = (W - 40f - 42f) / 4f, ch = 420f;
+            float cw = (W - 40f - 28f) / 3f, ch = top > 100f ? 232f : 270f;
             for (int i = 0; i < IapStore.Packs.Length; i++)
             {
                 var p = IapStore.Packs[i];
                 string id = p.id;
                 var card = UIKit.Button(body, "Pack" + i, new Color(0.02f, 0.04f, 0.08f, 1f), () => BuyPack(id), "hud/panel_sharp");
                 var rt = (RectTransform)card.transform;
-                UIKit.Place(rt, new Vector2(1f, 1f), new Vector2(-i * (cw + 14f), -top), new Vector2(cw, ch));
+                UIKit.Place(rt, new Vector2(1f, 1f), new Vector2(-(i % 3) * (cw + 14f), -top - (i / 3) * (ch + 14f)), new Vector2(cw, ch));
                 UIKit.Outline(card.transform, i == 2 ? UIKit.Gold : new Color(1f, 1f, 1f, 0.15f), "hud/panel_sharp_outline");
                 // a little heap of pearls, bigger for bigger packs
                 int n = 3 + i * 3;
@@ -476,24 +474,29 @@ namespace DriftKuwait
                     float ang = k * 2.4f, rad = 14f + 9f * Mathf.Sqrt(k);
                     var pearl = UIKit.Img(rt, "P", UIKit.S("hud/circle_mask"), Color.Lerp(PearlCol, new Color(0.8f, 0.86f, 0.95f), (k % 3) / 3f));
                     pearl.raycastTarget = false;
-                    UIKit.Place(pearl.rectTransform, new Vector2(0.5f, 1f), new Vector2(Mathf.Cos(ang) * rad, -110f + Mathf.Sin(ang) * rad * 0.6f), new Vector2(44f, 44f));
+                    UIKit.Place(pearl.rectTransform, new Vector2(0.5f, 1f), new Vector2(Mathf.Cos(ang) * rad * 0.8f, -50f + Mathf.Sin(ang) * rad * 0.45f), new Vector2(34f, 34f));
                 }
                 var amt = UIKit.Label(rt, "A", UIKit.Dig(p.pearls), 60, Color.white, TextAnchor.MiddleCenter, UIKit.Digital, false);
-                UIKit.Place(amt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -210f), new Vector2(cw - 20f, 70f));
-                var lb = UIKit.Label(rt, "L", "لؤلؤة", 36, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
-                UIKit.Place(lb.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -270f), new Vector2(cw - 20f, 50f));
-                if (i == 2)
+                UIKit.Place(amt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -ch * 0.47f), new Vector2(cw - 20f, 64f));
+                var lb = UIKit.Label(rt, "L", "لؤلؤة", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
+                UIKit.Place(lb.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -ch * 0.47f - 50f), new Vector2(cw - 20f, 44f));
+                if (i == 2 || i == 5)
                 {
-                    var best = UIKit.Label(rt, "B", "الأوفر", 32, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
-                    UIKit.Place(best.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(cw - 20f, 44f));
+                    var best = UIKit.Label(rt, "B", i == 2 ? "الأوفر" : "الأكبر", 30, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Black);
+                    UIKit.Place(best.rectTransform, new Vector2(1f, 1f), new Vector2(-14f, -6f), new Vector2(140f, 42f));
                 }
                 var pb = UIKit.Panel(rt, "Buy", UIKit.Gold, "hud/pill");
                 pb.raycastTarget = false;
-                UIKit.Place(pb.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(cw - 30f, 76f));
+                UIKit.Place(pb.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(cw - 30f, 64f));
                 var pt = UIKit.Label(pb.transform, "T", IapStore.Price(p.id, p.fallback), 38, new Color(0.12f, 0.08f, 0.03f), TextAnchor.MiddleCenter, UIKit.Black, false);
                 UIKit.Stretch(pt.rectTransform, 8f, 8f, 0f, 0f);
                 UIKit.Fit(pt, 24, 38);
             }
+            Footer();
+        }
+
+        void Footer()
+        {
             var rs = UIKit.Button(body, "Restore", UIKit.InkSoft, () =>
             {
                 Sfx.Play("ui_click");

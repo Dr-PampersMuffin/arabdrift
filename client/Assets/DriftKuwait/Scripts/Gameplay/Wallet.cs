@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace DriftKuwait
@@ -10,7 +11,15 @@ namespace DriftKuwait
         public static long Rep { get => Get("dk_rep", 0); private set => Set("dk_rep", value); }
         public static long Best { get => Get("dk_best", 0); set => Set("dk_best", value); }
 
-        public static void Add(long cash, long rep) { Cash += cash; Rep += rep; }
+        /// Cash from play: boosted by the cash doubler / pearl card, and it fills the season bar. Spending (negative) is plain.
+        public static void Add(long cash, long rep)
+        {
+            if (cash > 0) { cash = (long)Math.Round(cash * Perks.CashBoost); Season.AddXp(cash / 10); }
+            Cash += cash; Rep += rep;
+        }
+
+        /// Cash that is a reward or a swap, not play: no boost, no season points.
+        public static void AddRaw(long cash, long rep) { Cash += cash; Rep += rep; }
 
         static long Get(string k, long d) { try { return long.Parse(PlayerPrefs.GetString(k, d.ToString())); } catch { return d; } }
         static void Set(string k, long v) { try { PlayerPrefs.SetString(k, v.ToString()); } catch { } }

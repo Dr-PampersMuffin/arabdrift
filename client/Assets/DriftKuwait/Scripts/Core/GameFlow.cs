@@ -75,6 +75,8 @@ namespace DriftKuwait
             PreviewHooks.Register("09f_shop_fitted", () => f.PreviewScreen(() => { fitAll(); f.ShowGarage(); GarageScreen.Current?.OpenShop(); ShopScreen.Current?.OpenCategory(Customs.Cat.Stickers); }));
             PreviewHooks.Register("09g_shop_paint", () => f.PreviewScreen(() => { f.ShowGarage(); GarageScreen.Current?.OpenShop(); ShopScreen.Current?.OpenCategory(Customs.Cat.Paint); ShopScreen.Current?.TryOnForPreview(Tuning.CashPaints); }));
             PreviewHooks.Register("09h_shop_packs", () => f.PreviewScreen(() => { f.ShowGarage(); GarageScreen.Current?.OpenShop(); ShopScreen.Current?.ShowPacks(); }));
+            PreviewHooks.Register("09i_shop_offers", () => f.PreviewScreen(() => { f.ShowGarage(); GarageScreen.Current?.OpenShop(); ShopScreen.Current?.ShowOffers(); }));
+            PreviewHooks.Register("09j_shop_season", () => f.PreviewScreen(() => { Season.AddXp(7400 - Season.Xp); f.ShowGarage(); GarageScreen.Current?.OpenShop(); ShopScreen.Current?.ShowSeason(); }));
             PreviewHooks.Register("09b_paint", () => f.PreviewScreen(() => { PlayerPrefs.SetInt("dk_paint_shaheen", 2); PlayerPrefs.SetInt("dk_rimown_shaheen_1", 1); PlayerPrefs.SetInt("dk_rim_shaheen", 1);
                                       PlayerPrefs.SetInt("dk_t_shaheen_3", 3); f.ShowGarage(); GarageScreen.Current?.Open(WorkshopPanel.Mode.Look); }), resetTune);
             PreviewHooks.Register("09c_dyno", () => f.PreviewScreen(() => { PlayerPrefs.SetInt("dk_t_shaheen_0", 2); PlayerPrefs.SetInt("dk_t_shaheen_1", 1); f.ShowGarage(); GarageScreen.Current?.Open(WorkshopPanel.Mode.Dyno); }), resetTune);

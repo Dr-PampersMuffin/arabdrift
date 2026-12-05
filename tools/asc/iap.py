@@ -19,11 +19,16 @@ PRODUCTS = [
     (PRE + "pearls_550", "CONSUMABLE", "4.99", "Pearls 550", "550 Pearls", "Pearls for paint, rims and stickers.", "٥٥٠ لؤلؤة", "لؤلؤ للصبغ والجنوط والملصقات."),
     (PRE + "pearls_1200", "CONSUMABLE", "9.99", "Pearls 1200", "1,200 Pearls", "Pearls for paint, rims and stickers.", "١٢٠٠ لؤلؤة", "لؤلؤ للصبغ والجنوط والملصقات."),
     (PRE + "pearls_2600", "CONSUMABLE", "19.99", "Pearls 2600", "2,600 Pearls", "Pearls for paint, rims and stickers.", "٢٦٠٠ لؤلؤة", "لؤلؤ للصبغ والجنوط والملصقات."),
+    (PRE + "pearls_7000", "CONSUMABLE", "49.99", "Pearls 7000", "7,000 Pearls", "Pearls for looks, the season and cash.", "٧٠٠٠ لؤلؤة", "لؤلؤ للشكل والموسم والكاش."),
+    (PRE + "pearls_15000", "CONSUMABLE", "99.99", "Pearls 15000", "15,000 Pearls", "Pearls for looks, the season and cash.", "١٥٠٠٠ لؤلؤة", "لؤلؤ للشكل والموسم والكاش."),
+    (PRE + "season_pass", "CONSUMABLE", "6.99", "Season Pass", "Season Pass", "Unlocks this season's pass rewards: pearls and cash on 40 levels.", "جواز الموسم", "يفتح جوائز الجواز لهذا الموسم: لؤلؤ وكاش على ٤٠ مستوى."),
+    (PRE + "cash_doubler", "NON_CONSUMABLE", "3.99", "Cash Doubler", "Cash Doubler", "Double the cash you earn by playing, forever.", "مضاعف الكاش", "كل كاش تكسبه من اللعب يصير دبل، للأبد."),
     (PRE + "starter_pack", "NON_CONSUMABLE", "1.99", "Starter Pack", "Starter Pack", "500 pearls, gold rims, Kuwait flag smoke.", "عرض البداية", "٥٠٠ لؤلؤة وجنوط ذهبية ودخان علم الكويت."),
 ]
-REVIEW_NOTE = ("Pearls are a cosmetic currency: they buy paint, rims, stickers, windscreen slogans, body kits, coloured tyre smoke "
-               "and neon in the garage shop (Garage > التعديل). Nothing that changes car performance is sold for money. "
-               "The starter pack is a one-time purchase and can be restored from the pearl page (رجّع مشترياتي).")
+REVIEW_NOTE = ("Pearls buy looks in the garage shop (Garage > التعديل: paint, rims, stickers, body kits, smoke, neon) and can be "
+               "swapped for in-game cash on the offers page (العروض). Online rooms and cups match cars by performance, so "
+               "buying cash gives no edge online. The season pass is bought once per 6-week season (consumable). The cash "
+               "doubler and the starter pack are one-time purchases restorable from the store (رجّع مشترياتي). No random boxes.")
 
 
 def token():

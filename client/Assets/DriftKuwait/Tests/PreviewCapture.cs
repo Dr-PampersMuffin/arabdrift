@@ -694,6 +694,45 @@ namespace DriftKuwait.Preview
                 }
             }
 
+            // ---- store logic: season points from play, levels, claims, the pass gate, the perks' cash boost, pearls for cash
+            {
+                PlayerPrefs.DeleteKey("dk_doubler"); PlayerPrefs.DeleteKey("dk_card_until"); PlayerPrefs.DeleteKey("dk_card_day");
+                Season.NowOverride = new System.DateTime(2027, 2, 1, 12, 0, 0, System.DateTimeKind.Utc);   // a fresh season for the test
+                Perks.NowOverride = Season.NowOverride;
+                int sn = Season.Number;
+                long c0 = Wallet.Cash, x0 = Season.Xp;
+                Wallet.Add(12340, 0);
+                bool okXp = Wallet.Cash == c0 + 12340 && Season.Xp == x0 + 1234 && Season.Level == 1;
+                long c1 = Wallet.Cash;
+                bool freeOk = Season.Claim(1, false) && Wallet.Cash == c1 + Season.Free(1).cash && !Season.Claim(1, false);
+                bool gate = !Season.Claim(1, true);   // no pass yet
+                Season.GrantPass();
+                long p0 = Customs.Pearls;
+                bool passOk = Season.Claim(1, true) && !Season.Claim(2, true);   // level 2 not reached
+                bool okSeason = okXp && freeOk && gate && passOk && Season.HasPass && sn >= 2 && Season.DaysLeft > 0 && Season.DaysLeft <= 42;
+                Debug.Log($"[Store] {(okSeason ? "PASS" : "FAIL")} season {sn}: xp from play {okXp}, free claim once {freeOk}, pass gated {gate}, pass claim {passOk}, days left {Season.DaysLeft}, pass pearls total {Season.PassPearlsTotal}");
+                // perks: doubler x2, card x1.25 and its daily pearls once a day
+                Perks.Doubler = true;
+                long c2 = Wallet.Cash; Wallet.Add(1000, 0); bool dbl = Wallet.Cash == c2 + 2000;
+                Perks.CardUntil = Season.NowOverride.Value.AddDays(30);
+                long c3 = Wallet.Cash; Wallet.Add(1000, 0); bool both = Wallet.Cash == c3 + 2500;
+                long p1 = Customs.Pearls; bool daily = Perks.ClaimCardDaily() && Customs.Pearls == p1 + Perks.CardDaily && !Perks.ClaimCardDaily();
+                Perks.NowOverride = Season.NowOverride.Value.AddDays(1);
+                bool nextDay = Perks.ClaimCardDaily();
+                Perks.NowOverride = Season.NowOverride.Value.AddDays(31);
+                bool expired = !Perks.CardActive && !Perks.ClaimCardDaily() && Perks.CashBoost == 2f;
+                long c4 = Wallet.Cash; Wallet.Add(-500, 0); bool spendPlain = Wallet.Cash == c4 - 500;
+                bool okPerks = dbl && both && daily && nextDay && expired && spendPlain;
+                Debug.Log($"[Store] {(okPerks ? "PASS" : "FAIL")} perks: doubler x2 {dbl}, with card x2.5 {both}, card daily once {daily}, next day {nextDay}, expires {expired}, spending not boosted {spendPlain}");
+                // pearls for cash
+                Customs.AddPearls(150 - Customs.Pearls);
+                long c5 = Wallet.Cash;
+                bool swap = Perks.Swap(0) && Customs.Pearls == 50 && Wallet.Cash == c5 + Perks.Swaps[0].cash && !Perks.Swap(0);
+                Debug.Log($"[Store] {(swap ? "PASS" : "FAIL")} swap: 100 pearls -> {Perks.Swaps[0].cash} cash, refused when short {swap}");
+                Perks.Doubler = false; PlayerPrefs.DeleteKey("dk_card_until");
+                Season.NowOverride = null; Perks.NowOverride = null;
+            }
+
             // Showroom angles of the car itself (front three-quarter, rear three-quarter, side).
             var rb = car.Body;
             rb.isKinematic = true;
