@@ -257,12 +257,17 @@ def main():
             print(f"  {locale}: name not accepted ({str(e)[:300]}); keeping the current name, setting the rest")
             want.pop("name")
             upsert_localization(asc, "appInfoLocalizations", "appInfo", info["id"], locale, want, have)
-    asc.call("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {
-        "primaryCategory": {"data": {"type": "appCategories", "id": L["category"]["primary"]}},
-        "primarySubcategoryOne": {"data": {"type": "appCategories", "id": L["category"]["sub1"]}},
-        "primarySubcategoryTwo": {"data": {"type": "appCategories", "id": L["category"]["sub2"]}}}}})
-    print("  category", L["category"])
-    age_rating(asc, info["id"], L["age_rating"], L.get("age_rating_if_asked"))
+    # While the live version is the only one, its app info is locked (409); the next run, after the new version
+    # exists, edits the new app info. Skip, don't stop.
+    try:
+        asc.call("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {
+            "primaryCategory": {"data": {"type": "appCategories", "id": L["category"]["primary"]}},
+            "primarySubcategoryOne": {"data": {"type": "appCategories", "id": L["category"]["sub1"]}},
+            "primarySubcategoryTwo": {"data": {"type": "appCategories", "id": L["category"]["sub2"]}}}}})
+        print("  category", L["category"])
+        age_rating(asc, info["id"], L["age_rating"], L.get("age_rating_if_asked"))
+    except RuntimeError as e:
+        print("  app info locked while the live version is the only one; skipped:", str(e)[:120].replace("\n", " "))
 
     # The version: texts, copyright, review notes, screenshots.
     vid = editable_version(asc, app_id, version)
