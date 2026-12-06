@@ -122,4 +122,10 @@ jobs:
           git fetch -q origin ci-reports 2>/dev/null && git checkout -q -b ci-reports FETCH_HEAD || git checkout -q --orphan ci-reports
           mkdir -p previews && cp -r ../out/previews/run-$n previews/ && cp ../out/preview-$n.txt . && cp ../out/preview-$n.txt latest-preview.txt
           git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "previews run $n"
-          git push -q origin ci-reports
+          # another run may have pushed meanwhile: lay this run's files on top of the newest branch and try again
+          for i in 1 2 3 4 5; do
+            git push -q origin ci-reports && break
+            sleep $((i * 7)); git fetch -q origin ci-reports && git reset -q --hard FETCH_HEAD
+            mkdir -p previews && cp -r ../out/previews/run-$n previews/ && cp ../out/preview-$n.txt . && cp ../out/preview-$n.txt latest-preview.txt
+            git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "previews run $n"
+          done
