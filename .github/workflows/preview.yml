@@ -79,7 +79,7 @@ jobs:
           if [ -d previews/reel ]; then
             command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
             mkdir -p out/previews/run-$n/reel
-            for d in previews/reel/*/; do c=$(basename "$d"); ffmpeg -y -loglevel error -framerate 30 -i "$d/%04d.jpg" -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "out/previews/run-$n/reel/$c.mp4" && echo "reel clip $c"; done
+            for d in previews/reel/*/; do c=$(basename "$d"); ffmpeg -y -loglevel error -framerate 24 -i "$d/%04d.jpg" -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "out/previews/run-$n/reel/$c.mp4" && echo "reel clip $c"; done
           fi
           # App Store screenshots (2868 x 1320), kept as high-quality JPEG under store/
           if ls previews/store/*.png >/dev/null 2>&1; then

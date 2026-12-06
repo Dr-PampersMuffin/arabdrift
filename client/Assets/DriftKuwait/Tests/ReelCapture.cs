@@ -14,14 +14,14 @@ namespace DriftKuwait.Preview
     {
         public static bool On => File.Exists(Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/reel_only")));
         static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews/reel"));
-        const int W = 1080, H = 1920, FPS = 30;
+        const int W = 1080, H = 1920, FPS = 24;   // cinematic rate: fewer frames for the slow CI renderer
         public static string CarId = "abusitta";   // سكاي لاين
 
         Camera rc;
         RenderTexture rt;
         Texture2D tex;
 
-        [UnityTest, Timeout(6900000)]
+        [UnityTest, Timeout(9600000)]
         public IEnumerator CaptureReel()
         {
             if (!On) yield break;
@@ -47,37 +47,39 @@ namespace DriftKuwait.Preview
             tex = new Texture2D(W, H, TextureFormat.RGB24, false);
             Time.captureFramerate = FPS;
             var rb = car.Body;
+            rb.interpolation = RigidbodyInterpolation.None;   // placed by hand each frame: draw it where we put it
+            if (main != null) { main.cullingMask = 0; main.clearFlags = CameraClearFlags.SolidColor; }   // only the reel camera draws
 
             // ---- 1. the Skyline drifting round the dallah roundabout, smoke and marks
             {
                 const float R = 22f, kmh = 58f, drift = 38f;
                 float v = kmh / 3.6f, w = v / R, a = 0f;
                 CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 0.6f;
-                for (int i = 0; i < 150; i++)   // 2 s warm-up (smoke builds), then 3 s filmed
+                for (int i = 0; i < 120; i++)   // 2 s warm-up (smoke builds), then 3 s filmed
                 {
                     a += w / FPS;
                     Vector3 pos = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * R;
                     Vector3 tan = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
                     pos.y = car.transform.position.y;
-                    car.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * tan));
+                    { var q = Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * tan); rb.position = pos; rb.rotation = q; car.transform.SetPositionAndRotation(pos, q); }
                     rb.linearVelocity = tan * v; rb.angularVelocity = Vector3.down * w;
                     Vector3 outw = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                    float k = Mathf.Clamp01((i - 60) / 90f);
+                    float k = Mathf.Clamp01((i - 48) / 72f);
                     Vector3 eye = Vector3.Lerp(pos + outw * 6.5f - tan * 4.5f + Vector3.up * 1.1f, pos + outw * 9f + tan * 5f + Vector3.up * 2.4f, k);
                     rc.transform.position = eye; rc.transform.LookAt(pos + Vector3.up * 0.7f);
-                    yield return Frame("a_roundabout", i - 60);
+                    yield return Frame("a_roundabout", i - 48);
                 }
             }
             // ---- 2. from the crowd's corner: the car sweeps past, the dallah behind
             {
                 const float R = 22f, kmh = 60f, drift = 40f;
                 float v = kmh / 3.6f, w = v / R, a = 3.6f;
-                for (int i = 0; i < 75; i++)
+                for (int i = 0; i < 60; i++)
                 {
                     a += w / FPS;
                     Vector3 pos = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * R; pos.y = car.transform.position.y;
                     Vector3 tan = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
-                    car.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * tan));
+                    { var q = Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * tan); rb.position = pos; rb.rotation = q; car.transform.SetPositionAndRotation(pos, q); }
                     rb.linearVelocity = tan * v; rb.angularVelocity = Vector3.down * w;
                     rc.transform.position = new Vector3(-31f, 1.75f, -31f);
                     rc.transform.rotation = Quaternion.Slerp(rc.transform.rotation, Quaternion.LookRotation(pos + Vector3.up * 0.8f - rc.transform.position), i == 0 ? 1f : 0.35f);
@@ -94,7 +96,7 @@ namespace DriftKuwait.Preview
                     pu.Cleanup(); pu.allowHeat = false; pu.difficulty = 2; pu.roadblocks = false; pu.startHeat = 3;
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms();
                     pu.ForceStart();
-                    for (int i = 0; i < 210; i++)   // 3 s for the patrols to close in, then 4 s filmed
+                    for (int i = 0; i < 168; i++)   // 3 s for the patrols to close in, then 4 s filmed
                     {
                         if (car.transform.position.z > 300f) { car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms(); }
                         car.transform.rotation = Quaternion.Euler(0f, Mathf.Sin(i * 0.05f) * 6f, 0f);
@@ -108,10 +110,10 @@ namespace DriftKuwait.Preview
                             var prb = po.GetComponent<Rigidbody>(); if (prb != null) prb.linearVelocity = Vector3.forward * 31f;
                         }
                         Vector3 c = car.transform.position;
-                        float k = Mathf.Clamp01((i - 90) / 120f);
+                        float k = Mathf.Clamp01((i - 72) / 96f);
                         rc.transform.position = c + new Vector3(Mathf.Lerp(2.4f, -1.6f, k), Mathf.Lerp(0.9f, 1.6f, k), Mathf.Lerp(9f, 6f, k));
                         rc.transform.LookAt(c - Vector3.forward * 7f + Vector3.up * 0.5f);
-                        yield return Frame("c_police", i - 90);
+                        yield return Frame("c_police", i - 72);
                     }
                     pu.Cleanup();
                 }
@@ -123,15 +125,15 @@ namespace DriftKuwait.Preview
                 rb.linearVelocity = car.transform.forward * 18f;
                 PreviewHooks.SetNight(true);
                 CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 0f; CarInput.TouchHandbrake = false;
-                for (int i = 0; i < 150; i++)
+                for (int i = 0; i < 120; i++)
                 {
-                    if (i == 30) { CarInput.TouchSteer = 0.9f; CarInput.TouchHandbrake = true; }
-                    if (i == 42) { CarInput.TouchHandbrake = false; CarInput.TouchSteer = -0.2f; }
+                    if (i == 24) { CarInput.TouchSteer = 0.9f; CarInput.TouchHandbrake = true; }
+                    if (i == 34) { CarInput.TouchHandbrake = false; CarInput.TouchSteer = -0.2f; }
                     Vector3 c = car.transform.position, f = rb.linearVelocity.sqrMagnitude > 1f ? rb.linearVelocity.normalized : car.transform.forward;
                     var want = c - f * 6.5f + Vector3.up * 1.5f + Vector3.Cross(Vector3.up, f) * 1.5f;
                     rc.transform.position = i == 0 ? want : Vector3.Lerp(rc.transform.position, want, 0.25f);
                     rc.transform.LookAt(c + Vector3.up * 0.6f + f * 2f);
-                    yield return Frame("d_night", i - 30);
+                    yield return Frame("d_night", i - 24);
                 }
                 PreviewHooks.SetNight(false);
                 CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
@@ -148,13 +150,13 @@ namespace DriftKuwait.Preview
                 var hcan = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
                 foreach (var cv in hcan) if (cv.name == "DK_Hunt") cv.enabled = false;   // clean footage
                 var hc = Camera.main;
-                for (int i = 0; i < 240; i++)
+                for (int i = 0; i < 192; i++)
                 {
-                    if (i == 0 || i == 100) hunt.SpawnFlock(10, false);
-                    if (i == 150) hunt.SpawnGroundFlock(10, 45f);
-                    if (i == 120) Hunt.CabinView = false;
+                    if (i == 0 || i == 80) hunt.SpawnFlock(10, false);
+                    if (i == 120) hunt.SpawnGroundFlock(10, 45f);
+                    if (i == 96) Hunt.CabinView = false;
                     // aim at the nearest bird in view and fire every 0.5 s
-                    if (i > 20 && i % 15 == 0 && hc != null)
+                    if (i > 16 && i % 12 == 0 && hc != null)
                     {
                         Transform best = null; float bd = 1e9f;
                         foreach (var bt in hunt.Alive) { if (bt == null) continue; var vp = hc.WorldToViewportPoint(bt.position); if (vp.z > 5f && vp.z < Hunt.Range - 5f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 0.85f && vp.z < bd) { bd = vp.z; best = bt; } }
@@ -162,7 +164,7 @@ namespace DriftKuwait.Preview
                     }
                     // film through the hunt's own camera, vertically
                     if (hc != null) { rc.transform.SetPositionAndRotation(hc.transform.position, hc.transform.rotation); rc.fieldOfView = Hunt.CabinView ? 78f : 66f; }
-                    yield return Frame(Hunt.CabinView ? "e_hunt_cabin" : "f_hunt_outside", Hunt.CabinView ? i : i - 120);
+                    yield return Frame(Hunt.CabinView ? "e_hunt_cabin" : "f_hunt_outside", Hunt.CabinView ? i : i - 96);
                 }
                 hunt.Leave();
             }
@@ -186,7 +188,7 @@ namespace DriftKuwait.Preview
             tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
             RenderTexture.active = old;
             File.WriteAllBytes(Path.Combine(dir, n.ToString("0000") + ".jpg"), tex.EncodeToJPG(90));
-            if (n % 30 == 0) Debug.Log($"[Reel] {clip} frame {n}  t={Time.realtimeSinceStartup:F0}s");
+            if (n % 24 == 0) Debug.Log($"[Reel] {clip} frame {n}  t={Time.realtimeSinceStartup:F0}s");
         }
     }
 }
