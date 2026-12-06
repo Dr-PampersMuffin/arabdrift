@@ -1059,7 +1059,7 @@ namespace DriftKuwait.Preview
 
             for (int i = 0; i < canvases.Length; i++)
                 if (canvases[i] != null && canvases[i].isRootCanvas) canvases[i].renderMode = modes[i];
-            Debug.Log("[Preview] saved " + name);
+            Debug.Log("[Preview] saved " + name + "  t=" + Time.realtimeSinceStartup.ToString("F0") + "s  fps=" + (1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime)).ToString("F1"));   // where CI time goes
         }
     }
 }
