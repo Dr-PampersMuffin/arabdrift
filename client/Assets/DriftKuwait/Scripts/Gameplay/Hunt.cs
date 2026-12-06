@@ -596,9 +596,10 @@ namespace DriftKuwait
                 {
                     // from the back seat: Bu Nabeel at the wheel, the shooter beside him, the desert through the glass
                     float look = Mathf.DeltaAngle(ty, camYaw) * 0.6f;
-                    Vector3 eye = truck.transform.TransformPoint(new Vector3(0.1f, 1.66f, -0.95f));
-                    cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(-4f - kick * 1.5f, ty + look, 0f));
-                    cam.fieldOfView = 72f;
+                    // between and just behind the front seats at head height, so both men and the road are in view
+                    Vector3 eye = truck.transform.TransformPoint(new Vector3(0.05f, 1.8f, -0.45f));
+                    cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(-2f - kick * 1.5f, ty + look, 0f));
+                    cam.fieldOfView = 80f;
                     if (cam.nearClipPlane > 0.06f) cam.nearClipPlane = 0.05f;
                 }
                 else
@@ -793,7 +794,7 @@ namespace DriftKuwait
             if (lineTxt != null) lineTxt.transform.parent.gameObject.SetActive(false);
             var p = UIKit.Panel(ui.transform, "Results", new Color(0.07f, 0.06f, 0.05f, 0.94f), "hud/panel");
             resultsPanel = p.gameObject;
-            UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 620f));
+            UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 720f));
             var t = UIKit.Label(p.transform, "T", record ? "رقم جديد!" : "انتهى الصيد", 64, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(900f, 90f));
             float acc = shots > 0 ? hitShots * 100f / shots : 0f;
@@ -805,8 +806,9 @@ namespace DriftKuwait
                 UIKit.Ar("أفضل صيد لك  " + UIKit.Num(Best) + "     الدقة  " + UIKit.Num(Mathf.RoundToInt(acc)) + "٪"),
                 UIKit.Ar("+" + UIKit.Dig(lastPay) + " كاش"),
             };
-            var l = UIKit.Label(p.transform, "L", string.Join("\n", rows), 40, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Black, false);
-            UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(940f, 310f));
+            var l = UIKit.Label(p.transform, "L", string.Join("\n", rows), 38, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Black, false);
+            l.lineSpacing = 1.05f;
+            UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(940f, 400f));   // five rows, clear of the buttons
             void Btn(string txt, Vector2 at, System.Action a, bool gold)
             {
                 var b = UIKit.Button(p.transform, txt, gold ? UIKit.Gold : new Color(0.26f, 0.28f, 0.32f), a, "hud/panel_sharp");

@@ -13,8 +13,8 @@ namespace DriftKuwait
         {
             var root = new GameObject("Cabin").transform;
             root.SetParent(car, false);
-            var trim = Mat.Paint("M_CabinTrim", new Color(0.16f, 0.15f, 0.14f), 0.25f);
-            var cloth = Mat.Paint("M_CabinSeat", new Color(0.55f, 0.48f, 0.38f), 0.1f);
+            var trim = Mat.Paint("M_CabinTrim", new Color(0.32f, 0.29f, 0.25f), 0.25f);
+            var cloth = Mat.Paint("M_CabinSeat", new Color(0.72f, 0.64f, 0.52f), 0.1f);
             var roofM = Mat.Paint("M_CabinRoof", new Color(0.72f, 0.69f, 0.62f), 0.1f);
 
             var t = new MeshKit();
@@ -45,7 +45,7 @@ namespace DriftKuwait
             {
                 c.Box(new Vector3(sd * SeatX, 0.84f, SeatZ + 0.05f), new Vector3(0.52f, 0.14f, 0.52f));            // cushion
                 c.Box(new Vector3(sd * SeatX, 1.26f, SeatZ - 0.24f), new Vector3(0.52f, 0.72f, 0.13f), Quaternion.Euler(-10f, 0f, 0f));   // back
-                c.Box(new Vector3(sd * SeatX, 1.72f, SeatZ - 0.32f), new Vector3(0.28f, 0.18f, 0.1f), Quaternion.Euler(-10f, 0f, 0f));    // headrest
+                c.Box(new Vector3(sd * SeatX, 1.62f, SeatZ - 0.3f), new Vector3(0.24f, 0.14f, 0.09f), Quaternion.Euler(-10f, 0f, 0f));    // headrest (low, so the view stays open)
             }
             c.Box(new Vector3(0f, 0.84f, -0.95f), new Vector3(1.5f, 0.14f, 0.5f));                                 // rear bench
             c.Box(new Vector3(0f, 1.24f, -1.22f), new Vector3(1.5f, 0.66f, 0.13f), Quaternion.Euler(-8f, 0f, 0f));
@@ -66,6 +66,11 @@ namespace DriftKuwait
             Strut(w, Vector3.zero, new Vector3(-R, 0f, 0f), 0.02f); Strut(w, Vector3.zero, new Vector3(R, 0f, 0f), 0.02f); Strut(w, Vector3.zero, new Vector3(0f, 0f, -R), 0.02f);
             w.Box(Vector3.zero, new Vector3(0.09f, 0.04f, 0.09f));
             w.ToObject("Wheel", wheelT, trim);
+
+            // daylight through the glass: a soft fill inside the cabin so the cab is not a black box
+            var fill = new GameObject("CabinFill").AddComponent<Light>();
+            fill.transform.SetParent(root, false); fill.transform.localPosition = new Vector3(0f, 1.8f, 0.3f);
+            fill.type = LightType.Point; fill.range = 3.2f; fill.intensity = 1.6f; fill.color = new Color(1f, 0.95f, 0.86f); fill.shadows = LightShadows.None;
 
             // the two men
             driver = Seat(car, new PersonKit.Look { key = "driver_bn", head = PersonKit.Headwear.Ghutra, cloth = new Color(0.94f, 0.93f, 0.9f), cloth2 = new Color(0.9f, 0.89f, 0.86f) }, -SeatX);
