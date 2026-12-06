@@ -74,7 +74,7 @@ namespace DriftKuwait
                     extra[id] = t = new CarSpec { id = id, nameAr = "", nameEn = id, taglineAr = "", cylinderAr = "",
                         mass = 1350f, baseTorque = 200f, maxRpm = 5800f, turboSpool = 0.1f, boost = 0f,
                         frontGrip = 1.1f, rearGrip = 1.0f, handbrakeGrip = 0.45f,
-                        rimSpokes = 0, rimColor = new Color(0.62f, 0.62f, 0.64f), rimLip = new Color(0.7f, 0.7f, 0.72f), engineSet = "six" };
+                        rimSpokes = id == "tr_safari" ? 6 : 0, rimColor = new Color(0.62f, 0.62f, 0.64f), rimLip = new Color(0.7f, 0.7f, 0.72f), engineSet = id == "tr_safari" ? "v8" : "six" };   // سفاري: six-spoke alloys, a big V8
                 return t;
             }
             return Garage[0];

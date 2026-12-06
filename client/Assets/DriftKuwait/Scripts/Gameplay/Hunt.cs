@@ -21,8 +21,8 @@ namespace DriftKuwait
         public const int MagSize = 5;
         public const float TruckKmh = 46f;
         public const float Range = 78f;
-        /// The hunting 4x4's body. A boxy SUV for now; the Patrol body replaces it once its model is made.
-        public const string HuntCar = "tr_suv";
+        /// The hunting 4x4: سفاري, the 2007-style desert SUV (no real badges).
+        public const string HuntCar = "tr_safari";
         /// Inside the cabin (driver and shooter in view) or behind the car; the player switches, and it is remembered.
         public static bool CabinView { get { try { return PlayerPrefs.GetInt("dk_hunt_cabin", 1) == 1; } catch { return true; } } set { try { PlayerPrefs.SetInt("dk_hunt_cabin", value ? 1 : 0); } catch { } } }
 

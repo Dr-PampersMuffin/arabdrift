@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "batch": "3-views",
+ "style_header": "Studio reference photograph for a 3D model turnaround. Real photograph, not a render.",
+ "must_not": [
+  "real car brand logos or names",
+  "licence plate text",
+  "people",
+  "any other car"
+ ],
+ "defaults": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png",
+  "n": 1
+ },
+ "items": [
+  {
+   "asset_id": "car_safari_front",
+   "reference_images": [
+    "art/generated/car_safari_ref/car_safari_ref__v01.png",
+    "art/generated/car_safari_rear/car_safari_rear__v01.png"
+   ],
+   "prompt": "The exact same vehicle as in the reference photos (identical body, paint, stripe, roof rack with four spotlights, spare wheel on the rear door, step bars, wheels, trim and details, nothing redesigned), photographed in the same studio with the same lighting and plain light-grey seamless background, now shown in a straight-on front view at headlight height, the vehicle centred, symmetric. Orthographic-looking long lens, no perspective distortion, no other objects."
+  },
+  {
+   "asset_id": "car_safari_left",
+   "reference_images": [
+    "art/generated/car_safari_ref/car_safari_ref__v01.png",
+    "art/generated/car_safari_rear/car_safari_rear__v01.png"
+   ],
+   "prompt": "The exact same vehicle as in the reference photos (identical body, paint, stripe, roof rack with four spotlights, spare wheel on the rear door, step bars, wheels, trim and details, nothing redesigned), photographed in the same studio with the same lighting and plain light-grey seamless background, now shown in a pure side view of the vehicle's left side (front pointing to the left of the frame), camera at mid-door height, wheels straight, the whole vehicle with margin. Orthographic-looking long lens, no perspective distortion, no other objects."
+  },
+  {
+   "asset_id": "car_safari_back",
+   "reference_images": [
+    "art/generated/car_safari_ref/car_safari_ref__v01.png",
+    "art/generated/car_safari_rear/car_safari_rear__v01.png"
+   ],
+   "prompt": "The exact same vehicle as in the reference photos (identical body, paint, stripe, roof rack with four spotlights, spare wheel on the rear door, step bars, wheels, trim and details, nothing redesigned), photographed in the same studio with the same lighting and plain light-grey seamless background, now shown in a straight-on rear view at tail-light height, the vehicle centred, symmetric, the spare wheel on the rear door visible. Orthographic-looking long lens, no perspective distortion, no other objects."
+  },
+  {
+   "asset_id": "car_safari_right",
+   "reference_images": [
+    "art/generated/car_safari_ref/car_safari_ref__v01.png",
+    "art/generated/car_safari_rear/car_safari_rear__v01.png"
+   ],
+   "prompt": "The exact same vehicle as in the reference photos (identical body, paint, stripe, roof rack with four spotlights, spare wheel on the rear door, step bars, wheels, trim and details, nothing redesigned), photographed in the same studio with the same lighting and plain light-grey seamless background, now shown in a pure side view of the vehicle's right side (front pointing to the right of the frame), camera at mid-door height, wheels straight, the whole vehicle with margin. Orthographic-looking long lens, no perspective distortion, no other objects."
+  }
+ ]
+}
