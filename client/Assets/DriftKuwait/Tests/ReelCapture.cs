@@ -137,6 +137,36 @@ namespace DriftKuwait.Preview
                 CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
             }
 
+            // ---- 5. the hunt in the Safari: inside the cabin (driver and shooter), then from outside, shooting a flock
+            {
+                var da = Object.FindAnyObjectByType<DesertActivities>();
+                if (da == null) { da = new GameObject("DK_Desert").AddComponent<DesertActivities>(); da.car = car; da.hud = hud; da.scorer = car.GetComponent<DriftScorer>(); yield return null; }
+                var hunt = da.GetComponent<Hunt>();
+                if (hunt == null) { hunt = da.gameObject.AddComponent<Hunt>(); hunt.car = car; hunt.hud = hud; yield return null; }
+                Hunt.CabinView = true;
+                hunt.StartHunt();
+                var hcan = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+                foreach (var cv in hcan) if (cv.name == "DK_Hunt") cv.enabled = false;   // clean footage
+                var hc = Camera.main;
+                for (int i = 0; i < 240; i++)
+                {
+                    if (i == 0 || i == 100) hunt.SpawnFlock(10, false);
+                    if (i == 150) hunt.SpawnGroundFlock(10, 45f);
+                    if (i == 120) Hunt.CabinView = false;
+                    // aim at the nearest bird in view and fire every 0.5 s
+                    if (i > 20 && i % 15 == 0 && hc != null)
+                    {
+                        Transform best = null; float bd = 1e9f;
+                        foreach (var bt in hunt.Alive) { if (bt == null) continue; var vp = hc.WorldToViewportPoint(bt.position); if (vp.z > 5f && vp.z < Hunt.Range - 5f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 0.85f && vp.z < bd) { bd = vp.z; best = bt; } }
+                        if (best != null) { var v = hc.WorldToViewportPoint(best.position); hunt.sight = new Vector2(v.x, v.y); hunt.Fire(); }
+                    }
+                    // film through the hunt's own camera, vertically
+                    if (hc != null) { rc.transform.SetPositionAndRotation(hc.transform.position, hc.transform.rotation); rc.fieldOfView = Hunt.CabinView ? 78f : 66f; }
+                    yield return Frame(Hunt.CabinView ? "e_hunt_cabin" : "f_hunt_outside", Hunt.CabinView ? i : i - 120);
+                }
+                hunt.Leave();
+            }
+
             Time.captureFramerate = 0;
             Object.Destroy(rc.gameObject); rt.Release();
             Debug.Log("[Reel] done");
