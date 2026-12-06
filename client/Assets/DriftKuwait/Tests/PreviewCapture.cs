@@ -597,42 +597,42 @@ namespace DriftKuwait.Preview
 
                     // ---- online hunt: me (host) and three simulated players over a lossy loopback; one of them cheats
                     {
-                        var hub = new LoopbackHub();
-                        var tMe = hub.Join("a_me", "أنا");
-                        var nets = new System.Collections.Generic.List<HuntNet>();
-                        var meNet = HuntNet.Create(tMe, hunt, false);
-                        string[] simNames = { "بو فهد", "الذيب", "غشاش" };
+                        var hHub = new LoopbackHub();
+                        var hTMe = hHub.Join("a_me", "أنا");
+                        var hNets = new System.Collections.Generic.List<HuntNet>();
+                        var hMe = HuntNet.Create(hTMe, hunt, false);
+                        string[] hSimNames = { "بو فهد", "الذيب", "غشاش" };
                         for (int k = 0; k < 3; k++)
                         {
-                            var tk = hub.Join(((char)('b' + k)) + "_sim", simNames[k]);
-                            var nk = HuntNet.Create(tk, null, true);
-                            if (k == 2) { nk.botAccuracy = 1f; nk.botCadence = 0.02f; }   // claims a bird every frame
-                            nets.Add(nk);
+                            var hTk = hHub.Join(((char)('b' + k)) + "_sim", hSimNames[k]);
+                            var hNk = HuntNet.Create(hTk, null, true);
+                            if (k == 2) { hNk.botAccuracy = 1f; hNk.botCadence = 0.02f; }   // claims a bird every frame
+                            hNets.Add(hNk);
                         }
-                        for (int k = 0; k < 10; k++) { hub.Pump(); yield return null; }
-                        meNet.HostStart(30f);
-                        int rivalsSeen = 0;
-                        for (float t = 0f; t < 33f && meNet.phase != HuntNet.Phase.Results; t += Time.deltaTime)
+                        for (int k = 0; k < 10; k++) { hHub.Pump(); yield return null; }
+                        hMe.HostStart(30f);
+                        int hRivals = 0;
+                        for (float ht = 0f; ht < 33f && hMe.phase != HuntNet.Phase.Results; ht += Time.deltaTime)
                         {
-                            hub.Pump();
-                            if (t > 1f && hunt.shells > 0 && Mathf.Repeat(t, 0.6f) < Time.deltaTime) Aim();
-                            if (t > 12f && t - Time.deltaTime <= 12f)
+                            hHub.Pump();
+                            if (ht > 1f && hunt.shells > 0 && Mathf.Repeat(ht, 0.6f) < Time.deltaTime) Aim();
+                            if (ht > 12f && ht - Time.deltaTime <= 12f)
                             {
-                                foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (tr.name.StartsWith("Rival_")) rivalsSeen++;
+                                foreach (var hTr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (hTr.name.StartsWith("Rival_")) hRivals++;
                                 Capture("79h_hunt_online");
                             }
                             yield return null;
                         }
-                        for (int k = 0; k < 30; k++) { hub.Pump(); yield return null; }
+                        for (int k = 0; k < 30; k++) { hHub.Pump(); yield return null; }
                         Capture("79i_hunt_online_results");
-                        bool agree = true;
-                        foreach (var nk in nets) foreach (var kv in meNet.counts) if (!nk.counts.TryGetValue(kv.Key, out var c) || c != kv.Value) agree = false;
-                        int cheat = meNet.counts.TryGetValue("d_sim", out var cc) ? cc : 0, mine = meNet.MyBirds;
-                        bool okOnline = meNet.phase == HuntNet.Phase.Results && hunt.finished && meNet.counts.Count == 4 && rivalsSeen == 3 && agree
-                                        && meNet.RejectedHits > 0 && mine > 0 && hunt.lastPay >= Hunt.RankCash[3];
-                        Debug.Log($"[Hunt] {(okOnline ? "PASS" : "FAIL")} online 4: me {mine}, sims {string.Join("/", nets.ConvertAll(x => (meNet.counts.TryGetValue(x.transport.LocalId, out var v) ? v : -1).ToString()))}, cheater capped (rejected {meNet.RejectedHits}, kept {cheat}), all phones agree {agree}, rival cars {rivalsSeen}, paid {hunt.lastPay}, rank points {HuntRank.Points} {HuntRank.NameAr}");
+                        bool hAgree = true;
+                        foreach (var hNk in hNets) foreach (var hkv in hMe.counts) if (!hNk.counts.TryGetValue(hkv.Key, out var hc) || hc != hkv.Value) hAgree = false;
+                        int hCheat = hMe.counts.TryGetValue("d_sim", out var hCc) ? hCc : 0, hMine = hMe.MyBirds;
+                        bool okHuntOnline = hMe.phase == HuntNet.Phase.Results && hunt.finished && hMe.counts.Count == 4 && hRivals == 3 && hAgree
+                                        && hMe.RejectedHits > 0 && hMine > 0 && hunt.lastPay >= Hunt.RankCash[3];
+                        Debug.Log($"[Hunt] {(okHuntOnline ? "PASS" : "FAIL")} online 4: me {hMine}, sims {string.Join("/", hNets.ConvertAll(hx => (hMe.counts.TryGetValue(hx.transport.LocalId, out var hv) ? hv : -1).ToString()))}, cheater capped (rejected {hMe.RejectedHits}, kept {hCheat}), all phones hAgree {hAgree}, rival cars {hRivals}, paid {hunt.lastPay}, rank points {HuntRank.Points} {HuntRank.NameAr}");
                         hunt.Leave();
-                        meNet.Leave(); foreach (var nk in nets) if (nk != null) Object.Destroy(nk.gameObject);
+                        hMe.Leave(); foreach (var hNk in hNets) if (hNk != null) Object.Destroy(hNk.gameObject);
                         yield return null;
                     }
                     car.Body.linearVelocity = Vector3.zero;
