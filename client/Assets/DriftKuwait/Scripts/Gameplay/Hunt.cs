@@ -617,8 +617,8 @@ namespace DriftKuwait
                     {
                         // he turns in his seat toward the birds, within what a seat allows (mostly to his right, out of the window)
                         float rel = Mathf.Clamp(Mathf.DeltaAngle(ty, Quaternion.LookRotation(flat.normalized).eulerAngles.y), -35f, 110f);
-                        var want = Quaternion.Euler(0f, ty + rel, 0f);
-                        gunner.go.transform.rotation = Quaternion.Slerp(gunner.go.transform.rotation, want, dt > 0f ? 1f - Mathf.Exp(-10f * dt) : 1f);
+                        var turn = Quaternion.Euler(0f, ty + rel, 0f);
+                        gunner.go.transform.rotation = Quaternion.Slerp(gunner.go.transform.rotation, turn, dt > 0f ? 1f - Mathf.Exp(-10f * dt) : 1f);
                     }
                     gun.rotation = Quaternion.LookRotation((aim - gun.position).normalized) * Quaternion.Euler(-kick * 12f, 0f, 0f);
                 }
