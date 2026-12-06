@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "batch": 1,
+ "style_header": "Photorealistic automotive render, the quality of a modern AAA mobile game: physically based paint with clear-coat reflections, real glass, chrome and rubber, accurate mid-2000s proportions. Fictional vehicle: it must not show any real manufacturer's logo, badge, name or licence plate.",
+ "must_not": [
+  "real car brand logos or names",
+  "Nissan, Toyota badges",
+  "real licence plates",
+  "any text",
+  "people",
+  "flags",
+  "religious buildings"
+ ],
+ "defaults": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png",
+  "n": 1
+ },
+ "items": [
+  {
+   "asset_id": "car_safari_ref",
+   "prompt": "سفاري, a 2007-style full-size Gulf desert 4x4 SUV: tall boxy body, long flat bonnet with a small bulge, large wraparound multi-reflector headlights, wide chrome slatted grille with a plain gold oval emblem (no letters), chunky front bumper with fog lights and a black skid plate, pronounced square wheel-arch flares, five doors, black side step bars, roof rails with a black roof rack and a light bar of four round spotlights, full-size spare wheel in a black cover on the side-hinged rear door, six-spoke silver alloy wheels on chunky all-terrain tyres, slightly raised stance. Pearl white paint with a thin gold and brown stripe along the lower doors, dark tinted rear windows. Three-quarter front view from slightly above, the whole vehicle visible and centred, plain light grey studio background with a soft floor shadow, nothing else in frame (this image is a reference for a 3D model)."
+  },
+  {
+   "asset_id": "car_safari_rear",
+   "prompt": "The same سفاري 2007-style full-size Gulf desert 4x4 SUV seen from the rear three-quarter view from slightly above: boxy tail, vertical tail lights, side-hinged rear door carrying a full-size spare wheel in a black cover, roof rack with four round spotlights, black step bars, pronounced square wheel-arch flares, six-spoke silver alloys on chunky all-terrain tyres, pearl white paint with a thin gold and brown lower stripe, dark tinted rear windows. Whole vehicle centred, plain light grey studio background with a soft floor shadow, nothing else in frame."
+  }
+ ]
+}

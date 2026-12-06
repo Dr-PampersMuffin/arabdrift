@@ -1,0 +1,31 @@
+{
+ "asset_id": "car_safari_rear",
+ "version": 1,
+ "spec": "art/prompts/safari.json",
+ "prompt": "Photorealistic automotive render, the quality of a modern AAA mobile game: physically based paint with clear-coat reflections, real glass, chrome and rubber, accurate mid-2000s proportions. Fictional vehicle: it must not show any real manufacturer's logo, badge, name or licence plate.\n\nThe same سفاري 2007-style full-size Gulf desert 4x4 SUV seen from the rear three-quarter view from slightly above: boxy tail, vertical tail lights, side-hinged rear door carrying a full-size spare wheel in a black cover, roof rack with four round spotlights, black step bars, pronounced square wheel-arch flares, six-spoke silver alloys on chunky all-terrain tyres, pearl white paint with a thin gold and brown lower stripe, dark tinted rear windows. Whole vehicle centred, plain light grey studio background with a soft floor shadow, nothing else in frame.\n\nDo not include: real car brand logos or names; Nissan, Toyota badges; real licence plates; any text; people; flags; religious buildings.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 218,
+  "input_tokens_details": {
+   "image_tokens": 0,
+   "text_tokens": 218
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 5706
+ },
+ "seconds": 75.8,
+ "created": "2026-12-06T09:52:52+0300",
+ "qa_status": "in_review"
+}

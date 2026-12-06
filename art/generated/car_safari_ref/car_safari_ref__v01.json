@@ -1,0 +1,31 @@
+{
+ "asset_id": "car_safari_ref",
+ "version": 1,
+ "spec": "art/prompts/safari.json",
+ "prompt": "Photorealistic automotive render, the quality of a modern AAA mobile game: physically based paint with clear-coat reflections, real glass, chrome and rubber, accurate mid-2000s proportions. Fictional vehicle: it must not show any real manufacturer's logo, badge, name or licence plate.\n\nسفاري, a 2007-style full-size Gulf desert 4x4 SUV: tall boxy body, long flat bonnet with a small bulge, large wraparound multi-reflector headlights, wide chrome slatted grille with a plain gold oval emblem (no letters), chunky front bumper with fog lights and a black skid plate, pronounced square wheel-arch flares, five doors, black side step bars, roof rails with a black roof rack and a light bar of four round spotlights, full-size spare wheel in a black cover on the side-hinged rear door, six-spoke silver alloy wheels on chunky all-terrain tyres, slightly raised stance. Pearl white paint with a thin gold and brown stripe along the lower doors, dark tinted rear windows. Three-quarter front view from slightly above, the whole vehicle visible and centred, plain light grey studio background with a soft floor shadow, nothing else in frame (this image is a reference for a 3D model).\n\nDo not include: real car brand logos or names; Nissan, Toyota badges; real licence plates; any text; people; flags; religious buildings.",
+ "params": {
+  "model": "gpt-image-2",
+  "size": "1536x1024",
+  "quality": "high",
+  "background": "opaque",
+  "output_format": "png"
+ },
+ "reference_images": [],
+ "revised_prompt": null,
+ "usage": {
+  "input_tokens": 294,
+  "input_tokens_details": {
+   "image_tokens": 0,
+   "text_tokens": 294
+  },
+  "output_tokens": 5488,
+  "output_tokens_details": {
+   "image_tokens": 5488,
+   "text_tokens": 0
+  },
+  "total_tokens": 5782
+ },
+ "seconds": 75.1,
+ "created": "2026-12-06T09:51:37+0300",
+ "qa_status": "in_review"
+}
