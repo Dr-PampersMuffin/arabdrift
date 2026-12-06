@@ -16,6 +16,16 @@ namespace DriftKuwait.Preview
         static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews/reel"));
         const int W = 1080, H = 1920, FPS = 24;   // cinematic rate: fewer frames for the slow CI renderer
         public static string CarId = "abusitta";   // سكاي لاين
+        /// ci/reel_only may hold "clips: c_police e_hunt_cabin ..." to film only those; with no list, all of them.
+        static bool Want(string clip)
+        {
+            string s = File.ReadAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/reel_only")));
+            int k = s.IndexOf("clips:");
+            return k < 0 || s.IndexOf(clip, k) >= 0;
+        }
+        /// each clip gets at most 30 min of CI time; past that it keeps the frames it has and the next clip starts
+        readonly System.Collections.Generic.Dictionary<string, float> began = new System.Collections.Generic.Dictionary<string, float>();
+        bool Over(string clip) => began.TryGetValue(clip, out var t0) && Time.realtimeSinceStartup - t0 > 1800f;
 
         Camera rc;
         RenderTexture rt;
@@ -51,6 +61,7 @@ namespace DriftKuwait.Preview
             if (main != null) { main.cullingMask = 0; main.clearFlags = CameraClearFlags.SolidColor; }   // only the reel camera draws
 
             // ---- 1. the Skyline drifting round the dallah roundabout, smoke and marks
+            if (Want("a_roundabout"))
             {
                 const float R = 22f, kmh = 58f, drift = 38f;
                 float v = kmh / 3.6f, w = v / R, a = 0f;
@@ -71,6 +82,7 @@ namespace DriftKuwait.Preview
                 }
             }
             // ---- 2. from the crowd's corner: the car sweeps past, the dallah behind
+            if (Want("b_crowd"))
             {
                 const float R = 22f, kmh = 60f, drift = 40f;
                 float v = kmh / 3.6f, w = v / R, a = 3.6f;
@@ -88,16 +100,50 @@ namespace DriftKuwait.Preview
                 }
                 rc.fieldOfView = 62f;
             }
+            // ---- 5. the hunt in the Safari: inside the cabin (driver and shooter), then from outside, shooting a flock
+            if (Want("e_hunt_cabin") || Want("f_hunt_outside"))
+            {
+                var da = Object.FindAnyObjectByType<DesertActivities>();
+                if (da == null) { da = new GameObject("DK_Desert").AddComponent<DesertActivities>(); da.car = car; da.hud = hud; da.scorer = car.GetComponent<DriftScorer>(); yield return null; }
+                var hunt = da.GetComponent<Hunt>();
+                if (hunt == null) { hunt = da.gameObject.AddComponent<Hunt>(); hunt.car = car; hunt.hud = hud; yield return null; }
+                Hunt.CabinView = true;
+                hunt.StartHunt();
+                var hcan = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+                foreach (var cv in hcan) if (cv.name == "DK_Hunt") cv.enabled = false;   // clean footage
+                var hc = Camera.main;
+                for (int i = 0; i < 192; i++)
+                {
+                    if (Over("e_hunt_cabin") && i < 96) i = 96;
+                    if (Over("f_hunt_outside")) break;
+                    if (i == 0 || i == 80) hunt.SpawnFlock(10, false);
+                    if (i == 120) hunt.SpawnGroundFlock(10, 45f);
+                    if (i == 96) Hunt.CabinView = false;
+                    // aim at the nearest bird in view and fire every 0.5 s
+                    if (i > 16 && i % 12 == 0 && hc != null)
+                    {
+                        Transform best = null; float bd = 1e9f;
+                        foreach (var bt in hunt.Alive) { if (bt == null) continue; var vp = hc.WorldToViewportPoint(bt.position); if (vp.z > 5f && vp.z < Hunt.Range - 5f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 0.85f && vp.z < bd) { bd = vp.z; best = bt; } }
+                        if (best != null) { var v = hc.WorldToViewportPoint(best.position); hunt.sight = new Vector2(v.x, v.y); hunt.Fire(); }
+                    }
+                    // film through the hunt's own camera, vertically
+                    if (hc != null) { rc.transform.SetPositionAndRotation(hc.transform.position, hc.transform.rotation); rc.fieldOfView = Hunt.CabinView ? 78f : 66f; }
+                    yield return Frame(Hunt.CabinView ? "e_hunt_cabin" : "f_hunt_outside", Hunt.CabinView ? i : i - 96);
+                }
+                hunt.Leave();
+            }
+
             // ---- 3. police chase up the avenue: patrols and lights behind, camera ahead looking back
             {
                 var pu = Object.FindAnyObjectByType<Pursuit>();
-                if (pu != null)
+                if (pu != null && Want("c_police"))
                 {
                     pu.Cleanup(); pu.allowHeat = false; pu.difficulty = 2; pu.roadblocks = false; pu.startHeat = 3;
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms();
                     pu.ForceStart();
                     for (int i = 0; i < 168; i++)   // 3 s for the patrols to close in, then 4 s filmed
                     {
+                        if (Over("c_police")) break;
                         if (car.transform.position.z > 300f) { car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms(); }
                         car.transform.rotation = Quaternion.Euler(0f, Mathf.Sin(i * 0.05f) * 6f, 0f);
                         rb.linearVelocity = car.transform.forward * 31f; rb.angularVelocity = Vector3.zero;
@@ -119,7 +165,7 @@ namespace DriftKuwait.Preview
                 }
             }
             // ---- 4. night: a real (physics) slide down the avenue, low chase camera
-            if (PreviewHooks.SetNight != null)
+            if (PreviewHooks.SetNight != null && Want("d_night"))
             {
                 car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -390f), Quaternion.identity); Physics.SyncTransforms();
                 rb.linearVelocity = car.transform.forward * 18f;
@@ -127,6 +173,7 @@ namespace DriftKuwait.Preview
                 CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 0f; CarInput.TouchHandbrake = false;
                 for (int i = 0; i < 120; i++)
                 {
+                    if (Over("d_night")) break;
                     if (i == 24) { CarInput.TouchSteer = 0.9f; CarInput.TouchHandbrake = true; }
                     if (i == 34) { CarInput.TouchHandbrake = false; CarInput.TouchSteer = -0.2f; }
                     Vector3 c = car.transform.position, f = rb.linearVelocity.sqrMagnitude > 1f ? rb.linearVelocity.normalized : car.transform.forward;
@@ -139,36 +186,6 @@ namespace DriftKuwait.Preview
                 CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
             }
 
-            // ---- 5. the hunt in the Safari: inside the cabin (driver and shooter), then from outside, shooting a flock
-            {
-                var da = Object.FindAnyObjectByType<DesertActivities>();
-                if (da == null) { da = new GameObject("DK_Desert").AddComponent<DesertActivities>(); da.car = car; da.hud = hud; da.scorer = car.GetComponent<DriftScorer>(); yield return null; }
-                var hunt = da.GetComponent<Hunt>();
-                if (hunt == null) { hunt = da.gameObject.AddComponent<Hunt>(); hunt.car = car; hunt.hud = hud; yield return null; }
-                Hunt.CabinView = true;
-                hunt.StartHunt();
-                var hcan = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
-                foreach (var cv in hcan) if (cv.name == "DK_Hunt") cv.enabled = false;   // clean footage
-                var hc = Camera.main;
-                for (int i = 0; i < 192; i++)
-                {
-                    if (i == 0 || i == 80) hunt.SpawnFlock(10, false);
-                    if (i == 120) hunt.SpawnGroundFlock(10, 45f);
-                    if (i == 96) Hunt.CabinView = false;
-                    // aim at the nearest bird in view and fire every 0.5 s
-                    if (i > 16 && i % 12 == 0 && hc != null)
-                    {
-                        Transform best = null; float bd = 1e9f;
-                        foreach (var bt in hunt.Alive) { if (bt == null) continue; var vp = hc.WorldToViewportPoint(bt.position); if (vp.z > 5f && vp.z < Hunt.Range - 5f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 0.85f && vp.z < bd) { bd = vp.z; best = bt; } }
-                        if (best != null) { var v = hc.WorldToViewportPoint(best.position); hunt.sight = new Vector2(v.x, v.y); hunt.Fire(); }
-                    }
-                    // film through the hunt's own camera, vertically
-                    if (hc != null) { rc.transform.SetPositionAndRotation(hc.transform.position, hc.transform.rotation); rc.fieldOfView = Hunt.CabinView ? 78f : 66f; }
-                    yield return Frame(Hunt.CabinView ? "e_hunt_cabin" : "f_hunt_outside", Hunt.CabinView ? i : i - 96);
-                }
-                hunt.Leave();
-            }
-
             Time.captureFramerate = 0;
             Object.Destroy(rc.gameObject); rt.Release();
             Debug.Log("[Reel] done");
@@ -179,6 +196,12 @@ namespace DriftKuwait.Preview
         {
             yield return null;
             if (n < 0) yield break;
+            if (!began.ContainsKey(clip)) began[clip] = Time.realtimeSinceStartup;
+            if (n % 24 == 0)
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type != LightType.Directional) l.shadows = LightShadows.None;
+            rc.farClipPlane = 900f;
+            float f0 = Time.realtimeSinceStartup;
             var dir = Path.Combine(Dir, clip);
             Directory.CreateDirectory(dir);
             rc.targetTexture = rt; rc.aspect = (float)W / H;
@@ -188,7 +211,7 @@ namespace DriftKuwait.Preview
             tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
             RenderTexture.active = old;
             File.WriteAllBytes(Path.Combine(dir, n.ToString("0000") + ".jpg"), tex.EncodeToJPG(90));
-            if (n % 24 == 0) Debug.Log($"[Reel] {clip} frame {n}  t={Time.realtimeSinceStartup:F0}s");
+            if (n % 24 == 0 || n < 3) Debug.Log($"[Reel] {clip} frame {n}  t={Time.realtimeSinceStartup:F0}s  this frame {Time.realtimeSinceStartup - f0:F1}s");
         }
     }
 }
