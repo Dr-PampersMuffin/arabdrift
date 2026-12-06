@@ -10,7 +10,7 @@ on:
     branches: ["run/preview-*"]   # tag pushes are blocked from some sessions; a run/<name> branch works the same
 
 concurrency:
-  group: arabdrift-preview
+  group: arabdrift-preview-${{ github.ref_name }}   # the test branch and the reel branch run side by side
   cancel-in-progress: true
 
 jobs:
@@ -75,6 +75,12 @@ jobs:
           n=${{ github.run_number }}
           mkdir -p out/previews/run-$n
           cp previews/*.png out/previews/run-$n/ 2>/dev/null || true
+          # reel footage: each clip folder of numbered frames becomes one mp4
+          if [ -d previews/reel ]; then
+            command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+            mkdir -p out/previews/run-$n/reel
+            for d in previews/reel/*/; do c=$(basename "$d"); ffmpeg -y -loglevel error -framerate 30 -i "$d/%04d.jpg" -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "out/previews/run-$n/reel/$c.mp4" && echo "reel clip $c"; done
+          fi
           # App Store screenshots (2868 x 1320), kept as high-quality JPEG under store/
           if ls previews/store/*.png >/dev/null 2>&1; then
             mkdir -p out/previews/run-$n/store
@@ -93,7 +99,7 @@ jobs:
             echo "----- [Preview] / errors from the log -----"
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -n -E "\[Preview\]|\[World\]|\[Drive\]|error CS|Exception|NullReference|Shader not found|\[Build\]" "$f" | head -150; done
             echo "----- handling -----"
-            for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -o -E "\[(Handling|Damage|Online|Desert|Police|Radio|Hunt|Store)\].*" "$f" | head -120; done
+            for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -o -E "\[(Handling|Damage|Online|Desert|Police|Radio|Hunt|Store|Reel)\].*" "$f" | head -120; done
             echo "----- stress tests -----"
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -E "\[StressTest\]|\[StuckGuard\]|\[Crowd\]|\[TyreWear\]|\[IAP\]" "$f" | head -40; done
             echo "----- log tail -----"

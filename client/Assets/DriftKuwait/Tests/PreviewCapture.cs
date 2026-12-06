@@ -26,6 +26,7 @@ namespace DriftKuwait.Preview
         [UnityTest, Timeout(6900000)]
         public IEnumerator CaptureScenes()
         {
+            if (ReelCapture.On) yield break;   // a reel-only run: the footage test does the work
             Directory.CreateDirectory(OutDir);
             Debug.Log($"[Preview] graphics {SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName}, out {OutDir}");
             PreviewHooks.Active = true;
