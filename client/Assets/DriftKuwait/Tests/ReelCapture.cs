@@ -139,6 +139,7 @@ namespace DriftKuwait.Preview
                 if (pu != null && Want("c_police"))
                 {
                     pu.Cleanup(); pu.allowHeat = false; pu.difficulty = 2; pu.roadblocks = false; pu.startHeat = 3;
+                    rb.position = new Vector3(-3f, 0.6f, -380f); rb.rotation = Quaternion.identity;
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -380f), Quaternion.identity); Physics.SyncTransforms();
                     pu.ForceStart();
                     for (int i = 0; i < 168; i++)   // 3 s for the patrols to close in, then 4 s filmed
@@ -152,8 +153,15 @@ namespace DriftKuwait.Preview
                             var po = pu.PatrolObject(p);
                             if (po == null) continue;
                             float back = Vector3.Dot(car.transform.position - po.transform.position, Vector3.forward);
-                            if (back > 28f || back < 5f) po.transform.position = car.transform.position - Vector3.forward * (9f + p * 6f) + Vector3.right * (p % 2 == 0 ? 2.2f : -2.2f);
-                            var prb = po.GetComponent<Rigidbody>(); if (prb != null) prb.linearVelocity = Vector3.forward * 31f;
+                            // keep each patrol close behind, placed through its rigidbody (a transform move alone is undone by physics)
+                            var prb = po.GetComponent<Rigidbody>();
+                            if (back > 28f || back < 5f)
+                            {
+                                Vector3 at = car.transform.position - Vector3.forward * (9f + p * 6f) + Vector3.right * (p % 2 == 0 ? 2.2f : -2.2f);
+                                if (prb != null) { prb.interpolation = RigidbodyInterpolation.None; prb.position = at; prb.rotation = Quaternion.identity; }
+                                po.transform.SetPositionAndRotation(at, Quaternion.identity);
+                            }
+                            if (prb != null) prb.linearVelocity = Vector3.forward * 31f;
                         }
                         Vector3 c = car.transform.position;
                         float k = Mathf.Clamp01((i - 72) / 96f);
@@ -200,6 +208,9 @@ namespace DriftKuwait.Preview
             if (n % 24 == 0)
                 foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                     if (l.type != LightType.Directional) l.shadows = LightShadows.None;
+            if (n % 24 == 0)   // no mission beacon pillars in the footage
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    if (r.name.StartsWith("Beacon") || (r.transform.parent != null && r.transform.parent.name.StartsWith("Beacon"))) r.enabled = false;
             rc.farClipPlane = 900f;
             float f0 = Time.realtimeSinceStartup;
             var dir = Path.Combine(Dir, clip);
