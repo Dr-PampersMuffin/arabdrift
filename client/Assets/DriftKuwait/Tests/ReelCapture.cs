@@ -25,6 +25,7 @@ namespace DriftKuwait.Preview
         public IEnumerator CaptureReel()
         {
             if (!On) yield break;
+            LogAssert.ignoreFailingMessages = true;   // a footage run: a stray engine warning must not stop the camera
             PreviewHooks.Active = true;
             if (GameFlow.I == null) GameBootstrap.Boot();
             yield return new WaitForSeconds(1f);
@@ -41,7 +42,8 @@ namespace DriftKuwait.Preview
             if (main != null) { rc.CopyFrom(main); }
             rc.fieldOfView = 62f; rc.nearClipPlane = 0.08f; rc.farClipPlane = 2500f;
             rc.enabled = false;
-            rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
+            rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            rc.allowMSAA = false;
             tex = new Texture2D(W, H, TextureFormat.RGB24, false);
             Time.captureFramerate = FPS;
             var rb = car.Body;
