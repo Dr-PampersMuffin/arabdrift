@@ -1,0 +1,73 @@
+preview run 81 ref run/preview-ci sha f49649c49d6e6cb84a57418605d0b2b69bf69454 play=failure
+----- test results -----
+----- [Preview] / errors from the log -----
+2882:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2895:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2913:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2920:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2927:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2934:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+2941:Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+----- handling -----
+----- stress tests -----
+----- log tail -----
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+
+/nowarn:0282
+/nowarn:1701
+/nowarn:1702
+-nullable:annotations
+/utf8output
+/preferreduilang:en-US
+-warn:0
+/additionalfile:"Library/Bee/artifacts/2400b0aEDbg.dag/UnityEngine.TestRunner.UnityAdditionalFile.txt"�[
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+ets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+ts/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/Hunt.cs(620,29): error CS0136: A local or parameter named 'want' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter
+Total cache size 22952944
+Total cache size after purge 22952944, took 00:00:00.0659977
+AssetDatabase: script compilation time: 80.914090s
+Scripts have compiler errors.
+
+SDL leaked 2 allocations
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
