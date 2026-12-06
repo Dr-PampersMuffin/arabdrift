@@ -546,7 +546,10 @@ namespace DriftKuwait.Preview
                     Capture("79b_hunt_hit");
                     bool okShot = first >= 1 && hunt.birds >= 1 && hunt.shots >= 1;
                     // the pump: a second shot straight away is refused
-                    int shotsNow = hunt.shots; hunt.Fire(); bool pumpOk = hunt.shots == shotsNow;
+                    // semi-automatic, but not faster than the action cycles: a second shot in the same instant is refused
+                    // (tested within one frame: a slow CI frame can be longer than the 0.3 s cycle)
+                    yield return new WaitForSeconds(0.4f);
+                    hunt.Fire(); int shotsNow = hunt.shots; hunt.Fire(); bool pumpOk = hunt.shots == shotsNow;
                     Debug.Log($"[Hunt] {((okShot && pumpOk) ? "PASS" : "FAIL")} shoot: birds down {first}, total {hunt.birds}, shots {hunt.shots}, pump blocks a 2nd shot {pumpOk}");
                     // a double: two birds side by side, one shell
                     yield return new WaitForSeconds(0.6f);
