@@ -10,7 +10,7 @@ namespace DriftKuwait
     /// Flocks cross the sky; drag to move the sight, lift your finger to fire. Five shells, then reload (tap the shells,
     /// or it reloads by itself when empty). Ninety seconds; whoever brings down the most birds wins. Only flying birds,
     /// they fall in a puff of feathers.
-    public class Hunt : MonoBehaviour
+    public partial class Hunt : MonoBehaviour
     {
         public DriftCarController car;
         public DriveHUD hud;
@@ -76,7 +76,7 @@ namespace DriftKuwait
             while (i < r.Count - 1 && cum[i] < d) i++;
             float k = Mathf.InverseLerp(cum[i - 1], cum[i], d);
             fwd = r[i] - r[i - 1]; fwd.y = 0f; fwd.Normalize();
-            pos = Vector3.Lerp(r[i - 1], r[i], k) + Vector3.Cross(Vector3.up, fwd) * 3f;
+            pos = Vector3.Lerp(r[i - 1], r[i], k) + Vector3.Cross(Vector3.up, fwd) * (3f + lane);   // online: each player in a lane of their own
         }
 
         // =============================================================================================== start / end
@@ -147,6 +147,7 @@ namespace DriftKuwait
             if (hud != null) { var hc = hud.GetComponent<Canvas>(); if (hc != null) hc.enabled = true; }
             if (ui != null) Destroy(ui.gameObject);
             ui = null;
+            ClearRivals();
         }
 
         /// Leave now (the "اطلع" button, the results screen, tests).
@@ -187,7 +188,7 @@ namespace DriftKuwait
         public enum Kind { Duck, Qata, Dove }
         public static string NameAr(Kind k) => k == Kind.Duck ? "بطّة خضيري" : k == Kind.Qata ? "قطا" : "قمري";
 
-        class Bird { public Transform t, wingL, wingR, legs; public Vector3 vel, walk; public bool dead, scattered, ground; public float flap, life, peck; public Flock flock; public Kind kind; }
+        class Bird { public Transform t, wingL, wingR, legs; public Vector3 vel, walk; public bool dead, scattered, ground; public float flap, life, peck; public Flock flock; public Kind kind; public int id = -1; }
         class Flock { public Vector3 vel; public bool scattered, ground, flushed; public Kind kind; public Vector3 centre; }
         public readonly List<Transform> Alive = new List<Transform>();   // tests: birds still alive (flying or on the ground)
         public readonly int[] Bag = new int[3];                          // birds down by kind
@@ -320,14 +321,51 @@ namespace DriftKuwait
                 centre = from + F * Random.Range(38f, 62f) + R * side * Random.Range(30f, 44f) + Vector3.up * Random.Range(11f, 21f);
                 vel = -R * side * v + F * truckV * 0.85f;
             }
-            var fl = new Flock { vel = vel, kind = kind, centre = centre };
-            Vector3 back = -vel.normalized; Vector3 perp = Vector3.Cross(Vector3.up, vel.normalized);
+            Place(-1, kind, false, n, centre, vel);
+        }
+
+        /// Spawns or (online, as host) sends a flock; online guests only spawn what the host sends.
+        void Place(int id, Kind kind, bool ground, int n, Vector3 centre, Vector3 vel)
+        {
+            if (net != null && net.phase == HuntNet.Phase.Running)
+            {
+                if (!net.IsHost) return;
+                id = net.SendFlock(kind, ground, n, centre, vel);
+            }
+            SpawnAt(id, kind, ground, n, centre, vel);
+        }
+
+        /// Online: a flock the host sent.
+        public void SpawnFromNet(int id, Kind kind, bool ground, int n, Vector3 centre, Vector3 vel)
+        {
+            if (!running || protos == null) return;
+            SpawnAt(id, kind, ground, n, centre, vel);
+        }
+
+        /// Lays the flock out the same way on every phone (the offsets come from the flock's id).
+        void SpawnAt(int id, Kind kind, bool ground, int n, Vector3 centre, Vector3 vel)
+        {
+            var rng = new System.Random(id >= 0 ? id * 7919 + 17 : Random.Range(0, int.MaxValue));
+            float Rr(float lo, float hi) => lo + (float)rng.NextDouble() * (hi - lo);
+            var fl = new Flock { vel = vel, kind = kind, centre = centre, ground = ground };
+            Vector3 back = vel.sqrMagnitude > 0.01f ? -vel.normalized : Vector3.back, perp = Vector3.Cross(Vector3.up, -back);
             for (int i = 0; i < n; i++)
             {
-                int k = (i + 1) / 2; float sgn = i % 2 == 0 ? 1f : -1f;
-                float gap = kind == Kind.Qata ? 1.4f : 2.4f;
-                Vector3 off = i == 0 ? Vector3.zero : back * (k * gap) + perp * sgn * (k * gap * 0.8f) + Vector3.up * Random.Range(-0.6f, 0.6f);
-                NewBird(kind, centre + off, vel, fl, false);
+                Bird b;
+                if (ground)
+                {
+                    Vector3 p = centre + new Vector3(Rr(-4f, 4f), 0f, Rr(-4f, 4f));
+                    p.y = Animal.Ground(p) + 0.17f * protos[(int)kind].transform.localScale.y;
+                    b = NewBird(kind, p, Vector3.zero, fl, true);
+                }
+                else
+                {
+                    int k = (i + 1) / 2; float sgn = i % 2 == 0 ? 1f : -1f;
+                    float gap = kind == Kind.Qata ? 1.4f : 2.4f;
+                    Vector3 off = i == 0 ? Vector3.zero : back * (k * gap) + perp * sgn * (k * gap * 0.8f) + Vector3.up * Rr(-0.6f, 0.6f);
+                    b = NewBird(kind, centre + off, vel, fl, false);
+                }
+                b.id = id >= 0 ? id * 32 + i : -1;
             }
         }
 
@@ -342,13 +380,7 @@ namespace DriftKuwait
             Vector3 R = Vector3.Cross(Vector3.up, F);
             float side = Random.value < 0.7f ? 1f : -1f;
             Vector3 c = truck.transform.position + F * ahead + R * side * Random.Range(16f, 40f);
-            var fl = new Flock { kind = kind, ground = true, centre = c };
-            for (int i = 0; i < n; i++)
-            {
-                Vector3 p = c + new Vector3(Random.Range(-4f, 4f), 0f, Random.Range(-4f, 4f));
-                p.y = Animal.Ground(p) + 0.17f * protos[(int)kind].transform.localScale.y;
-                NewBird(kind, p, Vector3.zero, fl, true);
-            }
+            Place(-1, kind, true, n, c, Vector3.zero);
         }
 
         /// The flock on the ground takes off, away from the car.
@@ -458,6 +490,7 @@ namespace DriftKuwait
                 float allowed = spreadDeg + Mathf.Atan2(0.45f, dist) * Mathf.Rad2Deg;
                 if (Vector3.Angle(ray.direction, d) > allowed) continue;
                 b.dead = true; down++; Bag[(int)b.kind]++; lastKind = b.kind;
+                if (net != null && b.id >= 0) net.ClaimHit(b.id);   // online: the host decides who got it first
                 b.vel = b.vel * 0.3f + ray.direction * 3f;
                 Alive.Remove(b.t);
                 Feathers(b.t.position);
@@ -548,6 +581,7 @@ namespace DriftKuwait
             var want = Quaternion.LookRotation(fw);
             truck.transform.SetPositionAndRotation(p, dt > 0f ? Quaternion.Slerp(truck.transform.rotation, want, 1f - Mathf.Exp(-3f * dt)) : want);
             if (wheels != null) wheels.Roll(step);
+            MoveRivals(step);
 
             // the view pans when the sight nears an edge
             float edge = sight.x < 0.18f ? sight.x - 0.18f : sight.x > 0.82f ? sight.x - 0.82f : 0f;
@@ -605,7 +639,7 @@ namespace DriftKuwait
                 {
                     if (enterHold == 0f) hud.Callout("صيد الطيور", UIKit.Gold);
                     enterHold += dt;
-                    if (enterHold > 1.2f) { enterHold = 0f; StartHunt(); }
+                    if (enterHold > 1.2f) { enterHold = 0f; if (PreviewHooks.Active) StartHunt(); else ShowChoice(); }
                 }
                 else enterHold = 0f;
                 return;
@@ -625,7 +659,8 @@ namespace DriftKuwait
             Place(dt);
             sayT -= dt;
             UpdateUI();
-            if (timeLeft <= 0f) EndHunt();
+            if (Online) timeLeft = net.timeLeft;
+            if (timeLeft <= 0f && !Online) EndHunt();
         }
 
         void LateUpdate()
@@ -741,7 +776,8 @@ namespace DriftKuwait
                 sightRt.anchoredPosition = new Vector2((sight.x - 0.5f) * cr.rect.width, (sight.y - 0.5f) * cr.rect.height);
                 sightRt.localScale = Vector3.one * (1f + kick * 0.25f);
             }
-            if (countTxt != null) countTxt.text = UIKit.Ar("الطيور  " + UIKit.Num(birds));
+            if (countTxt != null) countTxt.text = UIKit.Ar("الطيور  " + UIKit.Num(Online ? net.MyBirds : birds));
+            OnlineTick();
             if (timeTxt != null) { int n = Mathf.Max(0, Mathf.CeilToInt(timeLeft)); timeTxt.text = (n / 60) + ":" + (n % 60).ToString("00"); }
             if (shellImgs != null) for (int i = 0; i < shellImgs.Length; i++) shellImgs[i].color = i < shells ? new Color(0.82f, 0.1f, 0.08f) : new Color(1f, 1f, 1f, 0.12f);
             popT -= Time.deltaTime;

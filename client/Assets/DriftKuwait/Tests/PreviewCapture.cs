@@ -594,6 +594,47 @@ namespace DriftKuwait.Preview
                     var dcam = hcam != null ? hcam.GetComponent<DriftCamera>() : null;
                     bool okLeave = car.gameObject.activeSelf && (car.transform.position - hBeacon).magnitude < 4f && (dcam == null || dcam.enabled) && dhud.GetComponent<Canvas>().enabled;
                     Debug.Log($"[Hunt] {(okLeave ? "PASS" : "FAIL")} leave: car back {car.gameObject.activeSelf}, at beacon {(car.transform.position - hBeacon).magnitude:F1} m, camera back {(dcam == null || dcam.enabled)}, HUD back {dhud.GetComponent<Canvas>().enabled}");
+
+                    // ---- online hunt: me (host) and three simulated players over a lossy loopback; one of them cheats
+                    {
+                        var hub = new LoopbackHub();
+                        var tMe = hub.Join("a_me", "أنا");
+                        var nets = new System.Collections.Generic.List<HuntNet>();
+                        var meNet = HuntNet.Create(tMe, hunt, false);
+                        string[] simNames = { "بو فهد", "الذيب", "غشاش" };
+                        for (int k = 0; k < 3; k++)
+                        {
+                            var tk = hub.Join(((char)('b' + k)) + "_sim", simNames[k]);
+                            var nk = HuntNet.Create(tk, null, true);
+                            if (k == 2) { nk.botAccuracy = 1f; nk.botCadence = 0.02f; }   // claims a bird every frame
+                            nets.Add(nk);
+                        }
+                        for (int k = 0; k < 10; k++) { hub.Pump(); yield return null; }
+                        meNet.HostStart(30f);
+                        int rivalsSeen = 0;
+                        for (float t = 0f; t < 33f && meNet.phase != HuntNet.Phase.Results; t += Time.deltaTime)
+                        {
+                            hub.Pump();
+                            if (t > 1f && hunt.shells > 0 && Mathf.Repeat(t, 0.6f) < Time.deltaTime) Aim();
+                            if (t > 12f && t - Time.deltaTime <= 12f)
+                            {
+                                foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (tr.name.StartsWith("Rival_")) rivalsSeen++;
+                                Capture("79h_hunt_online");
+                            }
+                            yield return null;
+                        }
+                        for (int k = 0; k < 30; k++) { hub.Pump(); yield return null; }
+                        Capture("79i_hunt_online_results");
+                        bool agree = true;
+                        foreach (var nk in nets) foreach (var kv in meNet.counts) if (!nk.counts.TryGetValue(kv.Key, out var c) || c != kv.Value) agree = false;
+                        int cheat = meNet.counts.TryGetValue("d_sim", out var cc) ? cc : 0, mine = meNet.MyBirds;
+                        bool okOnline = meNet.phase == HuntNet.Phase.Results && hunt.finished && meNet.counts.Count == 4 && rivalsSeen == 3 && agree
+                                        && meNet.RejectedHits > 0 && mine > 0 && hunt.lastPay >= Hunt.RankCash[3];
+                        Debug.Log($"[Hunt] {(okOnline ? "PASS" : "FAIL")} online 4: me {mine}, sims {string.Join("/", nets.ConvertAll(x => (meNet.counts.TryGetValue(x.transport.LocalId, out var v) ? v : -1).ToString()))}, cheater capped (rejected {meNet.RejectedHits}, kept {cheat}), all phones agree {agree}, rival cars {rivalsSeen}, paid {hunt.lastPay}, rank points {HuntRank.Points} {HuntRank.NameAr}");
+                        hunt.Leave();
+                        meNet.Leave(); foreach (var nk in nets) if (nk != null) Object.Destroy(nk.gameObject);
+                        yield return null;
+                    }
                     car.Body.linearVelocity = Vector3.zero;
                     car.transform.SetPositionAndRotation(new Vector3(-3f, 0.6f, -140f), Quaternion.identity); Physics.SyncTransforms();
                     yield return new WaitForSeconds(0.5f);
