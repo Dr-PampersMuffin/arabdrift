@@ -21,6 +21,10 @@ namespace DriftKuwait
         public const int MagSize = 5;
         public const float TruckKmh = 46f;
         public const float Range = 78f;
+        /// The hunting 4x4's body. A boxy SUV for now; the Patrol body replaces it once its model is made.
+        public const string HuntCar = "tr_suv";
+        /// Inside the cabin (driver and shooter in view) or behind the car; the player switches, and it is remembered.
+        public static bool CabinView { get { try { return PlayerPrefs.GetInt("dk_hunt_cabin", 1) == 1; } catch { return true; } } set { try { PlayerPrefs.SetInt("dk_hunt_cabin", value ? 1 : 0); } catch { } } }
 
         // ---- state (public for the tests)
         public bool running, finished;
@@ -33,7 +37,7 @@ namespace DriftKuwait
 
         GameObject beacon, truck;
         DisplayWheels wheels;
-        PersonKit.Person gunner;
+        PersonKit.Person gunner, driver;
         Transform gun;
         float[] cum; float s;
         Vector3 carPos; Quaternion carRot;
@@ -59,7 +63,7 @@ namespace DriftKuwait
             if (I == this) I = null;
             if (running) Restore();
             if (beacon != null) Destroy(beacon);
-            if (proto != null) Destroy(proto);
+            if (protos != null) foreach (var pr in protos) if (pr != null) Destroy(pr);
             ClearBirds();
         }
 
@@ -90,7 +94,7 @@ namespace DriftKuwait
             if (cam != null) { driftCam = cam.GetComponent<DriftCamera>(); if (driftCam != null) driftCam.enabled = false; }
             if (hud != null) { var hc = hud.GetComponent<Canvas>(); if (hc != null) hc.enabled = false; }
 
-            truck = CarFactory.BuildDisplay("tr_pickup", null);
+            truck = CarFactory.BuildDisplay(HuntCar, null);
             if (truck == null) truck = new GameObject("HuntTruck");
             wheels = truck.GetComponent<DisplayWheels>();
             s = cum[10];
@@ -99,18 +103,16 @@ namespace DriftKuwait
             truck.transform.SetPositionAndRotation(p, Quaternion.LookRotation(fw));
             camYaw = Quaternion.LookRotation(fw).eulerAngles.y;
 
-            var look = new PersonKit.Look { key = "hunter", head = PersonKit.Headwear.Shemagh, casual = true, cloth = new Color(0.55f, 0.5f, 0.38f), cloth2 = new Color(0.36f, 0.33f, 0.24f) };
-            gunner = PersonKit.Build(look, null, Vector3.zero, 0f, 1.76f, true);
-            gunner.go.transform.SetParent(truck.transform, false);
-            gunner.go.transform.localPosition = new Vector3(0f, 0.92f, -1.35f);
-            gunner.go.transform.localRotation = Quaternion.identity;
+            // Bu Nabeel drives (left), the player shoots from the passenger seat (right)
+            HuntCabin.Build(truck.transform, out driver, out gunner);
             gun = BuildGun(gunner.go.transform);
+            System.Array.Clear(Bag, 0, Bag.Length);
             PoseArms();
 
             BuildUI();
             Sfx.Play("ui_whoosh", 0.8f);
-            Sfx.Play("shotgun_pump", 0.9f);
-            Line("يلّا .. الطيور طالعة من الجنوب. صيدها وهي طايرة!");
+            Sfx.Play("shotgun_shell", 0.9f);
+            Line("يلّا .. الطيور طالعة من يمينك. الشوزن فيه خمس طلقات!");
             Place(0f);
         }
 
@@ -132,7 +134,7 @@ namespace DriftKuwait
             running = false; away = false;
             ClearBirds();
             if (truck != null) Destroy(truck);
-            truck = null; gunner = null; gun = null;
+            truck = null; gunner = null; driver = null; gun = null;
             if (car != null)
             {
                 car.transform.SetPositionAndRotation(carPos, carRot);
@@ -181,32 +183,100 @@ namespace DriftKuwait
         }
 
         // =============================================================================================== birds
-        class Bird { public Transform t, wingL, wingR; public Vector3 vel; public bool dead, scattered; public float flap, life; public Flock flock; }
-        class Flock { public Vector3 vel; public bool scattered; }
-        public readonly List<Transform> Alive = new List<Transform>();   // tests: birds still flying
+        /// The three kinds of bird in the hunt, all common in Kuwait's desert in winter. None protected.
+        public enum Kind { Duck, Qata, Dove }
+        public static string NameAr(Kind k) => k == Kind.Duck ? "بطّة خضيري" : k == Kind.Qata ? "قطا" : "قمري";
+
+        class Bird { public Transform t, wingL, wingR, legs; public Vector3 vel, walk; public bool dead, scattered, ground; public float flap, life, peck; public Flock flock; public Kind kind; }
+        class Flock { public Vector3 vel; public bool scattered, ground, flushed; public Kind kind; public Vector3 centre; }
+        public readonly List<Transform> Alive = new List<Transform>();   // tests: birds still alive (flying or on the ground)
+        public readonly int[] Bag = new int[3];                          // birds down by kind
         readonly List<Bird> flying = new List<Bird>();
-        GameObject proto;
+        GameObject[] protos;
 
         void BuildBirdPrototype()
         {
-            proto = new GameObject("BirdProto");
-            proto.SetActive(false);
-            var brown = Mat.Paint("M_DuckBrown", new Color(0.45f, 0.33f, 0.22f), 0.2f);
-            var grey = Mat.Paint("M_DuckGrey", new Color(0.55f, 0.52f, 0.48f), 0.2f);
-            var green = Mat.Paint("M_DuckHead", new Color(0.06f, 0.32f, 0.16f), 0.6f);
-            var white = Mat.Paint("M_DuckRing", new Color(0.92f, 0.92f, 0.88f), 0.2f);
-            var bill = Mat.Paint("M_DuckBill", new Color(0.95f, 0.7f, 0.15f), 0.3f);
-            new Blob().E(Vector3.zero, new Vector3(0.13f, 0.11f, 0.25f)).E(new Vector3(0f, 0f, -0.26f), new Vector3(0.07f, 0.03f, 0.08f)).Make("Body", proto.transform, brown, false);
-            new Blob().E(new Vector3(0f, -0.04f, 0.06f), new Vector3(0.11f, 0.08f, 0.16f)).Make("Breast", proto.transform, grey, false);
-            new Blob().E(new Vector3(0f, 0.06f, 0.29f), new Vector3(0.065f, 0.065f, 0.08f)).Make("Head", proto.transform, green, false);
-            new Blob().E(new Vector3(0f, 0.03f, 0.22f), new Vector3(0.06f, 0.025f, 0.03f)).Make("Ring", proto.transform, white, false);
-            new Blob().E(new Vector3(0f, 0.05f, 0.38f), new Vector3(0.03f, 0.015f, 0.05f)).Make("Bill", proto.transform, bill, false);
-            var wl = new GameObject("WingL").transform; wl.SetParent(proto.transform, false); wl.localPosition = new Vector3(-0.09f, 0.04f, 0.04f);
-            var wr = new GameObject("WingR").transform; wr.SetParent(proto.transform, false); wr.localPosition = new Vector3(0.09f, 0.04f, 0.04f);
-            new Blob().E(new Vector3(-0.3f, 0f, -0.04f), new Vector3(0.3f, 0.015f, 0.12f), Quaternion.Euler(0f, 10f, 0f)).Make("W", wl, grey, false);
-            new Blob().E(new Vector3(0.3f, 0f, -0.04f), new Vector3(0.3f, 0.015f, 0.12f), Quaternion.Euler(0f, -10f, 0f)).Make("W", wr, grey, false);
-            proto.transform.localScale = Vector3.one * 2.6f;
+            protos = new[] { MakeProto(Kind.Duck), MakeProto(Kind.Qata), MakeProto(Kind.Dove) };
         }
+
+        static GameObject MakeProto(Kind k)
+        {
+            var go = new GameObject("BirdProto_" + k);
+            go.SetActive(false);
+            Material M(string n, Color c, float sm) => Mat.Paint("M_Bird" + k + n, c, sm);
+            var tr = go.transform;
+            if (k == Kind.Duck)
+            {
+                // mallard drake: green head, white collar, chestnut breast, grey flanks, brown back, black curled tail,
+                // grey wings with the blue speculum, yellow bill, orange legs
+                new Blob().E(new Vector3(0f, 0.01f, 0f), new Vector3(0.13f, 0.1f, 0.24f)).Make("Flank", tr, M("Flank", new Color(0.66f, 0.64f, 0.6f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.06f, -0.02f), new Vector3(0.1f, 0.05f, 0.2f)).Make("Back", tr, M("Back", new Color(0.36f, 0.3f, 0.24f), 0.25f), false);
+                new Blob().E(new Vector3(0f, -0.01f, 0.13f), new Vector3(0.1f, 0.09f, 0.1f)).Make("Breast", tr, M("Breast", new Color(0.42f, 0.2f, 0.12f), 0.3f), false);
+                new Blob().E(new Vector3(0f, 0.02f, -0.25f), new Vector3(0.06f, 0.035f, 0.07f)).Make("Tail", tr, M("Tail", new Color(0.06f, 0.06f, 0.07f), 0.4f), false);
+                new Blob().E(new Vector3(0f, 0.09f, 0.21f), new Vector3(0.035f, 0.04f, 0.05f)).Make("Ring", tr, M("Ring", new Color(0.95f, 0.95f, 0.92f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.13f, 0.27f), new Vector3(0.055f, 0.06f, 0.07f)).Make("Head", tr, M("Head", new Color(0.05f, 0.33f, 0.18f), 0.8f), false);
+                new Blob().E(new Vector3(0f, 0.115f, 0.36f), new Vector3(0.026f, 0.012f, 0.045f)).Make("Bill", tr, M("Bill", new Color(0.92f, 0.78f, 0.2f), 0.4f), false);
+                Wings(tr, 0.34f, M("Wing", new Color(0.55f, 0.53f, 0.5f), 0.2f), M("Prim", new Color(0.34f, 0.32f, 0.3f), 0.2f), M("Spec", new Color(0.18f, 0.25f, 0.75f), 0.8f));
+                Legs(tr, M("Legs", new Color(0.95f, 0.5f, 0.12f), 0.3f), 0.09f);
+                tr.localScale = Vector3.one * 2.4f;
+            }
+            else if (k == Kind.Qata)
+            {
+                // sandgrouse: sandy buff, black throat band, pin tail, dark primaries; small, fast
+                var sand = M("Body", new Color(0.78f, 0.66f, 0.45f), 0.15f);
+                new Blob().E(Vector3.zero, new Vector3(0.1f, 0.085f, 0.16f)).Make("Body", tr, sand, false);
+                new Blob().E(new Vector3(0f, 0.04f, -0.02f), new Vector3(0.08f, 0.04f, 0.13f)).Make("Back", tr, M("Back", new Color(0.62f, 0.5f, 0.32f), 0.15f), false);
+                new Blob().E(new Vector3(0f, -0.01f, 0.1f), new Vector3(0.075f, 0.02f, 0.03f)).Make("Band", tr, M("Band", new Color(0.12f, 0.1f, 0.08f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.05f, 0.17f), new Vector3(0.045f, 0.045f, 0.05f)).Make("Head", tr, M("Head", new Color(0.8f, 0.64f, 0.38f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.04f, 0.225f), new Vector3(0.012f, 0.01f, 0.02f)).Make("Bill", tr, M("Bill", new Color(0.4f, 0.4f, 0.42f), 0.3f), false);
+                new Blob().E(new Vector3(0f, 0.0f, -0.24f), new Vector3(0.012f, 0.008f, 0.1f)).Make("Pin", tr, M("Pin", new Color(0.3f, 0.26f, 0.2f), 0.2f), false);
+                Wings(tr, 0.26f, sand, M("Prim", new Color(0.2f, 0.18f, 0.16f), 0.2f), null);
+                Legs(tr, M("Legs", new Color(0.7f, 0.62f, 0.5f), 0.2f), 0.06f);
+                tr.localScale = Vector3.one * 2.3f;
+            }
+            else
+            {
+                // turtle dove: blue-grey head, pinkish breast, rufous scaled back, dark tail with a white tip
+                new Blob().E(Vector3.zero, new Vector3(0.085f, 0.08f, 0.15f)).Make("Body", tr, M("Body", new Color(0.62f, 0.5f, 0.48f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.04f, -0.02f), new Vector3(0.07f, 0.035f, 0.12f)).Make("Back", tr, M("Back", new Color(0.55f, 0.36f, 0.22f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.06f, 0.15f), new Vector3(0.04f, 0.042f, 0.045f)).Make("Head", tr, M("Head", new Color(0.5f, 0.54f, 0.6f), 0.3f), false);
+                new Blob().E(new Vector3(0f, 0.05f, 0.2f), new Vector3(0.01f, 0.009f, 0.018f)).Make("Bill", tr, M("Bill", new Color(0.2f, 0.2f, 0.22f), 0.3f), false);
+                new Blob().E(new Vector3(0f, 0.01f, -0.2f), new Vector3(0.04f, 0.012f, 0.09f)).Make("Tail", tr, M("Tail", new Color(0.22f, 0.22f, 0.24f), 0.2f), false);
+                new Blob().E(new Vector3(0f, 0.01f, -0.29f), new Vector3(0.042f, 0.012f, 0.02f)).Make("Tip", tr, M("Tip", new Color(0.95f, 0.95f, 0.95f), 0.2f), false);
+                Wings(tr, 0.24f, M("Wing", new Color(0.5f, 0.36f, 0.25f), 0.2f), M("Prim", new Color(0.28f, 0.26f, 0.26f), 0.2f), null);
+                Legs(tr, M("Legs", new Color(0.8f, 0.35f, 0.35f), 0.3f), 0.05f);
+                tr.localScale = Vector3.one * 2.2f;
+            }
+            return go;
+        }
+
+        /// Two wings, each an inner wing plus darker primaries toward the tip (and a coloured patch if given).
+        static void Wings(Transform tr, float span, Material inner, Material prim, Material patch)
+        {
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                var w = new GameObject(sd < 0 ? "WingL" : "WingR").transform;
+                w.SetParent(tr, false); w.localPosition = new Vector3(sd * 0.07f, 0.05f, 0.03f);
+                new Blob().E(new Vector3(sd * span * 0.38f, 0f, -0.02f), new Vector3(span * 0.4f, 0.014f, 0.1f), Quaternion.Euler(0f, sd * -6f, 0f)).Make("Inner", w, inner, false);
+                new Blob().E(new Vector3(sd * span * 0.86f, 0f, -0.06f), new Vector3(span * 0.3f, 0.01f, 0.07f), Quaternion.Euler(0f, sd * -18f, 0f)).Make("Prim", w, prim, false);
+                if (patch != null) new Blob().E(new Vector3(sd * span * 0.42f, 0.008f, -0.08f), new Vector3(span * 0.16f, 0.006f, 0.03f)).Make("Patch", w, patch, false);
+            }
+        }
+
+        static void Legs(Transform tr, Material m, float len)
+        {
+            var legs = new GameObject("Legs").transform; legs.SetParent(tr, false);
+            var k = new MeshKit();
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                k.Cylinder(new Vector3(sd * 0.035f, -0.06f - len * 0.5f, 0.02f), Vector3.up, 0.008f, len, 6);
+                k.Box(new Vector3(sd * 0.035f, -0.06f - len, 0.04f), new Vector3(0.035f, 0.006f, 0.05f));
+            }
+            k.ToObject("L", legs, m);
+            legs.gameObject.SetActive(false);   // tucked in flight
+        }
+
+        static readonly float[] KindSpeed = { 10f, 14f, 11.5f };
 
         void ClearBirds()
         {
@@ -214,44 +284,95 @@ namespace DriftKuwait
             flying.Clear(); Alive.Clear();
         }
 
-        /// A flock in a V, crossing in front of the truck; 'head-on' ones come straight over.
+        Bird NewBird(Kind kind, Vector3 pos, Vector3 vel, Flock fl, bool ground)
+        {
+            var go = Instantiate(protos[(int)kind], pos, Quaternion.LookRotation(vel.sqrMagnitude > 0.01f ? vel.normalized : Vector3.forward));
+            go.name = "Bird"; go.SetActive(true);
+            var b = new Bird { t = go.transform, wingL = go.transform.Find("WingL"), wingR = go.transform.Find("WingR"), legs = go.transform.Find("Legs"), vel = vel, flap = Random.value * 6f, flock = fl, kind = kind, ground = ground, peck = Random.value * 5f };
+            if (b.legs != null) b.legs.gameObject.SetActive(ground);
+            if (ground) { b.walk = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(0.15f, 0.4f); b.t.rotation = Quaternion.LookRotation(b.walk.normalized); }
+            flying.Add(b); Alive.Add(b.t);
+            return b;
+        }
+
+        static Kind RandomKind() { float r = Random.value; return r < 0.5f ? Kind.Duck : r < 0.8f ? Kind.Qata : Kind.Dove; }
+
+        /// A flock in a V, crossing in front of the car; 'head-on' ones come straight over.
         public void SpawnFlock(int n = -1, bool headOn = false)
         {
             var cam = Camera.main;
-            if (cam == null || proto == null) return;
-            if (n < 0) n = Random.Range(5, 10);
-            Vector3 F = cam.transform.forward; F.y = 0f; F.Normalize();
+            if (cam == null || protos == null) return;
+            var kind = RandomKind();
+            if (n < 0) n = kind == Kind.Qata ? Random.Range(8, 14) : Random.Range(5, 10);
+            Vector3 F = truck != null ? truck.transform.forward : cam.transform.forward; F.y = 0f; F.Normalize();
             Vector3 R = Vector3.Cross(Vector3.up, F);
-            float side = Random.value < 0.5f ? -1f : 1f;
-            float truckV = TruckKmh / 3.6f;
+            Vector3 from = truck != null ? truck.transform.position : cam.transform.position;
+            float side = Random.value < 0.7f ? 1f : -1f;   // mostly the shooter's side
+            float truckV = TruckKmh / 3.6f, v = KindSpeed[(int)kind] * Random.Range(0.9f, 1.15f);
             Vector3 centre, vel;
             if (headOn)
             {
-                centre = cam.transform.position + F * Random.Range(80f, 100f) + R * Random.Range(-14f, 14f) + Vector3.up * Random.Range(16f, 24f);
-                vel = -F * Random.Range(7f, 9f) + R * Random.Range(-1.5f, 1.5f);
+                centre = from + F * Random.Range(80f, 100f) + R * Random.Range(-14f, 14f) + Vector3.up * Random.Range(16f, 24f);
+                vel = -F * v * 0.8f + R * Random.Range(-1.5f, 1.5f);
             }
             else
             {
-                centre = cam.transform.position + F * Random.Range(38f, 62f) + R * side * Random.Range(30f, 44f) + Vector3.up * Random.Range(11f, 21f);
-                vel = -R * side * Random.Range(8.5f, 11.5f) + F * truckV * 0.85f;
+                centre = from + F * Random.Range(38f, 62f) + R * side * Random.Range(30f, 44f) + Vector3.up * Random.Range(11f, 21f);
+                vel = -R * side * v + F * truckV * 0.85f;
             }
-            var fl = new Flock { vel = vel };
+            var fl = new Flock { vel = vel, kind = kind, centre = centre };
             Vector3 back = -vel.normalized; Vector3 perp = Vector3.Cross(Vector3.up, vel.normalized);
             for (int i = 0; i < n; i++)
             {
                 int k = (i + 1) / 2; float sgn = i % 2 == 0 ? 1f : -1f;
-                Vector3 off = i == 0 ? Vector3.zero : back * (k * 2.6f) + perp * sgn * (k * 2.1f) + Vector3.up * Random.Range(-0.6f, 0.6f);
-                var go = Instantiate(proto, centre + off, Quaternion.LookRotation(vel.normalized));
-                go.name = "Bird"; go.SetActive(true);
-                var b = new Bird { t = go.transform, wingL = go.transform.Find("WingL"), wingR = go.transform.Find("WingR"), vel = vel, flap = Random.value * 6f, flock = fl };
-                flying.Add(b); Alive.Add(b.t);
+                float gap = kind == Kind.Qata ? 1.4f : 2.4f;
+                Vector3 off = i == 0 ? Vector3.zero : back * (k * gap) + perp * sgn * (k * gap * 0.8f) + Vector3.up * Random.Range(-0.6f, 0.6f);
+                NewBird(kind, centre + off, vel, fl, false);
             }
+        }
+
+        /// Birds resting and feeding on the sand ahead, off the road; they take off when the car gets close or at a shot.
+        public void SpawnGroundFlock(int n = -1, float ahead = -1f)
+        {
+            if (protos == null || truck == null) return;
+            var kind = Random.value < 0.6f ? Kind.Qata : Random.value < 0.5f ? Kind.Dove : Kind.Duck;
+            if (n < 0) n = Random.Range(6, 12);
+            if (ahead < 0f) ahead = Random.Range(75f, 120f);
+            Vector3 F = truck.transform.forward; F.y = 0f; F.Normalize();
+            Vector3 R = Vector3.Cross(Vector3.up, F);
+            float side = Random.value < 0.7f ? 1f : -1f;
+            Vector3 c = truck.transform.position + F * ahead + R * side * Random.Range(16f, 40f);
+            var fl = new Flock { kind = kind, ground = true, centre = c };
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p = c + new Vector3(Random.Range(-4f, 4f), 0f, Random.Range(-4f, 4f));
+                p.y = Animal.Ground(p) + 0.17f * protos[(int)kind].transform.localScale.y;
+                NewBird(kind, p, Vector3.zero, fl, true);
+            }
+        }
+
+        /// The flock on the ground takes off, away from the car.
+        void Flush(Flock fl)
+        {
+            if (fl.flushed) return;
+            fl.flushed = true; fl.ground = false;
+            Vector3 away = fl.centre - (truck != null ? truck.transform.position : fl.centre - Vector3.forward); away.y = 0f; away.Normalize();
+            Vector3 dir = Quaternion.Euler(0f, Random.Range(-50f, 50f), 0f) * away;
+            fl.vel = dir * KindSpeed[(int)fl.kind] + Vector3.up * 3.5f;
+            foreach (var b in flying)
+                if (b.flock == fl && !b.dead)
+                {
+                    b.ground = false; b.vel = fl.vel + Random.insideUnitSphere * 1.5f;
+                    if (b.legs != null) b.legs.gameObject.SetActive(false);
+                }
+            Sfx.Play("birds_takeoff", 0.7f);
         }
 
         void Birds(float dt)
         {
             var cam = Camera.main;
             Vector3 cp = cam != null ? cam.transform.position : Vector3.zero;
+            Vector3 tp = truck != null ? truck.transform.position : cp;
             for (int i = flying.Count - 1; i >= 0; i--)
             {
                 var b = flying[i];
@@ -262,7 +383,18 @@ namespace DriftKuwait
                     b.t.position += b.vel * dt;
                     b.t.Rotate(new Vector3(260f, 90f, 410f) * dt, Space.Self);
                     b.life += dt;
-                    if (b.life > 3.5f || b.t.position.y < Animal.Ground(b.t.position) - 0.5f) { Destroy(b.t.gameObject); flying.RemoveAt(i); }
+                    if (b.life > 3.5f || b.t.position.y < Animal.Ground(b.t.position) + 0.05f) { if (b.life > 3.5f || b.ground) { Destroy(b.t.gameObject); flying.RemoveAt(i); } else { b.vel = Vector3.zero; b.ground = true; } }
+                    continue;
+                }
+                if (b.ground)
+                {
+                    // walk, stop, peck
+                    if ((b.t.position - tp).sqrMagnitude < 38f * 38f) { Flush(b.flock); continue; }
+                    b.peck += dt;
+                    float phase = Mathf.Repeat(b.peck, 3f);
+                    if (phase < 1.6f) { b.t.position += b.walk * dt; b.t.rotation = Quaternion.LookRotation(b.walk.normalized) * Quaternion.Euler(Mathf.Sin(b.peck * 14f) * 4f, 0f, 0f); }
+                    else b.t.rotation = Quaternion.LookRotation(b.walk.normalized) * Quaternion.Euler(Mathf.Abs(Mathf.Sin(b.peck * 9f)) * 38f, 0f, 0f);
+                    if (phase > 2.9f) b.walk = Quaternion.Euler(0f, Random.Range(-80f, 80f), 0f) * b.walk;
                     continue;
                 }
                 if (b.flock.scattered && !b.scattered)
@@ -270,14 +402,16 @@ namespace DriftKuwait
                     b.scattered = true;
                     b.vel = b.vel * 1.35f + Random.insideUnitSphere * 5f + Vector3.up * Random.Range(2f, 5f);
                 }
-                b.flap += dt * (b.scattered ? 16f : 11f);
+                if (b.flock.flushed && b.t.position.y < Animal.Ground(b.t.position) + 14f) b.vel.y = Mathf.Max(b.vel.y, 2.5f);   // climb after take-off
+                else if (b.flock.flushed) b.vel.y = Mathf.MoveTowards(b.vel.y, 0f, dt * 2f);
+                b.flap += dt * (b.scattered || b.flock.flushed ? 17f : b.kind == Kind.Qata ? 15f : 11f);
                 b.t.position += b.vel * dt + Vector3.up * Mathf.Sin(b.flap * 0.35f) * 0.25f * dt;
-                b.t.rotation = Quaternion.LookRotation(b.vel.normalized);
-                float a = Mathf.Sin(b.flap) * 38f;
+                if (b.vel.sqrMagnitude > 0.01f) b.t.rotation = Quaternion.LookRotation(b.vel.normalized);
+                float a = Mathf.Sin(b.flap) * (b.kind == Kind.Qata ? 32f : 40f);
                 if (b.wingL != null) b.wingL.localRotation = Quaternion.Euler(0f, 0f, a);
                 if (b.wingR != null) b.wingR.localRotation = Quaternion.Euler(0f, 0f, -a);
                 Vector3 d = b.t.position - cp;
-                bool behind = cam != null && Vector3.Dot(d, cam.transform.forward) < -25f;
+                bool behind = cam != null && Vector3.Dot(d, cam.transform.forward) < -25f && (b.t.position - tp).sqrMagnitude > 900f;
                 if (d.magnitude > 230f || behind) { Alive.Remove(b.t); Destroy(b.t.gameObject); flying.RemoveAt(i); }
             }
         }
@@ -307,9 +441,8 @@ namespace DriftKuwait
             if (shells <= 0) { Sfx.Play("ui_click", 0.6f); if (!reloading) StartReload(); return 0; }
             var cam = Camera.main;
             if (cam == null) return 0;
-            shells--; shots++; fireCool = 0.55f; reloading = false;
+            shells--; shots++; fireCool = 0.3f; reloading = false;   // semi-automatic: 5 shots as fast as you can aim
             Sfx.Play("shotgun_fire", 1f);
-            StartCoroutine(PumpLater());
             kick = 1f;
             var ray = cam.ViewportPointToRay(new Vector3(sight.x, sight.y, 0f));
             int down = 0; bool scare = false;
@@ -319,11 +452,12 @@ namespace DriftKuwait
                 Vector3 d = b.t.position - ray.origin;
                 float dist = d.magnitude;
                 if (dist > 120f) continue;
-                if (dist < 60f && !b.flock.scattered) { b.flock.scattered = true; scare = true; }   // the bang scares the flock nearby
+                if (dist < 60f && b.flock.ground && !b.flock.flushed) Flush(b.flock);                   // the bang lifts the birds on the sand
+                if (dist < 60f && !b.flock.scattered) { b.flock.scattered = true; scare = true; }   // and scatters the flock nearby
                 if (dist > Range) continue;
                 float allowed = spreadDeg + Mathf.Atan2(0.45f, dist) * Mathf.Rad2Deg;
                 if (Vector3.Angle(ray.direction, d) > allowed) continue;
-                b.dead = true; down++;
+                b.dead = true; down++; Bag[(int)b.kind]++; lastKind = b.kind;
                 b.vel = b.vel * 0.3f + ray.direction * 3f;
                 Alive.Remove(b.t);
                 Feathers(b.t.position);
@@ -334,13 +468,15 @@ namespace DriftKuwait
                 birds += down; hitShots++; streak++; bestStreak = Mathf.Max(bestStreak, streak);
                 Sfx.Play("bird_hit", 0.9f);
                 if (down >= 2) { doubles++; Popup(down == 2 ? "ضربة مزدوجة!" : "ضربة ثلاثية!", UIKit.Gold, true); }
-                else Popup(streak >= 3 ? "إصابة " + streak + "x" : "إصابة", streak >= 3 ? UIKit.Gold : UIKit.Cream, false);
+                else Popup(streak >= 3 ? NameAr(lastKind) + "  " + streak + "x" : NameAr(lastKind), streak >= 3 ? UIKit.Gold : UIKit.Cream, false);
                 if (Random.value < 0.35f) Line(down >= 2 ? "يا سلااام! ثنتين بطلقة وحدة!" : streak >= 3 ? "ما شاء الله .. ما تخطي!" : "زين يا ولدي!");
             }
             else { streak = 0; if (Random.value < 0.25f) Line("فاتتك! قدّم شوي عن الطير."); }
             if (shells == 0) StartReload();
             return down;
         }
+
+        Kind lastKind;
 
         IEnumerator PumpLater()
         {
@@ -361,7 +497,7 @@ namespace DriftKuwait
             if (reloadT > 0f) return;
             shells++; reloadT = 0.34f;
             Sfx.Play("shotgun_shell", 0.8f);
-            if (shells >= MagSize) { reloading = false; Sfx.Play("shotgun_pump", 0.9f); }
+            if (shells >= MagSize) reloading = false;
         }
 
         // =============================================================================================== loop
@@ -422,9 +558,21 @@ namespace DriftKuwait
             if (cam != null)
             {
                 var yaw = Quaternion.Euler(0f, camYaw, 0f);
-                Vector3 eye = truck.transform.position + yaw * new Vector3(0.7f, 3.4f, -7.6f);
-                cam.transform.SetPositionAndRotation(eye, yaw * Quaternion.Euler(-5f - kick * 1.5f, 0f, 0f));
-                if (cam.fieldOfView < 55f || cam.fieldOfView > 70f) cam.fieldOfView = 62f;
+                if (CabinView)
+                {
+                    // from the back seat: Bu Nabeel at the wheel, the shooter beside him, the desert through the glass
+                    float look = Mathf.DeltaAngle(ty, camYaw) * 0.6f;
+                    Vector3 eye = truck.transform.TransformPoint(new Vector3(0.1f, 1.66f, -0.95f));
+                    cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(-4f - kick * 1.5f, ty + look, 0f));
+                    cam.fieldOfView = 72f;
+                    if (cam.nearClipPlane > 0.06f) cam.nearClipPlane = 0.05f;
+                }
+                else
+                {
+                    Vector3 eye = truck.transform.position + yaw * new Vector3(0.7f, 3.4f, -7.6f);
+                    cam.transform.SetPositionAndRotation(eye, yaw * Quaternion.Euler(-5f - kick * 1.5f, 0f, 0f));
+                    cam.fieldOfView = 62f;
+                }
                 // the gunner turns to the sight; the gun points where the sight is
                 if (gunner != null && gun != null)
                 {
@@ -432,7 +580,12 @@ namespace DriftKuwait
                     Vector3 aim = ray.GetPoint(60f);
                     Vector3 flat = aim - gunner.go.transform.position; flat.y = 0f;
                     if (flat.sqrMagnitude > 1f)
-                        gunner.go.transform.rotation = Quaternion.Slerp(gunner.go.transform.rotation, Quaternion.LookRotation(flat.normalized), dt > 0f ? 1f - Mathf.Exp(-10f * dt) : 1f);
+                    {
+                        // he turns in his seat toward the birds, within what a seat allows (mostly to his right, out of the window)
+                        float rel = Mathf.Clamp(Mathf.DeltaAngle(ty, Quaternion.LookRotation(flat.normalized).eulerAngles.y), -35f, 110f);
+                        var want = Quaternion.Euler(0f, ty + rel, 0f);
+                        gunner.go.transform.rotation = Quaternion.Slerp(gunner.go.transform.rotation, want, dt > 0f ? 1f - Mathf.Exp(-10f * dt) : 1f);
+                    }
                     gun.rotation = Quaternion.LookRotation((aim - gun.position).normalized) * Quaternion.Euler(-kick * 12f, 0f, 0f);
                 }
             }
@@ -465,7 +618,7 @@ namespace DriftKuwait
             if (spawnT <= 0f && timeLeft > 3f)
             {
                 int live = 0; foreach (var b in flying) if (!b.dead) live++;
-                if (live < 22) SpawnFlock(-1, Random.value < 0.22f);
+                if (live < 24) { if (Random.value < 0.35f) SpawnGroundFlock(); else SpawnFlock(-1, Random.value < 0.2f); }
                 spawnT = Random.Range(2.2f, 4.2f);
             }
             Birds(dt);
@@ -522,6 +675,9 @@ namespace DriftKuwait
                 shellImgs[i] = sh;
             }
             var rl = UIKit.Label(sb.transform, "T", "تلقيم", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
+            var cb = UIKit.Button(safe, "CamView", new Color(0.035f, 0.06f, 0.11f, 0.72f), () => { CabinView = !CabinView; Sfx.Play("ui_click"); }, "hud/panel");
+            UIKit.Place((RectTransform)cb.transform, new Vector2(0f, 1f), new Vector2(30f, -158f), new Vector2(240f, 90f));
+            var cl = UIKit.Label(cb.transform, "T", "الكاميرا", 34, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black); UIKit.Stretch(cl.rectTransform);
             UIKit.Place(rl.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(112f, 100f));   // left of the shells, not under them
 
             // leave, top right
@@ -608,12 +764,13 @@ namespace DriftKuwait
             string[] rows =
             {
                 UIKit.Ar("صدت  " + UIKit.Num(birds) + "  طير"),
+                UIKit.Ar(NameAr(Kind.Duck) + " " + UIKit.Num(Bag[0]) + "    " + NameAr(Kind.Qata) + " " + UIKit.Num(Bag[1]) + "    " + NameAr(Kind.Dove) + " " + UIKit.Num(Bag[2])),
                 UIKit.Ar("ضربات مزدوجة  " + UIKit.Num(doubles) + "     أطول سلسلة  " + UIKit.Num(bestStreak)),
                 UIKit.Ar("أفضل صيد لك  " + UIKit.Num(Best) + "     الدقة  " + UIKit.Num(Mathf.RoundToInt(acc)) + "٪"),
                 UIKit.Ar("+" + UIKit.Dig(lastPay) + " كاش"),
             };
-            var l = UIKit.Label(p.transform, "L", string.Join("\n", rows), 44, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Black, false);
-            UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(900f, 280f));
+            var l = UIKit.Label(p.transform, "L", string.Join("\n", rows), 40, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Black, false);
+            UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(940f, 310f));
             void Btn(string txt, Vector2 at, System.Action a, bool gold)
             {
                 var b = UIKit.Button(p.transform, txt, gold ? UIKit.Gold : new Color(0.26f, 0.28f, 0.32f), a, "hud/panel_sharp");

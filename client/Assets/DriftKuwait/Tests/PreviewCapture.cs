@@ -510,6 +510,19 @@ namespace DriftKuwait.Preview
                     hunt.SpawnFlock(9, false);
                     yield return new WaitForSeconds(1.6f);
                     Capture("79_hunt_flock");
+                    // birds on the sand ahead: legs down, pecking; they lift off as the car comes near
+                    hunt.SpawnGroundFlock(9, 55f);
+                    yield return new WaitForSeconds(0.4f);
+                    Hunt.CabinView = false;
+                    yield return new WaitForSeconds(0.3f);
+                    Capture("79f_hunt_ground");
+                    int onSand = 0; foreach (var bt in hunt.Alive) { var lg = bt != null ? bt.Find("Legs") : null; if (lg != null && lg.gameObject.activeSelf) onSand++; }
+                    yield return new WaitForSeconds(3.5f);
+                    int stillDown = 0; foreach (var bt in hunt.Alive) { var lg = bt != null ? bt.Find("Legs") : null; if (lg != null && lg.gameObject.activeSelf) stillDown++; }
+                    Capture("79g_hunt_outside");
+                    Hunt.CabinView = true;
+                    bool okGround = onSand >= 9 && stillDown == 0;
+                    Debug.Log($"[Hunt] {(okGround ? "PASS" : "FAIL")} ground birds: on the sand {onSand}, still down after the car came near {stillDown}");
                     // aim at a bird and fire
                     int Aim()
                     {
