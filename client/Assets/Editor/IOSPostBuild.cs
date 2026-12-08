@@ -36,6 +36,10 @@ public static class IOSPostBuild
         var plist = new PlistDocument();
         plist.ReadFromFile(plistPath);
         plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+        // Meta's SKAdNetwork IDs: Apple then credits installs from Instagram/Facebook ads to Meta, privately (no IDFA, no data leaves the phone)
+        var skan = plist.root.CreateArray("SKAdNetworkItems");
+        foreach (var id in new[] { "v9wttpbfk9.skadnetwork", "n38lu8286q.skadnetwork" })
+            skan.AddDict().SetString("SKAdNetworkIdentifier", id);
         plist.WriteToFile(plistPath);
     }
 
