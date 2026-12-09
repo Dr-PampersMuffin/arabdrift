@@ -26,6 +26,10 @@ namespace DriftKuwait.Preview
         DepthOfField dof;
         float speed = 1f;          // game-time scale: 1 real time, 0.25 four times slower
         float carLift;             // car pivot height above the road
+        /// ci/reel_only may say "clips: a_low g_hero ..." to film only those shots
+        static bool Want(string shot) { string f = File.ReadAllText(Flag); int k = f.IndexOf("clips:"); return k < 0 || f.IndexOf(shot, k) >= 0; }
+        readonly System.Collections.Generic.Dictionary<string, float> began = new System.Collections.Generic.Dictionary<string, float>();
+        bool Late(string shot) => began.TryGetValue(shot, out var t0) && Time.realtimeSinceStartup - t0 > 1500f;   // 25 min per shot at most
 
         [UnityTest, Timeout(9600000)]
         public IEnumerator CaptureCine()
@@ -50,7 +54,7 @@ namespace DriftKuwait.Preview
             var main = Camera.main;
             if (main != null) rc.CopyFrom(main);
             rc.enabled = false; rc.allowMSAA = false; rc.allowHDR = true;
-            rc.nearClipPlane = 0.05f; rc.farClipPlane = 1500f;
+            rc.nearClipPlane = 0.05f; rc.farClipPlane = 900f;   // the long avenue view past 900 m made frames take minutes
             var data = rc.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
@@ -65,85 +69,16 @@ namespace DriftKuwait.Preview
             vol.isGlobal = true; vol.priority = 50f;
             var prof = ScriptableObject.CreateInstance<VolumeProfile>();
             vol.sharedProfile = prof;
-            var mb = prof.Add<MotionBlur>(true);
-            mb.mode.Override(MotionBlurMode.CameraAndObjects); mb.quality.Override(MotionBlurQuality.High);
-            mb.intensity.Override(0.45f); mb.clamp.Override(0.06f);
             dof = prof.Add<DepthOfField>(true);
             dof.mode.Override(DepthOfFieldMode.Gaussian); dof.gaussianMaxRadius.Override(1.1f); dof.highQualitySampling.Override(true);
             var vig = prof.Add<Vignette>(true); vig.intensity.Override(0.32f); vig.smoothness.Override(0.5f);
 
             Time.captureFramerate = FPS;
-            Atmosphere.Apply(Atmosphere.Preset.GoldenHour);
+            Atmosphere.Apply(Atmosphere.Day);
             CarInput.TouchThrottle = 1f;
 
-            // ================= roundabout: one long drift round the dallah, filmed four ways =================
-            {
-                const float R = 22f, v = 60f / 3.6f, drift = 40f;
-                float a = 0f;
-                Vector3 Pos(float ang) { var p = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * R; p.y = Ground(p.x, p.z) + carLift; return p; }
-                Vector3 Tan(float ang) => new Vector3(-Mathf.Sin(ang), 0f, Mathf.Cos(ang));
-                void Drive()
-                {
-                    a += v / R * Step;
-                    Vector3 p = Pos(a), t = Tan(a);
-                    var q = Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * t);
-                    rb.position = p; rb.rotation = q; car.transform.SetPositionAndRotation(p, q);
-                    rb.linearVelocity = t * v; rb.angularVelocity = Vector3.down * (v / R);
-                }
-                // warm-up: smoke and a full ring of tyre marks
-                for (int i = 0; i < 150; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
-
-                // 1. orbit: slow motion, the camera circles the sliding car at bumper height
-                for (int i = -2; i < 110; i++)
-                {
-                    float k = Mathf.Clamp01(i / 109f);
-                    SetSpeed(i < 70 ? 0.28f : Mathf.Lerp(0.28f, 1f, Smooth((i - 70) / 39f)));
-                    Drive();
-                    float phi = Mathf.Lerp(55f, 175f, Smooth(k)), rad = Mathf.Lerp(4.6f, 5.6f, k), h = Mathf.Lerp(0.45f, 0.95f, k);
-                    yield return Frame("b_orbit", i, () =>
-                    {
-                        var c = car.transform.position;
-                        var dir = Quaternion.Euler(0f, phi, 0f) * car.transform.forward;
-                        Aim(c + dir * rad + Vector3.up * h, c + Vector3.up * 0.55f, 48f);
-                    });
-                }
-                // 2. aerial crane: high over the roundabout, sinking and turning, the black ring of marks below
-                for (int i = -2; i < 80; i++)
-                {
-                    float k = Mathf.Clamp01(i / 79f);
-                    SetSpeed(1f); Drive();
-                    yield return Frame("c_aerial", i, () =>
-                    {
-                        var c = car.transform.position;
-                        float yaw = Mathf.Lerp(-20f, 25f, k);
-                        Vector3 eye = Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -14f) + Vector3.up * Mathf.Lerp(34f, 20f, Smooth(k));
-                        Aim(eye, Vector3.Lerp(Vector3.zero, c, 0.55f), 58f);
-                    });
-                }
-                // 3. wheel cam: rigid to the car, low by the flank, the rear tyre burning in very slow motion
-                for (int i = -2; i < 70; i++)
-                {
-                    float k = Mathf.Clamp01(i / 69f);
-                    SetSpeed(0.2f); Drive();
-                    yield return Frame("d_wheel", i, () =>
-                    {
-                        var T = car.transform;
-                        Aim(T.TransformPoint(new Vector3(2.5f, 0.42f, Mathf.Lerp(1.9f, 0.9f, k))), T.TransformPoint(new Vector3(0.2f, 0.35f, -1.25f)), 56f);
-                    });
-                }
-                // 4. crowd-side long lens: the car sweeps past the dallah, real speed
-                for (int i = -2; i < 60; i++)
-                {
-                    SetSpeed(Mathf.Lerp(1f, 0.45f, Smooth(Mathf.Clamp01(i / 59f)))); Drive();
-                    yield return Frame("e_longlens", i, () =>
-                    {
-                        Vector3 eye = new Vector3(-31f, Ground(-31f, -31f) + 1.6f, -31f);
-                        Aim(eye, car.transform.position + Vector3.up * 0.7f, 30f, 0.25f);
-                    });
-                }
-            }
-
             // ================= the avenue, golden hour: manji weave at a camera on the road =================
+            Debug.Log($"[Reel] section the avenue  t={Time.realtimeSinceStartup:F0}s");
             {
                 float z = -352f, tau = 0f; const float v = 27f, x0 = -3f, A = 1.7f, Om = 1.25f;
                 Vector3 cam0 = new Vector3(-0.6f, 0f, -300f); cam0.y = Ground(cam0.x, cam0.z) + 0.2f;
@@ -159,7 +94,7 @@ namespace DriftKuwait.Preview
                 }
                 for (int i = 0; i < 20; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
                 // 5. ground level: the car snakes straight at the lens, everything slows as it passes, then it is gone
-                for (int i = -2; i < 120; i++)
+                for (int i = -2; i < 120 && Want("a_low") && !Late("a_low"); i++)
                 {
                     float d = Mathf.Abs(car.transform.position.z - cam0.z);
                     SetSpeed(Mathf.Lerp(0.18f, 1f, Smooth(Mathf.Clamp01((d - 2f) / 16f))));
@@ -171,7 +106,7 @@ namespace DriftKuwait.Preview
                 z = -262f; tau = 0f;
                 float zEnd = z + 30f, slide = 0f;
                 Vector3 hero0 = new Vector3(x0 + 5.5f, 0f, zEnd + 6.5f); hero0.y = Ground(hero0.x, hero0.z) + 0.35f;
-                for (int i = -2; i < 150; i++)
+                for (int i = -2; i < 150 && Want("g_hero") && !Late("g_hero"); i++)
                 {
                     float k = Mathf.Clamp01(slide / 2.6f);
                     SetSpeed(k < 0.95f ? 0.42f : Mathf.Lerp(0.42f, 1f, (k - 0.95f) / 0.05f));
@@ -189,9 +124,10 @@ namespace DriftKuwait.Preview
             }
 
             // ================= night: the police on your tail =================
+            Debug.Log($"[Reel] section night: the police  t={Time.realtimeSinceStartup:F0}s");
             {
                 var pu = Object.FindAnyObjectByType<Pursuit>();
-                if (pu != null)
+                if (pu != null && Want("f_police"))
                 {
                     Atmosphere.Apply(Atmosphere.Preset.Night);
                     pu.Cleanup(); pu.allowHeat = false; pu.difficulty = 2; pu.roadblocks = false; pu.startHeat = 3;
@@ -223,7 +159,7 @@ namespace DriftKuwait.Preview
                     // 7. a low camera racing backwards in front: the Skyline closes in, cuts out and blows past in slow motion
                     tau = 0f;
                     Vector3 camOff = new Vector3(0.4f, 0f, 11f);
-                    for (int i = -2; i < 130; i++)
+                    for (int i = -2; i < 130 && Want("f_police") && !Late("f_police"); i++)
                     {
                         float gap = camOff.z;
                         SetSpeed(gap < 4.5f && gap > -6f ? 0.3f : 1f);
@@ -235,11 +171,13 @@ namespace DriftKuwait.Preview
                         yield return Frame("f_police", i, () => { Patrols(); Aim(new Vector3(cpos.x, cpos.y, car.transform.position.z + camOff.z), car.transform.position + Vector3.up * 0.5f + Vector3.back * 2f, 58f, 0.55f); });
                     }
                     pu.Cleanup();
-                    Atmosphere.Apply(Atmosphere.Preset.GoldenHour);
+                    Atmosphere.Apply(Atmosphere.Day);
                 }
             }
 
             // ================= the Safari hunt: drone alongside, a flock overhead =================
+            Debug.Log($"[Reel] section the Safari hunt  t={Time.realtimeSinceStartup:F0}s");
+            if (Want("g_hunt") || Want("h_hunt_pass"))
             {
                 var da = Object.FindAnyObjectByType<DesertActivities>();
                 if (da == null) { da = new GameObject("DK_Desert").AddComponent<DesertActivities>(); da.car = car; da.hud = hud; da.scorer = car.GetComponent<DriftScorer>(); yield return null; }
@@ -251,7 +189,7 @@ namespace DriftKuwait.Preview
                 var hc = Camera.main;
                 Vector3 vel = Vector3.zero, look = Vector3.zero, eye = Vector3.zero;
                 int slow = 0;
-                for (int i = -24; i < 230; i++)
+                for (int i = -24; i < 230 && !Late("g_hunt") && !Late("h_hunt_pass"); i++)
                 {
                     var T = hunt.Truck;
                     if (T == null) break;
@@ -286,6 +224,75 @@ namespace DriftKuwait.Preview
                     });
                 }
                 hunt.Leave();
+            }
+
+            // ================= roundabout: one long drift round the dallah, filmed four ways =================
+            Debug.Log($"[Reel] section roundabout: one long  t={Time.realtimeSinceStartup:F0}s");
+            if (Want("b_orbit") || Want("c_aerial") || Want("d_wheel"))
+            {
+                const float R = 22f, v = 60f / 3.6f, drift = 40f;
+                float a = 0f;
+                Vector3 Pos(float ang) { var p = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * R; p.y = Ground(p.x, p.z) + carLift; return p; }
+                Vector3 Tan(float ang) => new Vector3(-Mathf.Sin(ang), 0f, Mathf.Cos(ang));
+                void Drive()
+                {
+                    a += v / R * Step;
+                    Vector3 p = Pos(a), t = Tan(a);
+                    var q = Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * t);
+                    rb.position = p; rb.rotation = q; car.transform.SetPositionAndRotation(p, q);
+                    rb.linearVelocity = t * v; rb.angularVelocity = Vector3.down * (v / R);
+                }
+                // warm-up: smoke and a full ring of tyre marks
+                for (int i = 0; i < 150; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
+
+                // 1. orbit: slow motion, the camera circles the sliding car at bumper height
+                for (int i = -2; i < 110 && Want("b_orbit") && !Late("b_orbit"); i++)
+                {
+                    float k = Mathf.Clamp01(i / 109f);
+                    SetSpeed(i < 70 ? 0.28f : Mathf.Lerp(0.28f, 1f, Smooth((i - 70) / 39f)));
+                    Drive();
+                    float phi = Mathf.Lerp(55f, 175f, Smooth(k)), rad = Mathf.Lerp(8.2f, 9.4f, k), h = Mathf.Lerp(0.7f, 1.3f, k);
+                    yield return Frame("b_orbit", i, () =>
+                    {
+                        var c = car.transform.position;
+                        var dir = Quaternion.Euler(0f, phi, 0f) * car.transform.forward;
+                        Aim(c + dir * rad + Vector3.up * h, c + Vector3.up * 0.55f, 52f);
+                    });
+                }
+                // 2. aerial crane: high over the roundabout, sinking and turning, the black ring of marks below
+                for (int i = -2; i < 80 && Want("c_aerial") && !Late("c_aerial"); i++)
+                {
+                    float k = Mathf.Clamp01(i / 79f);
+                    SetSpeed(1f); Drive();
+                    yield return Frame("c_aerial", i, () =>
+                    {
+                        var c = car.transform.position;
+                        float yaw = Mathf.Lerp(-20f, 25f, k);
+                        Vector3 eye = c + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -9f) + Vector3.up * Mathf.Lerp(24f, 12f, Smooth(k));
+                        Aim(eye, Vector3.Lerp(Vector3.zero, c, 0.8f), 56f);
+                    });
+                }
+                // 3. wheel cam: rigid to the car, low by the flank, the rear tyre burning in very slow motion
+                for (int i = -2; i < 70 && Want("d_wheel") && !Late("d_wheel"); i++)
+                {
+                    float k = Mathf.Clamp01(i / 69f);
+                    SetSpeed(0.2f); Drive();
+                    yield return Frame("d_wheel", i, () =>
+                    {
+                        var T = car.transform;
+                        Aim(T.TransformPoint(new Vector3(3.8f, 0.5f, Mathf.Lerp(2.6f, 1.2f, k))), T.TransformPoint(new Vector3(0.2f, 0.4f, -1.2f)), 50f);
+                    });
+                }
+                // 4. crowd-side long lens: the car sweeps past the dallah, real speed
+                for (int i = -2; i < 60 && Want("e_longlens") && !Late("e_longlens"); i++)
+                {
+                    SetSpeed(Mathf.Lerp(1f, 0.45f, Smooth(Mathf.Clamp01(i / 59f)))); Drive();
+                    yield return Frame("e_longlens", i, () =>
+                    {
+                        Vector3 eye = new Vector3(-31f, Ground(-31f, -31f) + 1.6f, -31f);
+                        Aim(eye, car.transform.position + Vector3.up * 0.7f, 30f, 0.25f);
+                    });
+                }
             }
 
             SetSpeed(1f); Time.fixedDeltaTime = 0.02f;
@@ -332,6 +339,7 @@ namespace DriftKuwait.Preview
                 foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                     if (r.name.StartsWith("Beacon") || (r.transform.parent != null && r.transform.parent.name.StartsWith("Beacon"))) r.enabled = false;
             }
+            if (!began.ContainsKey(shot)) began[shot] = Time.realtimeSinceStartup;
             float f0 = Time.realtimeSinceStartup;
             rc.targetTexture = rt; rc.aspect = (float)W / H;
             rc.Render();
@@ -344,7 +352,7 @@ namespace DriftKuwait.Preview
             tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
             RenderTexture.active = old;
             File.WriteAllBytes(Path.Combine(dir, n.ToString("0000") + ".jpg"), tex.EncodeToJPG(94));
-            if (n % 30 == 0) Debug.Log($"[Reel] {shot} frame {n}  speed {speed:F2}  t={Time.realtimeSinceStartup:F0}s  render {Time.realtimeSinceStartup - f0:F1}s");
+            if (n % 10 == 0 || n < 2) Debug.Log($"[Reel] {shot} frame {n}  speed {speed:F2}  t={Time.realtimeSinceStartup:F0}s  render {Time.realtimeSinceStartup - f0:F1}s");
         }
     }
 }
