@@ -36,6 +36,7 @@ namespace DriftKuwait
         public static long Best { get { try { return long.Parse(PlayerPrefs.GetString("dk_hunt_best", "0")); } catch { return 0; } } }
 
         GameObject beacon, truck;
+        public Transform Truck => truck != null ? truck.transform : null;   // footage: the drone camera follows it
         DisplayWheels wheels;
         PersonKit.Person gunner, driver;
         Transform gun;

@@ -34,7 +34,7 @@ namespace DriftKuwait.Preview
         [UnityTest, Timeout(9600000)]
         public IEnumerator CaptureReel()
         {
-            if (!On) yield break;
+            if (!On || CineCapture.On) yield break;   // a cinematic run films with CineCapture instead
             LogAssert.ignoreFailingMessages = true;   // a footage run: a stray engine warning must not stop the camera
             PreviewHooks.Active = true;
             if (GameFlow.I == null) GameBootstrap.Boot();
