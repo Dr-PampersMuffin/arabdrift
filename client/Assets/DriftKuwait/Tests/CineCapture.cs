@@ -77,98 +77,137 @@ namespace DriftKuwait.Preview
             Atmosphere.Apply(Atmosphere.Day);
             CarInput.TouchThrottle = 1f;
 
-            // ================= the avenue, golden hour: manji weave at a camera on the road =================
-            Debug.Log($"[Reel] section the avenue  t={Time.realtimeSinceStartup:F0}s");
+            // ================= roundabout: every car shot round the dallah (renders fast; the avenue view stalls CI) =================
+            Debug.Log($"[Reel] section roundabout  t={Time.realtimeSinceStartup:F0}s");
             {
-                float z = -352f, tau = 0f; const float v = 27f, x0 = -3f, A = 1.7f, Om = 1.25f;
-                Vector3 cam0 = new Vector3(-0.6f, 0f, -300f); cam0.y = Ground(cam0.x, cam0.z) + 0.2f;
+                const float R = 22f, v0 = 60f / 3.6f;
+                float a = 0f, v = v0, drift = 40f, tau = 0f;
+                Vector3 Pos(float ang) { var p = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * R; p.y = Ground(p.x, p.z) + carLift; return p; }
+                Vector3 Tan(float ang) => new Vector3(-Mathf.Sin(ang), 0f, Mathf.Cos(ang));
+                Vector3 Out(float ang) => new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
                 void Drive()
                 {
-                    tau += Step; z += v * Step;
-                    float x = x0 + A * Mathf.Sin(Om * tau), vx = A * Om * Mathf.Cos(Om * tau);
-                    var vel = new Vector3(vx, 0f, v);
-                    var q = Quaternion.LookRotation(Quaternion.Euler(0f, 26f * Mathf.Cos(Om * tau), 0f) * vel.normalized);
-                    var p = new Vector3(x, Ground(x, z) + carLift, z);
+                    a += v / R * Step; tau += Step;
+                    Vector3 p = Pos(a), t = Tan(a);
+                    var q = Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * t);
                     rb.position = p; rb.rotation = q; car.transform.SetPositionAndRotation(p, q);
-                    rb.linearVelocity = vel; rb.angularVelocity = Vector3.zero;
+                    rb.linearVelocity = t * v; rb.angularVelocity = Vector3.down * (v / R);
                 }
-                for (int i = 0; i < 20; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
-                // 5. ground level: the car snakes straight at the lens, everything slows as it passes, then it is gone
-                for (int i = -2; i < 120 && Want("a_low") && !Late("a_low"); i++)
-                {
-                    float d = Mathf.Abs(car.transform.position.z - cam0.z);
-                    SetSpeed(Mathf.Lerp(0.18f, 1f, Smooth(Mathf.Clamp01((d - 2f) / 16f))));
-                    Drive();
-                    if (car.transform.position.z > cam0.z + 26f) break;
-                    yield return Frame("a_low", i, () => Aim(cam0 + Vector3.forward * 0.6f * i / FPS, car.transform.position + Vector3.up * 0.45f, 64f, 0.5f));
-                }
-                // 6. hero: a long broadside slide to a stop, low three-quarter camera pushing in
-                z = -262f; tau = 0f;
-                float zEnd = z + 30f, slide = 0f;
-                Vector3 hero0 = new Vector3(x0 + 5.5f, 0f, zEnd + 6.5f); hero0.y = Ground(hero0.x, hero0.z) + 0.35f;
-                for (int i = -2; i < 150 && Want("g_hero") && !Late("g_hero"); i++)
-                {
-                    float k = Mathf.Clamp01(slide / 2.6f);
-                    SetSpeed(k < 0.95f ? 0.42f : Mathf.Lerp(0.42f, 1f, (k - 0.95f) / 0.05f));
-                    slide += Step;
-                    float vz = Mathf.Lerp(23f, 0f, Smooth(k));
-                    z = Mathf.Min(zEnd, z + vz * Step);
-                    var p = new Vector3(x0, Ground(x0, z) + carLift, z);
-                    var q = Quaternion.Euler(0f, Mathf.Lerp(12f, 82f, Smooth(Mathf.Clamp01(k * 1.3f))), 0f);
-                    rb.position = p; rb.rotation = q; car.transform.SetPositionAndRotation(p, q);
-                    rb.linearVelocity = new Vector3(0f, 0f, vz); rb.angularVelocity = Vector3.zero;
-                    CarInput.TouchThrottle = k < 0.8f ? 1f : 0f;
-                    float push = Smooth(Mathf.Clamp01(i / 149f));
-                    yield return Frame("g_hero", i, () => Aim(Vector3.Lerp(hero0, hero0 + (car.transform.position - hero0).normalized * 2.2f, push), car.transform.position + Vector3.up * 0.55f, 46f, 0.6f));
-                }
-            }
+                Vector3 GroundCam(Vector3 p, float h) { p.y = Ground(p.x, p.z) + h; return p; }
+                // warm-up: smoke and a full ring of tyre marks
+                for (int i = 0; i < 150; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
 
-            // ================= night: the police on your tail =================
-            Debug.Log($"[Reel] section night: the police  t={Time.realtimeSinceStartup:F0}s");
-            {
+                // 1. orbit: slow motion, the camera circles the sliding car at bumper height
+                for (int i = -2; i < 110 && Want("b_orbit") && !Late("b_orbit"); i++)
+                {
+                    float k = Mathf.Clamp01(i / 109f);
+                    SetSpeed(i < 70 ? 0.28f : Mathf.Lerp(0.28f, 1f, Smooth((i - 70) / 39f)));
+                    Drive();
+                    float phi = Mathf.Lerp(55f, 175f, Smooth(k)), rad = Mathf.Lerp(8.2f, 9.4f, k), h = Mathf.Lerp(0.7f, 1.3f, k);
+                    yield return Frame("b_orbit", i, () =>
+                    {
+                        var c = car.transform.position;
+                        var dir = Quaternion.Euler(0f, phi, 0f) * car.transform.forward;
+                        Aim(c + dir * rad + Vector3.up * h, c + Vector3.up * 0.55f, 52f);
+                    });
+                }
+                // 2. aerial crane: high over the roundabout, sinking and turning, the black ring of marks below
+                for (int i = -2; i < 80 && Want("c_aerial") && !Late("c_aerial"); i++)
+                {
+                    float k = Mathf.Clamp01(i / 79f);
+                    SetSpeed(1f); Drive();
+                    yield return Frame("c_aerial", i, () =>
+                    {
+                        var c = car.transform.position;
+                        float yaw = Mathf.Lerp(-20f, 25f, k);
+                        Vector3 eye = c + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -9f) + Vector3.up * Mathf.Lerp(24f, 12f, Smooth(k));
+                        Aim(eye, Vector3.Lerp(Vector3.zero, c, 0.8f), 56f);
+                    });
+                }
+                // 3. wheel cam: rigid to the car, low by the flank, the rear tyre burning in very slow motion
+                for (int i = -2; i < 70 && Want("d_wheel") && !Late("d_wheel"); i++)
+                {
+                    float k = Mathf.Clamp01(i / 69f);
+                    SetSpeed(0.2f); Drive();
+                    yield return Frame("d_wheel", i, () =>
+                    {
+                        var T = car.transform;
+                        Aim(T.TransformPoint(new Vector3(3.8f, 0.5f, Mathf.Lerp(2.6f, 1.2f, k))), T.TransformPoint(new Vector3(0.2f, 0.4f, -1.2f)), 50f);
+                    });
+                }
+                // 4. ground level: a lens on the asphalt in the car's line; it slides straight at us, time slows as it passes
+                if (Want("a_low"))
+                {
+                    float aCam = a + v / R * 2.2f;
+                    Vector3 cam0 = GroundCam(Pos(aCam) + Out(aCam) * 2.4f, 0.22f);
+                    for (int i = -2; i < 140 && !Late("a_low"); i++)
+                    {
+                        float d = Vector3.Distance(car.transform.position, cam0);
+                        bool past = Vector3.Dot(car.transform.position - cam0, Tan(aCam)) > 0f;
+                        SetSpeed(Mathf.Lerp(0.18f, 1f, Smooth(Mathf.Clamp01((d - 3f) / 14f))));
+                        Drive();
+                        if (past && d > 22f) break;
+                        yield return Frame("a_low", i, () => Aim(cam0, car.transform.position + Vector3.up * 0.45f, 64f, 0.5f));
+                    }
+                }
+                // 5. hero: the slide winds down to a broadside stop, a low three-quarter camera pushing in
+                if (Want("g_hero"))
+                {
+                    const float T = 2.6f;
+                    float a0 = a, aEnd = a0 + v0 * T * 0.5f / R, slide = 0f;
+                    Vector3 hero0 = GroundCam(Pos(aEnd) + Out(aEnd) * 6.5f + Tan(aEnd) * 4.5f, 0.4f);
+                    for (int i = -2; i < 160 && !Late("g_hero"); i++)
+                    {
+                        float k = Mathf.Clamp01(slide / T);
+                        SetSpeed(k < 0.97f ? 0.42f : 1f);
+                        v = v0 * (1f - Smooth(k)); drift = Mathf.Lerp(40f, 86f, Smooth(Mathf.Clamp01(k * 1.25f)));
+                        Drive(); slide += Step;
+                        CarInput.TouchThrottle = k < 0.75f ? 1f : 0f;
+                        float push = Smooth(Mathf.Clamp01(i / 159f));
+                        yield return Frame("g_hero", i, () =>
+                        {
+                            var c = car.transform.position;
+                            Aim(Vector3.Lerp(hero0, hero0 + (c - hero0).normalized * 2.4f, push), c + Vector3.up * 0.55f, 46f, 0.6f);
+                        });
+                    }
+                    v = v0; drift = 40f; CarInput.TouchThrottle = 1f;
+                    for (int i = 0; i < 60; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
+                }
+                // 6. night: the police round the roundabout on your tail, a low camera racing backwards in front
                 var pu = Object.FindAnyObjectByType<Pursuit>();
                 if (pu != null && Want("f_police"))
                 {
                     Atmosphere.Apply(Atmosphere.Preset.Night);
                     pu.Cleanup(); pu.allowHeat = false; pu.difficulty = 2; pu.roadblocks = false; pu.startHeat = 3;
-                    float z = -380f, tau = 0f; const float v = 31f;
-                    void Drive()
-                    {
-                        tau += Step; z += v * Step;
-                        float x = -3f + 0.8f * Mathf.Sin(tau * 1.6f) + (tau > 2.4f ? Mathf.Min(3.2f, (tau - 2.4f) * 4f) : 0f);
-                        var p = new Vector3(x, Ground(x, z) + carLift, z);
-                        var q = Quaternion.Euler(0f, 7f * Mathf.Cos(tau * 1.6f) + (tau > 2.4f && tau < 3.2f ? 9f : 0f), 0f);
-                        rb.position = p; rb.rotation = q; car.transform.SetPositionAndRotation(p, q);
-                        rb.linearVelocity = q * Vector3.forward * v; rb.angularVelocity = Vector3.zero;
-                    }
+                    drift = 24f; v = 17f;
                     void Patrols()
                     {
-                        var c = car.transform.position;
                         for (int p = 0; p < pu.PatrolCount; p++)
                         {
                             var po = pu.PatrolObject(p); if (po == null) continue;
-                            Vector3 at = new Vector3(-3f + (p % 2 == 0 ? 2.3f : -2.3f) + 0.6f * Mathf.Sin(tau * 1.3f + p), 0f, c.z - 9f - p * 7f);
-                            at.y = Ground(at.x, at.z) + carLift;
+                            float ap = a - (9f + p * 7.5f) / R;
+                            Vector3 at = Pos(ap) + Out(ap) * (p % 2 == 0 ? 1.4f : -1.4f);
+                            var q = Quaternion.LookRotation(Quaternion.Euler(0f, -10f, 0f) * Tan(ap));
                             var prb = po.GetComponent<Rigidbody>();
-                            if (prb != null) { prb.interpolation = RigidbodyInterpolation.None; prb.position = at; prb.rotation = Quaternion.identity; prb.linearVelocity = Vector3.forward * v; prb.angularVelocity = Vector3.zero; }
-                            po.transform.SetPositionAndRotation(at, Quaternion.identity);
+                            if (prb != null) { prb.interpolation = RigidbodyInterpolation.None; prb.position = at; prb.rotation = q; prb.linearVelocity = Tan(ap) * v; prb.angularVelocity = Vector3.zero; }
+                            po.transform.SetPositionAndRotation(at, q);
                         }
                     }
                     pu.ForceStart();
                     for (int i = 0; i < 70; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, Patrols); }
-                    // 7. a low camera racing backwards in front: the Skyline closes in, cuts out and blows past in slow motion
-                    tau = 0f;
-                    Vector3 camOff = new Vector3(0.4f, 0f, 11f);
-                    for (int i = -2; i < 130 && Want("f_police") && !Late("f_police"); i++)
+                    float gap = 12f;
+                    for (int i = -2; i < 140 && !Late("f_police"); i++)
                     {
-                        float gap = camOff.z;
-                        SetSpeed(gap < 4.5f && gap > -6f ? 0.3f : 1f);
+                        SetSpeed(gap < 4f && gap > -5f ? 0.3f : 1f);
                         Drive();
-                        camOff.z -= 3.2f * Step;   // the car gains on the camera
-                        Vector3 cpos = new Vector3(-3f + camOff.x, 0f, car.transform.position.z + camOff.z);
-                        cpos.y = Ground(cpos.x, cpos.z) + 0.45f;
-                        if (camOff.z < -9f) break;
-                        yield return Frame("f_police", i, () => { Patrols(); Aim(new Vector3(cpos.x, cpos.y, car.transform.position.z + camOff.z), car.transform.position + Vector3.up * 0.5f + Vector3.back * 2f, 58f, 0.55f); });
+                        gap -= 3.4f * Step;   // the car gains on the camera
+                        if (gap < -9f) break;
+                        float ac = a + gap / R;
+                        yield return Frame("f_police", i, () =>
+                        {
+                            Patrols();
+                            Aim(GroundCam(Pos(ac) + Out(ac) * 1.6f, 0.5f), car.transform.position + Vector3.up * 0.5f - Tan(a) * 2.5f, 58f, 0.55f);
+                        });
                     }
                     pu.Cleanup();
                     Atmosphere.Apply(Atmosphere.Day);
@@ -226,75 +265,6 @@ namespace DriftKuwait.Preview
                 hunt.Leave();
             }
 
-            // ================= roundabout: one long drift round the dallah, filmed four ways =================
-            Debug.Log($"[Reel] section roundabout: one long  t={Time.realtimeSinceStartup:F0}s");
-            if (Want("b_orbit") || Want("c_aerial") || Want("d_wheel"))
-            {
-                const float R = 22f, v = 60f / 3.6f, drift = 40f;
-                float a = 0f;
-                Vector3 Pos(float ang) { var p = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * R; p.y = Ground(p.x, p.z) + carLift; return p; }
-                Vector3 Tan(float ang) => new Vector3(-Mathf.Sin(ang), 0f, Mathf.Cos(ang));
-                void Drive()
-                {
-                    a += v / R * Step;
-                    Vector3 p = Pos(a), t = Tan(a);
-                    var q = Quaternion.LookRotation(Quaternion.Euler(0f, -drift, 0f) * t);
-                    rb.position = p; rb.rotation = q; car.transform.SetPositionAndRotation(p, q);
-                    rb.linearVelocity = t * v; rb.angularVelocity = Vector3.down * (v / R);
-                }
-                // warm-up: smoke and a full ring of tyre marks
-                for (int i = 0; i < 150; i++) { SetSpeed(1f); Drive(); yield return Frame("_", -10, null); }
-
-                // 1. orbit: slow motion, the camera circles the sliding car at bumper height
-                for (int i = -2; i < 110 && Want("b_orbit") && !Late("b_orbit"); i++)
-                {
-                    float k = Mathf.Clamp01(i / 109f);
-                    SetSpeed(i < 70 ? 0.28f : Mathf.Lerp(0.28f, 1f, Smooth((i - 70) / 39f)));
-                    Drive();
-                    float phi = Mathf.Lerp(55f, 175f, Smooth(k)), rad = Mathf.Lerp(8.2f, 9.4f, k), h = Mathf.Lerp(0.7f, 1.3f, k);
-                    yield return Frame("b_orbit", i, () =>
-                    {
-                        var c = car.transform.position;
-                        var dir = Quaternion.Euler(0f, phi, 0f) * car.transform.forward;
-                        Aim(c + dir * rad + Vector3.up * h, c + Vector3.up * 0.55f, 52f);
-                    });
-                }
-                // 2. aerial crane: high over the roundabout, sinking and turning, the black ring of marks below
-                for (int i = -2; i < 80 && Want("c_aerial") && !Late("c_aerial"); i++)
-                {
-                    float k = Mathf.Clamp01(i / 79f);
-                    SetSpeed(1f); Drive();
-                    yield return Frame("c_aerial", i, () =>
-                    {
-                        var c = car.transform.position;
-                        float yaw = Mathf.Lerp(-20f, 25f, k);
-                        Vector3 eye = c + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -9f) + Vector3.up * Mathf.Lerp(24f, 12f, Smooth(k));
-                        Aim(eye, Vector3.Lerp(Vector3.zero, c, 0.8f), 56f);
-                    });
-                }
-                // 3. wheel cam: rigid to the car, low by the flank, the rear tyre burning in very slow motion
-                for (int i = -2; i < 70 && Want("d_wheel") && !Late("d_wheel"); i++)
-                {
-                    float k = Mathf.Clamp01(i / 69f);
-                    SetSpeed(0.2f); Drive();
-                    yield return Frame("d_wheel", i, () =>
-                    {
-                        var T = car.transform;
-                        Aim(T.TransformPoint(new Vector3(3.8f, 0.5f, Mathf.Lerp(2.6f, 1.2f, k))), T.TransformPoint(new Vector3(0.2f, 0.4f, -1.2f)), 50f);
-                    });
-                }
-                // 4. crowd-side long lens: the car sweeps past the dallah, real speed
-                for (int i = -2; i < 60 && Want("e_longlens") && !Late("e_longlens"); i++)
-                {
-                    SetSpeed(Mathf.Lerp(1f, 0.45f, Smooth(Mathf.Clamp01(i / 59f)))); Drive();
-                    yield return Frame("e_longlens", i, () =>
-                    {
-                        Vector3 eye = new Vector3(-31f, Ground(-31f, -31f) + 1.6f, -31f);
-                        Aim(eye, car.transform.position + Vector3.up * 0.7f, 30f, 0.25f);
-                    });
-                }
-            }
-
             SetSpeed(1f); Time.fixedDeltaTime = 0.02f;
             Time.captureFramerate = 0;
             Object.Destroy(rc.gameObject); rt.Release();
@@ -342,8 +312,10 @@ namespace DriftKuwait.Preview
             if (!began.ContainsKey(shot)) began[shot] = Time.realtimeSinceStartup;
             float f0 = Time.realtimeSinceStartup;
             rc.targetTexture = rt; rc.aspect = (float)W / H;
+            if (n == -2) Debug.Log($"[Reel] {shot} first render starts  t={Time.realtimeSinceStartup:F0}s");
             rc.Render();
             rc.targetTexture = null;
+            if (n == -2) Debug.Log($"[Reel] {shot} first render took {Time.realtimeSinceStartup - f0:F1}s");
             if (n < 0) yield break;
             var dir = Path.Combine(Dir, shot);
             Directory.CreateDirectory(dir);
