@@ -138,6 +138,7 @@ namespace DriftKuwait
                     Vector3 pd = player.transform.position - islandC; pd.y = 0f;
                     bool away = pd.magnitude > islandR + 60f;
                     barMe.text = UIKit.Ar("إنت  " + UIKit.Dig(myScore)); barHim.text = UIKit.Ar(UIKit.Dig(hisScore) + "  " + rival.nick);
+            UIKit.Fit(barMe, 30, 40); UIKit.Fit(barHim, 30, 40);
                     barTime.text = UIKit.Num(Mathf.CeilToInt(BattleSecs - battleT));
                     barMe.color = myScore >= hisScore ? UIKit.Gold : UIKit.Cream;
                     if (away && Mathf.Repeat(battleT, 3f) < dt) hud.Callout("ارجع للدوّار!", new Color(1f, 0.45f, 0.35f));
@@ -341,13 +342,13 @@ namespace DriftKuwait
         {
             var p = UIKit.Panel(safe, "Battle", UIKit.Ink);
             bar = p.rectTransform;
-            UIKit.Place(bar, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1180f, 110f));
-            barMe = UIKit.Label(bar, "Me", "", 44, UIKit.Cream, TextAnchor.MiddleRight, UIKit.Black);
-            UIKit.Place(barMe.rectTransform, new Vector2(1f, 0.5f), new Vector2(-30f, 0f), new Vector2(460f, 90f));
+            UIKit.Place(bar, new Vector2(0.5f, 1f), new Vector2(-20f, -30f), new Vector2(800f, 110f));   // clear of the mission panel and the score
+            barMe = UIKit.Label(bar, "Me", "", 40, UIKit.Cream, TextAnchor.MiddleRight, UIKit.Black);
+            UIKit.Place(barMe.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(310f, 90f));
             barTime = UIKit.Label(bar, "T", "", 56, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Display, false);
             UIKit.Place(barTime.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(160f, 90f));
-            barHim = UIKit.Label(bar, "Him", "", 44, new Color(1f, 0.55f, 0.45f), TextAnchor.MiddleLeft, UIKit.Black);
-            UIKit.Place(barHim.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(460f, 90f));
+            barHim = UIKit.Label(bar, "Him", "", 40, new Color(1f, 0.55f, 0.45f), TextAnchor.MiddleLeft, UIKit.Black);
+            UIKit.Place(barHim.rectTransform, new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(310f, 90f));
             bar.gameObject.SetActive(false);
         }
 

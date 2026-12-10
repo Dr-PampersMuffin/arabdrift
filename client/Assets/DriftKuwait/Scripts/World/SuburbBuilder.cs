@@ -19,8 +19,8 @@ namespace DriftKuwait
         static MeshKit[] plaster;
         static readonly Color[] Pastels =
         {
-            new Color(0.93f, 0.84f, 0.76f), new Color(0.86f, 0.90f, 0.82f), new Color(0.84f, 0.88f, 0.92f),
-            new Color(0.95f, 0.88f, 0.70f), new Color(0.92f, 0.80f, 0.80f), new Color(0.96f, 0.95f, 0.90f)
+            new Color(0.94f, 0.78f, 0.66f), new Color(0.76f, 0.88f, 0.72f), new Color(0.72f, 0.84f, 0.94f),
+            new Color(0.97f, 0.86f, 0.56f), new Color(0.93f, 0.72f, 0.74f), new Color(0.96f, 0.95f, 0.90f)
         };
 
         public static void Build(Transform parent)
@@ -92,7 +92,9 @@ namespace DriftKuwait
             // the palm median, with gaps where the back streets cross
             foreach (var (a, b) in new[] { (-296f, -157f), (-143f, -42f), (42f, 143f), (157f, 296f) })
             {
-                kerbY.Box(new Vector3(C.x + (a + b) * 0.5f, 0.12f, 0f), new Vector3(b - a, 0.24f, 2.4f));
+                paving.Box(new Vector3(C.x + (a + b) * 0.5f, 0.12f, 0f), new Vector3(b - a, 0.24f, 2.2f));
+                kerbY.Box(new Vector3(C.x + (a + b) * 0.5f, 0.13f, 1.15f), new Vector3(b - a, 0.26f, 0.2f));
+                kerbY.Box(new Vector3(C.x + (a + b) * 0.5f, 0.13f, -1.15f), new Vector3(b - a, 0.26f, 0.2f));
                 coll.Box(new Vector3(C.x + (a + b) * 0.5f, 0.12f, 0f), new Vector3(b - a, 0.24f, 2.4f));
             }
             for (float x = C.x - 290f; x < C.x + 290f; x += 26f)
@@ -162,14 +164,14 @@ namespace DriftKuwait
             float h = twoStorey ? 7.4f : 4f;
             float hw = w * 0.5f, hd = d * 0.5f;
             // boundary wall with a gate on the street side
-            float wallH = 2.6f;
+            float wallH = 1.5f;   // low fronts: the two-storey pastel houses are what you see from the street
             void Wall(Vector3 a, Vector3 b) { Vector3 f = b - a; float L = f.magnitude; if (L < 0.4f) return; var q = Quaternion.LookRotation(f / L);
                 pk.Box((a + b) * 0.5f + Vector3.up * wallH * 0.5f, new Vector3(0.3f, wallH, L), q, true); trim.Box((a + b) * 0.5f + Vector3.up * (wallH + 0.08f), new Vector3(0.42f, 0.16f, L), q, true);
                 coll.Box((a + b) * 0.5f + Vector3.up * wallH * 0.5f, new Vector3(0.3f, wallH, L), q); }
             Vector3 S(float x, float z) => c + new Vector3(x, 0f, z * face);
             Wall(S(-hw, hd), S(-2.6f, hd)); Wall(S(2.6f, hd), S(hw, hd));
             Wall(S(hw, hd), S(hw, -hd)); Wall(S(-hw, -hd), S(-hw, hd)); Wall(S(-hw, -hd), S(hw, -hd));
-            steel.Box(S(0f, hd) + Vector3.up * 1.2f, new Vector3(5.2f, 2.2f, 0.1f));   // the iron gate
+            steel.Box(S(0f, hd) + Vector3.up * 0.8f, new Vector3(5.2f, 1.4f, 0.1f));   // the iron gate
             // the house, set back
             float hx = w * 0.62f, hz = d * 0.55f;
             Vector3 hc = S(Random.Range(-1.5f, 1.5f), -hd * 0.18f);

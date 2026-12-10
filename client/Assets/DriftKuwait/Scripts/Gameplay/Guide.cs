@@ -105,13 +105,14 @@ namespace DriftKuwait
             // the instruction banner (a few seconds after picking, arriving, or on the first drive)
             var bp = UIKit.Panel(safe, "Banner", UIKit.Ink);
             banner = bp.rectTransform;
-            UIKit.Place(banner, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(1500f, 190f));
-            bannerTitle = UIKit.Label(banner, "T", "", 46, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
-            UIKit.Place(bannerTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(1440f, 66f));
-            UIKit.Fit(bannerTitle, 36, 46);
-            bannerHow = UIKit.Label(banner, "H", "", 38, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Arabic);
-            UIKit.Place(bannerHow.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(1440f, 100f));
-            UIKit.Fit(bannerHow, 36, 38);
+            // sits between the HUD's left column (mission, minimap) and the gauges on the right, under the score
+            UIKit.Place(banner, new Vector2(0.5f, 1f), new Vector2(-20f, -150f), new Vector2(820f, 236f));
+            bannerTitle = UIKit.Label(banner, "T", "", 44, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
+            UIKit.Place(bannerTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(790f, 62f));
+            UIKit.Fit(bannerTitle, 36, 44);
+            bannerHow = UIKit.Label(banner, "H", "", 36, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Arabic, false);
+            bannerHow.lineSpacing = 1.05f;
+            UIKit.Place(bannerHow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(790f, 150f));
             banner.gameObject.SetActive(false);
 
             Guide.OnSet += Picked;
@@ -136,7 +137,7 @@ namespace DriftKuwait
         void Show(string title, string how, float secs)
         {
             bannerTitle.text = UIKit.Ar(title);
-            bannerHow.text = UIKit.Ar(how ?? "");
+            bannerHow.text = UIKit.ArWrap(how ?? "", 38);   // two lines, wrapped before shaping
             bannerT = secs;
             banner.gameObject.SetActive(true);
         }
