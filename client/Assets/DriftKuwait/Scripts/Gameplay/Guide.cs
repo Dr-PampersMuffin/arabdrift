@@ -52,6 +52,7 @@ namespace DriftKuwait
     {
         public DriftCarController car;
         public DriveHUD hud;
+        public bool raceMode;   // in a race: only the big arrow and the minimap route
 
         Canvas canvas; RectTransform safe, pin, edge, mapLayer, sheet, banner, big;
         Image bigArrow; Text bigDist, bigName;
@@ -146,6 +147,7 @@ namespace DriftKuwait
 
         void Picked(Guide.Place p)
         {
+            if (raceMode) return;
             arrivedAt = null;
             if (p == null) return;
             var at = p.pos();
@@ -180,14 +182,14 @@ namespace DriftKuwait
         {
             bool hide = Hidden || sheet != null;
             if (canvas == null) return;
-            destBtn.SetActive(!Hidden);
+            destBtn.SetActive(!Hidden && !raceMode);
             mapLayer.gameObject.SetActive(!Hidden);
 
             if (bannerT > 0f) { bannerT -= Time.unscaledDeltaTime; if (bannerT <= 0f || Hidden) banner.gameObject.SetActive(false); }
 
             if (pending.HasValue && !Hidden && Time.timeSinceLevelLoad > 2.5f) { var (pt, ph) = pending.Value; pending = null; tipT = 0f; Show(pt, ph, 7f); Sfx.Play("ui_reward", 0.9f); }
             // first drive after the update: point at the new things
-            if (tipT > 0f && !Hidden)
+            if (tipT > 0f && !Hidden && !raceMode)
             {
                 tipT -= Time.deltaTime;
                 if (tipT <= 0f && PlayerPrefs.GetInt("dk_guide_tip", 0) == 0)
@@ -207,7 +209,7 @@ namespace DriftKuwait
             float m = flat.magnitude;
 
             // arriving: say exactly what to do, once
-            if (m < 60f && arrivedAt != cur) { arrivedAt = cur; if (!string.IsNullOrEmpty(cur.arrive)) Show("قرّبت!  " + cur.name, cur.arrive, 5f); }
+            if (m < 60f && arrivedAt != cur && !raceMode) { arrivedAt = cur; if (!string.IsNullOrEmpty(cur.arrive)) Show("قرّبت!  " + cur.name, cur.arrive, 5f); }
 
             var cam = Camera.main;
             if (cam == null) return;
@@ -386,7 +388,7 @@ namespace DriftKuwait
         // ---------------------------------------------------------------- the list
         public void OpenSheet()
         {
-            if (sheet != null || Hidden) return;
+            if (sheet != null || Hidden || raceMode) return;
             Time.timeScale = 0f;
             var dim = UIKit.Img(safe, "Sheet", null, new Color(0f, 0f, 0f, 0.6f), true);
             sheet = dim.rectTransform; UIKit.Stretch(sheet);

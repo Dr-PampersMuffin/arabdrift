@@ -71,10 +71,10 @@ namespace DriftKuwait
             var ds = UIKit.Label(tr, "Desc", "", 40, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperRight, UIKit.Arabic, false);
             ds.text = UIKit.ArWrap(desc ?? "", 44);
             ds.lineSpacing = 1.1f;
-            UIKit.Place(ds.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -230f), new Vector2(920f, 160f));
+            UIKit.Place(ds.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -226f), new Vector2(920f, 110f));
 
             // before / after
-            float y = -410f;
+            float y = -350f;
             if (stats != null)
                 foreach (var s in stats)
                 {
@@ -90,7 +90,7 @@ namespace DriftKuwait
                     string num = Mathf.Approximately(s.before, s.after) ? Fmt(s.after) + s.unit : Fmt(s.before) + "  ◀  " + Fmt(s.after) + s.unit;
                     var v = UIKit.Label(tr, "V", num, 40, Mathf.Approximately(s.before, s.after) ? UIKit.Cream : UIKit.Gold, TextAnchor.MiddleLeft, UIKit.Black, false);
                     UIKit.Place(v.rectTransform, new Vector2(0f, 1f), new Vector2(40f, y), new Vector2(270f, 56f));
-                    y -= 74f;
+                    y -= 66f;
                 }
 
             // price and the button

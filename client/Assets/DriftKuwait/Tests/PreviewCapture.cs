@@ -644,6 +644,7 @@ namespace DriftKuwait.Preview
                         var counts = new System.Collections.Generic.List<string>(); bool rOk2 = true;
                         foreach (var id in rts) { var rr = RaceRoutes.Get(id); int n = rr != null ? rr.Count : 0; counts.Add(id + " " + n); rOk2 &= n > 40; }
                         Debug.Log($"[Race] {(rOk2 ? "PASS" : "FAIL")} routes: {string.Join(", ", counts)}");
+                        float thr0 = CarInput.TouchThrottle;
                         foreach (var rid in new[] { "gulf_sprint", "rum_circuit", "gulf_traps" })
                         {
                             var rev = Career.Get(rid);
@@ -661,11 +662,11 @@ namespace DriftKuwait.Preview
                             string line = er.hud != null ? er.hud.MissionTime : "";
                             bool ok = arches && (rev.kind == Career.Kind.SpeedTrap ? true : rivalsN == 3);
                             Debug.Log($"[Race] {(ok ? "PASS" : "FAIL")} {rid}: arches {arches}, rivals {rivalsN}, hud '{line}'");
-                            CarInput.TouchThrottle = 0f;
                             Object.Destroy(holder);
                             yield return null;
                             car.Body.isKinematic = false;
                         }
+                        CarInput.TouchThrottle = thr0;
                     }
                     Put(hBeacon, Vector3.back, 0f);
                     yield return new WaitForSeconds(1.8f);

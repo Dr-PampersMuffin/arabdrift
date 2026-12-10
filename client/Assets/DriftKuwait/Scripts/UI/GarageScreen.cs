@@ -461,11 +461,12 @@ namespace DriftKuwait
             focused = what != null;
             switch (what)
             {
-                case "engine": focusYaw = 180f; camPos = new Vector3(-0.2f, 2.9f, -5.6f); camLook = new Vector3(-0.2f, 0.85f, -1.3f); camFov = 34f; break;
-                case "wheel": focusYaw = 270f; camPos = new Vector3(-1.9f, 0.6f, -4.3f); camLook = new Vector3(-1.4f, 0.42f, -0.9f); camFov = 30f; break;
-                case "side": focusYaw = 270f; camPos = new Vector3(-0.6f, 1.1f, -8.6f); camLook = new Vector3(-0.6f, 0.75f, 0f); camFov = 30f; break;
-                case "rear": focusYaw = 20f; camPos = new Vector3(-0.5f, 1.4f, -7.2f); camLook = new Vector3(-0.5f, 0.9f, 0f); camFov = 30f; break;
-                case "front": focusYaw = 160f; camPos = new Vector3(-0.5f, 1.1f, -7.2f); camLook = new Vector3(-0.5f, 0.75f, 0f); camFov = 30f; break;
+                // (each shot looks 1.5 m right of the part, so the car sits in the left half, clear of the card)
+                case "engine": focusYaw = 180f; camPos = new Vector3(1.3f, 2.7f, -5.2f); camLook = new Vector3(1.5f, 0.75f, -1.0f); camFov = 36f; break;
+                case "wheel": focusYaw = 270f; camPos = new Vector3(-0.2f, 0.65f, -4.0f); camLook = new Vector3(0.3f, 0.45f, -0.6f); camFov = 34f; break;
+                case "side": focusYaw = 270f; camPos = new Vector3(1.6f, 1.15f, -8.8f); camLook = new Vector3(1.6f, 0.7f, 0f); camFov = 32f; break;
+                case "rear": focusYaw = 20f; camPos = new Vector3(1.5f, 1.45f, -7.0f); camLook = new Vector3(1.5f, 0.85f, 0f); camFov = 32f; break;
+                case "front": focusYaw = 160f; camPos = new Vector3(1.5f, 1.1f, -7.0f); camLook = new Vector3(1.5f, 0.75f, 0f); camFov = 32f; break;
                 default: camPos = HomePos; camLook = new Vector3(0.9f, 1.15f, 0f); camFov = 26f; break;
             }
             idle = 0f;
@@ -480,7 +481,7 @@ namespace DriftKuwait
         void Update()
         {
             idle += Time.unscaledDeltaTime;
-            float k = 1f - Mathf.Exp(-5f * Time.unscaledDeltaTime);
+            float k = 1f - Mathf.Exp(-7f * Time.unscaledDeltaTime);
             if (focused) yaw = Mathf.LerpAngle(yaw, focusYaw, k);
             else if (idle > 2.5f) yaw += spin * Time.unscaledDeltaTime;
             turntable.localRotation = Quaternion.Euler(0f, yaw, 0f);

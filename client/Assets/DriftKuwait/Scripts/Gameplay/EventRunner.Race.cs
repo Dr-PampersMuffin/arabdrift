@@ -77,6 +77,22 @@ namespace DriftKuwait
             glow.ToObject("ArchGlow", raceRoot.transform, Mat.Glow("M_ArchGlow", new Color(1f, 0.72f, 0.18f), 2.2f));
             chk.ToObject("ArchChecks", raceRoot.transform, Mat.Paint("M_ArchCheck", new Color(0.95f, 0.95f, 0.95f), 0.3f));
             nextArch = 0; nextTrap = 0; trapSum = 0; playerIdx = 0;
+
+            // the big arrow points along the race to the next arch (or camera, or the line)
+            Guide.Add("race", ev.titleAr, null, null, () => NextMark(), UIKit.Gold, -2);
+            Guide.Set(Guide.Get("race"));
+            if (GetComponent<GuideHUD>() == null) { var gh = gameObject.AddComponent<GuideHUD>(); gh.car = car; gh.hud = hud; gh.raceMode = true; }
+        }
+
+        Vector3? NextMark()
+        {
+            if (raceRoute == null) return null;
+            int i = raceRoute.Count - 4;
+            if (ev.kind == Career.Kind.SpeedTrap && nextTrap < trapIdx.Count) i = trapIdx[nextTrap];
+            else if (nextArch < archIdx.Count) i = archIdx[nextArch];
+            // never further than ~180 m ahead, so the arrow follows the road's turns
+            i = Mathf.Min(i, playerIdx + 30);
+            return raceRoute[Mathf.Clamp(i, 0, raceRoute.Count - 1)];
         }
 
         /// An arch across the road at route point i: two posts, a beam with a glowing strip (and a chequered band at
@@ -163,15 +179,15 @@ namespace DriftKuwait
         {
             string clock = Clock(ev.seconds > 0f ? Mathf.Max(0f, timeLeft) : elapsed);
             if (ev.kind == Career.Kind.SpeedTrap)
-                return clock + "     " + UIKit.Ar("الكاميرات ") + UIKit.Num(nextTrap) + "/" + UIKit.Num(trapIdx.Count) + "     " + UIKit.Dig(trapSum);
-            string s = clock + "     " + UIKit.Ar("المركز ") + racePlace + "/" + (rivals.Count + 1);
+                return clock + "     " + UIKit.Ar("الكاميرا " + UIKit.Num(nextTrap) + " من " + UIKit.Num(trapIdx.Count) + "   •   " + UIKit.Num(trapSum));
+            string s = UIKit.Ar("المركز " + UIKit.Num(racePlace) + " من " + UIKit.Num(rivals.Count + 1));
             if (ev.kind == Career.Kind.Circuit && lapLen > 1)
-                s += "     " + UIKit.Ar("اللفة ") + Mathf.Min(ev.laps, playerIdx / (lapLen - 1) + 1) + "/" + ev.laps;
-            return s;
+                s = UIKit.Ar("اللفة " + UIKit.Num(Mathf.Min(ev.laps, playerIdx / (lapLen - 1) + 1)) + " من " + UIKit.Num(ev.laps)) + "     " + s;
+            return clock + "     " + s;
         }
 
         static string Clock(float t) { int s = Mathf.Max(0, Mathf.FloorToInt(t)); return (s / 60) + ":" + (s % 60).ToString("00"); }
 
-        void RaceCleanup() { if (raceRoot != null) Destroy(raceRoot); }
+        void RaceCleanup() { if (raceRoot != null) Destroy(raceRoot); if (raceRoute != null) Guide.Remove("race"); }
     }
 }
