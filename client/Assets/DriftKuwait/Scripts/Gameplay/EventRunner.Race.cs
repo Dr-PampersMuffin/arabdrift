@@ -253,6 +253,8 @@ namespace DriftKuwait
             foreach (var rb in crates)
             {
                 if (rb == null || broken.Contains(rb)) continue;
+                // only what you hit counts (not stacks settling when they appear)
+                if ((rb.position - car.transform.position).sqrMagnitude > 49f) continue;
                 if (rb.linearVelocity.sqrMagnitude > 9f || rb.transform.up.y < 0.6f)
                 {
                     broken.Add(rb); smashed++;
