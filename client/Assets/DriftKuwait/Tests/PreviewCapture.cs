@@ -637,6 +637,36 @@ namespace DriftKuwait.Preview
                         }
                         Debug.Log($"[Suburb] {(sOk ? "PASS" : "FAIL")} built: roads {SuburbBuilder.Roads.Count}, car y {car.transform.position.y:F2}");
                     }
+
+                    // ---- the races: every route exists; a sprint on the Gulf Road and a speed-trap run start, with arches and rivals
+                    {
+                        var rts = new[] { "gulf_east", "gulf_full", "suburb_loop", "farms_loop", "desert" };
+                        var counts = new System.Collections.Generic.List<string>(); bool rOk2 = true;
+                        foreach (var id in rts) { var rr = RaceRoutes.Get(id); int n = rr != null ? rr.Count : 0; counts.Add(id + " " + n); rOk2 &= n > 40; }
+                        Debug.Log($"[Race] {(rOk2 ? "PASS" : "FAIL")} routes: {string.Join(", ", counts)}");
+                        foreach (var rid in new[] { "gulf_sprint", "rum_circuit", "gulf_traps" })
+                        {
+                            var rev = Career.Get(rid);
+                            var holder = new GameObject("DK_TestRace");
+                            var er = holder.AddComponent<EventRunner>();
+                            er.ev = rev; er.car = car; er.scorer = car.GetComponent<DriftScorer>(); er.hud = Object.FindAnyObjectByType<DriveHUD>();
+                            er.pursuit = Object.FindAnyObjectByType<Pursuit>(); er.flow = GameFlow.I;
+                            yield return new WaitForSeconds(1.5f);
+                            int rivalsN = 0; foreach (var rr in Object.FindObjectsByType<RivalRacer>(FindObjectsSortMode.None)) rivalsN++;
+                            bool arches = GameObject.Find("DK_Race") != null;
+                            car.Body.isKinematic = false;
+                            CarInput.TouchThrottle = 1f;
+                            yield return new WaitForSeconds(3f);
+                            Capture("82_race_" + rid);
+                            string line = er.hud != null ? er.hud.MissionTime : "";
+                            bool ok = arches && (rev.kind == Career.Kind.SpeedTrap ? true : rivalsN == 3);
+                            Debug.Log($"[Race] {(ok ? "PASS" : "FAIL")} {rid}: arches {arches}, rivals {rivalsN}, hud '{line}'");
+                            CarInput.TouchThrottle = 0f;
+                            Object.Destroy(holder);
+                            yield return null;
+                            car.Body.isKinematic = false;
+                        }
+                    }
                     Put(hBeacon, Vector3.back, 0f);
                     yield return new WaitForSeconds(1.8f);
                     bool hStarted = Hunt.Running && !car.gameObject.activeSelf;
