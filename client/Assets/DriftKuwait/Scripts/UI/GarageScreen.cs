@@ -310,6 +310,8 @@ namespace DriftKuwait
         }
 
         public void SpinWheels(float metres) { if (showroom != null) showroom.Spin(metres); }
+        public Showroom Room => showroom;
+        public GameObject SafeRoot => safeRoot != null ? safeRoot.gameObject : null;
 
         void OnDestroy()
         {
@@ -449,6 +451,26 @@ namespace DriftKuwait
 
         public void Drag(float dx) { yaw -= dx * 0.25f; idle = 0f; }
 
+        // ---- camera fly-in to a part (the full-screen detail view)
+        static readonly Vector3 HomePos = new Vector3(0.9f, 1.55f, -11.2f);
+        Vector3 camPos = HomePos, camLook = new Vector3(0.9f, 1.15f, 0f); float camFov = 26f; bool focused; float focusYaw;
+
+        /// Flies the camera to a part: "engine", "wheel", "side", "rear", "front"; null back to the turntable.
+        public void Focus(string what)
+        {
+            focused = what != null;
+            switch (what)
+            {
+                case "engine": focusYaw = 180f; camPos = new Vector3(-0.2f, 2.9f, -5.6f); camLook = new Vector3(-0.2f, 0.85f, -1.3f); camFov = 34f; break;
+                case "wheel": focusYaw = 270f; camPos = new Vector3(-1.9f, 0.6f, -4.3f); camLook = new Vector3(-1.4f, 0.42f, -0.9f); camFov = 30f; break;
+                case "side": focusYaw = 270f; camPos = new Vector3(-0.6f, 1.1f, -8.6f); camLook = new Vector3(-0.6f, 0.75f, 0f); camFov = 30f; break;
+                case "rear": focusYaw = 20f; camPos = new Vector3(-0.5f, 1.4f, -7.2f); camLook = new Vector3(-0.5f, 0.9f, 0f); camFov = 30f; break;
+                case "front": focusYaw = 160f; camPos = new Vector3(-0.5f, 1.1f, -7.2f); camLook = new Vector3(-0.5f, 0.75f, 0f); camFov = 30f; break;
+                default: camPos = HomePos; camLook = new Vector3(0.9f, 1.15f, 0f); camFov = 26f; break;
+            }
+            idle = 0f;
+        }
+
         public void Spin(float metres)
         {
             var dw = current != null ? current.GetComponent<DisplayWheels>() : null;
@@ -458,8 +480,18 @@ namespace DriftKuwait
         void Update()
         {
             idle += Time.unscaledDeltaTime;
-            if (idle > 2.5f) yaw += spin * Time.unscaledDeltaTime;
+            float k = 1f - Mathf.Exp(-5f * Time.unscaledDeltaTime);
+            if (focused) yaw = Mathf.LerpAngle(yaw, focusYaw, k);
+            else if (idle > 2.5f) yaw += spin * Time.unscaledDeltaTime;
             turntable.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            if (cam != null)
+            {
+                var ct = cam.transform;
+                ct.localPosition = Vector3.Lerp(ct.localPosition, camPos, k);
+                var want = Quaternion.LookRotation(camLook - camPos);
+                ct.localRotation = Quaternion.Slerp(ct.localRotation, focused ? want : Quaternion.Euler(2f, 0f, 0f), k);
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, camFov, k);
+            }
         }
 
         void OnDestroy() { if (rt != null) rt.Release(); }

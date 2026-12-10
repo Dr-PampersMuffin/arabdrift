@@ -71,6 +71,8 @@ namespace DriftKuwait
                 var row = UIKit.Panel(tr, "Row" + i, new Color(1, 1, 1, 0.05f), "hud/panel_sharp");
                 UIKit.Place(row.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(736f, 122f));
                 var rt = row.transform;
+                var rp = part;
+                row.gameObject.AddComponent<Button>().onClick.AddListener(() => OpenPart(rp));   // tap the row: the full-screen detail
                 var ic = UIKit.Img(rt, "Ic", UIKit.S(Tuning.PartIcon(part)), UIKit.Gold);
                 UIKit.Place(ic.rectTransform, new Vector2(1f, 0.5f), new Vector2(-18f, 10f), new Vector2(44f, 44f));
                 var nm = UIKit.Label(rt, "N", Tuning.PartAr(part), 44, UIKit.Cream, TextAnchor.MiddleRight, UIKit.Black);
@@ -104,6 +106,41 @@ namespace DriftKuwait
                     UIKit.Place(pr.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(196f, 44f));
                 }
             }
+        }
+
+        /// The part full screen: the camera flies to it, before and after, the price, fit it.
+        public void OpenPart(Tuning.Part p)
+        {
+            var spec = CarCatalog.Get(car);
+            int lvl = Tuning.Level(car, p);
+            bool maxed = lvl >= Tuning.MaxLevel;
+            var before = Tuning.Effective(spec);
+            Tuning.Dyno(before, out float hp0, out float nm0);
+            CarSpec after = before; float hp1 = hp0, nm1 = nm0;
+            if (!maxed)
+            {
+                string key = $"dk_t_{car}_{(int)p}";
+                PlayerPrefs.SetInt(key, lvl + 1);
+                after = Tuning.Effective(spec); Tuning.Dyno(after, out hp1, out nm1);
+                PlayerPrefs.SetInt(key, lvl);
+            }
+            var stats = new[]
+            {
+                new ItemDetail.Stat("القوة (حصان)", hp0, hp1, Mathf.Max(hp1, 400f)),
+                new ItemDetail.Stat("العزم (نيوتن متر)", nm0, nm1, Mathf.Max(nm1, 600f)),
+                new ItemDetail.Stat("التسارع", before.accel, after.accel, 10f),
+                new ItemDetail.Stat("التحكم", before.handling, after.handling, 10f),
+                new ItemDetail.Stat("التقحيص", before.drift, after.drift, 10f),
+            };
+            string focus = p == Tuning.Part.Engine || p == Tuning.Part.Turbo ? "engine" : "wheel";
+            string what = maxed ? "مركّب أقصى تعديل .. " + Tuning.StageAr(lvl) : Tuning.WhatAr(p, lvl + 1, spec);
+            long price = maxed ? 0 : Tuning.Price(p, lvl + 1);
+            var art = Resources.Load<Texture2D>("DriftKuwait/UI/parts/" + p.ToString().ToLower() + "_" + Mathf.Clamp(maxed ? lvl : lvl + 1, 1, 3));
+            ItemDetail.Open(garage.Room, focus, Tuning.PartAr(p) + "  •  " + (maxed ? Tuning.StageAr(lvl) : Tuning.StageAr(lvl) + "  ◀  " + Tuning.StageAr(lvl + 1)),
+                Tuning.PartAr(p), what, stats, maxed ? null : UIKit.Dig(price), false,
+                maxed ? "مكتمل" : Wallet.Cash >= price ? "ركّب  " + Tuning.StageAr(lvl + 1) : "ما يكفي الكاش", !maxed,
+                () => { ItemDetail.Current?.Close(); BuyPart(p); if (Tuning.Level(car, p) > lvl) OpenPart(p); },
+                new[] { garage.SafeRoot }, null, art);
         }
 
         void BuyPart(Tuning.Part p)

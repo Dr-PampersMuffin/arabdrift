@@ -261,6 +261,7 @@ namespace DriftKuwait
         public void OpenCategory(Customs.Cat c) => OpenCat(c);
         public void ShowPacks() => Show(View.Packs);
         public void TryOnForPreview(int i) => TryOn(i);
+        public void DetailForPreview(int i) { TryOn(i); Detail(i); }
 
         // ------------------------------------------------------------------ items
         struct Row { public string ar; public bool cash; public long price; public bool owned, fitted; public Color swatch; public Texture2D tex; public string tile; }
@@ -350,7 +351,7 @@ namespace DriftKuwait
         void Card(RectTransform parent, Row r, int i, float cw, bool optional)
         {
             int idx = i;
-            var card = UIKit.Button(parent, "Card" + i, r.fitted ? new Color(0.25f, 0.18f, 0.05f, 1f) : new Color(0.02f, 0.04f, 0.08f, 1f), () => TryOn(idx), "hud/panel_sharp");
+            var card = UIKit.Button(parent, "Card" + i, r.fitted ? new Color(0.25f, 0.18f, 0.05f, 1f) : new Color(0.02f, 0.04f, 0.08f, 1f), () => { TryOn(idx); Detail(idx); }, "hud/panel_sharp");
             if (r.fitted) UIKit.Outline(card.transform, UIKit.Gold, "hud/panel_sharp_outline");
             var rt = (RectTransform)card.transform;
             // picture
@@ -421,6 +422,28 @@ namespace DriftKuwait
             else Customs.Preview[cat] = i;
             garage?.Refresh();
         }
+
+        /// The item full screen on the car: the camera flies to where it goes, the big card, buy or fit.
+        void Detail(int i)
+        {
+            var rows = Rows();
+            if (i < 0 || i >= rows.Count) return;
+            var r = rows[i];
+            string focus = cat == Customs.Cat.Rims ? "wheel" : cat == Customs.Cat.Wing || cat == Customs.Cat.Exhaust || cat == Customs.Cat.Smoke ? "rear"
+                         : cat == Customs.Cat.Engine || cat == Customs.Cat.Turbo || cat == Customs.Cat.Nitro ? "engine" : cat == Customs.Cat.Neon ? "side" : "side";
+            bool optional = cat != Customs.Cat.Rims && cat != Customs.Cat.Paint && cat != Customs.Cat.Nitro;
+            string act = r.fitted ? (optional ? "شيله" : "مركّب") : r.owned ? "ركّبه" : "اشتري";
+            bool enabled = !(r.fitted && !optional);
+            string desc = r.fitted ? "مركّب على سيارتك الحين." : r.owned ? "عندك .. ركّبه بضغطة." : "جرّبه على السيارة قبل لا تشتري .. تشوفه الحين عليها.";
+            var art = r.tex != null ? r.tex : (r.tile != null ? Resources.Load<Texture2D>("DriftKuwait/Customs/Tiles/" + r.tile) : null);
+            var shopRoot = gameObject;
+            ItemDetail.Open(garage != null ? garage.Room : null, focus, CatAr(cat), r.ar, desc, null,
+                r.price > 0 && !r.owned ? UIKit.Dig(r.price) : null, !r.cash, act, enabled,
+                () => { ItemDetail.Current?.Close(); Act(i); },
+                new[] { shopRoot }, null, cat == Customs.Cat.Slogans || cat == Customs.Cat.Stickers ? art : null);
+        }
+
+        static string CatAr(Customs.Cat c) => Customs.CatAr(c);
 
         void Act(int i)
         {
