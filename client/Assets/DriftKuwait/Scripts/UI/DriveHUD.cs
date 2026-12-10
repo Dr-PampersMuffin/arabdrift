@@ -34,6 +34,7 @@ namespace DriftKuwait
         RawImage minimap;
         RectTransform mapArrow;
         Camera mapCam;
+        public static float MapYaw;   // the minimap's heading (degrees): what is "up" on the map
         RenderTexture mapRT;
         HoldButton gas, brake, hand, left, right, nitro;
         Image nitroFill, nitroBody;
@@ -479,8 +480,13 @@ namespace DriftKuwait
             if (car == null || mapCam == null) return;
             var p = car.transform.position;
             mapCam.transform.position = p + Vector3.up * 150f;
-            mapCam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            mapArrow.localRotation = Quaternion.Euler(0f, 0f, -car.transform.eulerAngles.y);
+            // heading-up: the map turns so the way you are going is always up (smoothed, and by your direction of
+            // travel rather than the body, so a drift does not spin the map)
+            var v = car.Body != null ? car.Body.linearVelocity : Vector3.zero; v.y = 0f;
+            float want = v.sqrMagnitude > 16f ? Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg : car.transform.eulerAngles.y;
+            MapYaw = Mathf.LerpAngle(MapYaw, want, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
+            mapCam.transform.rotation = Quaternion.Euler(90f, MapYaw, 0f);
+            mapArrow.localRotation = Quaternion.Euler(0f, 0f, MapYaw - car.transform.eulerAngles.y);
             mapCam.enabled = Time.frameCount % 2 == 0;
         }
 

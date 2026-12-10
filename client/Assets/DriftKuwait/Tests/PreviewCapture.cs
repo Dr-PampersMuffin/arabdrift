@@ -522,14 +522,19 @@ namespace DriftKuwait.Preview
                             Capture("77_guide_pin");
                             Put(hBeacon + gdir * 120f, gdir, 0f);   // past it: it is behind now
                             yield return new WaitForSeconds(0.8f);
-                            bool edgeOn = gc != null && gc.transform.Find("SafeArea/Edge").gameObject.activeSelf;
+                            bool edgeOn = gc != null && gc.transform.Find("SafeArea/BigArrow").gameObject.activeSelf;   // the big arrow, behind or not
                             Capture("77b_guide_edge");
                             gh.OpenSheet();
                             yield return null; yield return null;
                             Capture("77c_guide_list");
                             gh.Close();
-                            gOk = pinOn && bannerOn && edgeOn && Guide.Current == gp;
-                            Debug.Log($"[Guide] {(gOk ? "PASS" : "FAIL")} hunt: pin {pinOn}, banner {bannerOn}, edge arrow {edgeOn}, places {Guide.Places.Count}");
+                            var groute = NavGrid.Route(new Vector3(0f, 0f, 0f), hBeacon);
+                            var groute2 = NavGrid.Route(new Vector3(0f, 0f, 0f), CornicheBuilder.TowersPark);
+                            var groute3 = NavGrid.Route(new Vector3(0f, 0f, 0f), FarmsBuilder.Centre);
+                            var groute4 = NavGrid.Route(new Vector3(0f, 0f, 0f), SuburbBuilder.Coop);
+                            bool routes = groute != null && groute2 != null && groute3 != null && groute4 != null;
+                            gOk = pinOn && bannerOn && edgeOn && routes && Guide.Current == gp;
+                            Debug.Log($"[Guide] {(gOk ? "PASS" : "FAIL")} hunt: pin {pinOn}, banner {bannerOn}, big arrow {edgeOn}, places {Guide.Places.Count}, road routes from Salwa: hunt {(groute != null ? NavGrid.Length(groute) : -1):F0} m, towers {(groute2 != null ? NavGrid.Length(groute2) : -1):F0} m, farms {(groute3 != null ? NavGrid.Length(groute3) : -1):F0} m, co-op {(groute4 != null ? NavGrid.Length(groute4) : -1):F0} m");
                         }
                         else Debug.Log($"[Guide] FAIL setup: guide HUD {gh != null}, hunt place {gp != null}");
                         Guide.Set(null);

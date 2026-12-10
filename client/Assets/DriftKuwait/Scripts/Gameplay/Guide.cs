@@ -53,7 +53,10 @@ namespace DriftKuwait
         public DriftCarController car;
         public DriveHUD hud;
 
-        Canvas canvas; RectTransform safe, pin, edge, mapLayer, sheet, banner;
+        Canvas canvas; RectTransform safe, pin, edge, mapLayer, sheet, banner, big;
+        Image bigArrow; Text bigDist, bigName;
+        List<Vector3> route; Guide.Place routeFor; float routeAge;
+        readonly List<Image> routeDots = new List<Image>();
         Text pinName, pinDist, edgeDist, bannerTitle, bannerHow;
         Image pinDot, edgeArrow;
         readonly Dictionary<Guide.Place, Image> blips = new Dictionary<Guide.Place, Image>();
@@ -106,7 +109,7 @@ namespace DriftKuwait
             var bp = UIKit.Panel(safe, "Banner", UIKit.Ink);
             banner = bp.rectTransform;
             // sits between the HUD's left column (mission, minimap) and the gauges on the right, under the score
-            UIKit.Place(banner, new Vector2(0.5f, 1f), new Vector2(-20f, -150f), new Vector2(860f, 272f));
+            UIKit.Place(banner, new Vector2(0.5f, 1f), new Vector2(-20f, -390f), new Vector2(860f, 272f));
             bannerTitle = UIKit.Label(banner, "T", "", 44, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(bannerTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(790f, 62f));
             UIKit.Fit(bannerTitle, 36, 44);
@@ -114,6 +117,22 @@ namespace DriftKuwait
             bannerHow.lineSpacing = 1.05f;
             UIKit.Place(bannerHow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -74f), new Vector2(830f, 190f));
             banner.gameObject.SetActive(false);
+
+            // the big arrow, top centre: always points at the next turn of the road route, with the distance left
+            big = UIKit.Rect(safe, "BigArrow");
+            UIKit.Place(big, new Vector2(0.5f, 1f), new Vector2(-20f, -150f), new Vector2(300f, 220f));
+            var glow = UIKit.Img(big, "Glow", UIKit.S("hud/circle_mask"), new Color(0f, 0f, 0f, 0.35f));
+            UIKit.Place(glow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(150f, 150f));
+            bigArrow = UIKit.Img(big, "A", UIKit.S("hud/player_arrow"), UIKit.Gold);
+            UIKit.Place(bigArrow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(138f, 138f));
+            bigArrow.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            var ol = bigArrow.gameObject.AddComponent<Outline>(); ol.effectColor = new Color(0f, 0f, 0f, 0.9f); ol.effectDistance = new Vector2(4f, -4f);
+            bigDist = UIKit.Label(big, "D", "", 40, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
+            UIKit.Place(bigDist.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(300f, 50f));
+            UIKit.AddShadow(bigDist, 3f, 0.9f);
+            bigName = UIKit.Label(big, "N", "", 30, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
+            UIKit.Place(bigName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -10f), new Vector2(420f, 40f));
+            UIKit.AddShadow(bigName, 3f, 0.9f);
 
             Guide.OnSet += Picked;
         }
@@ -176,8 +195,9 @@ namespace DriftKuwait
             Blips(hide);
             var cur = Guide.Current;
             if (cur != lastCurrent) { lastCurrent = cur; arrivedAt = null; }
-            if (hide || cur == null) { pin.gameObject.SetActive(false); edge.gameObject.SetActive(false); return; }
+            if (hide || cur == null) { pin.gameObject.SetActive(false); edge.gameObject.SetActive(false); big.gameObject.SetActive(false); Route(null); return; }
             Vector3 at = cur.pos().Value;
+            BigArrow(cur, at);
             Vector3 flat = at - car.transform.position; flat.y = 0f;
             float m = flat.magnitude;
 
@@ -201,7 +221,7 @@ namespace DriftKuwait
             }
             else
             {
-                pin.gameObject.SetActive(false); edge.gameObject.SetActive(true);
+                pin.gameObject.SetActive(false); edge.gameObject.SetActive(false);   // the big arrow at the top does this job now
                 // direction to the place in screen space (behind the camera: mirrored)
                 Vector2 c = new Vector2(Screen.width, Screen.height) * 0.5f;
                 Vector2 dir = new Vector2(sp.x, sp.y) - c;
@@ -232,8 +252,7 @@ namespace DriftKuwait
                 var at = p.pos();
                 if (hide || at == null) { im.gameObject.SetActive(false); continue; }
                 im.gameObject.SetActive(true);
-                Vector3 d = at.Value - car.transform.position;
-                Vector2 v = new Vector2(d.x, d.z) * (MapRadiusPx / MapMetres);   // north-up map
+                Vector2 v = ToMap(at.Value);
                 bool far = v.magnitude > MapRadiusPx - 16f;
                 if (far) v = v.normalized * (MapRadiusPx - 16f);
                 im.rectTransform.anchoredPosition = v;
@@ -250,6 +269,114 @@ namespace DriftKuwait
         }
 
         static bool ContainsPlace(Guide.Place p) { foreach (var q in Guide.Places) if (q == p) return true; return false; }
+
+        /// World point to minimap pixels (heading-up: the map is turned by DriveHUD.MapYaw).
+        Vector2 ToMap(Vector3 w)
+        {
+            Vector3 d = Quaternion.Euler(0f, -DriveHUD.MapYaw, 0f) * (w - car.transform.position);
+            return new Vector2(d.x, d.z) * (MapRadiusPx / MapMetres);
+        }
+
+        // ---------------------------------------------------------------- the road route and the big arrow
+        void BigArrow(Guide.Place cur, Vector3 at)
+        {
+            Vector3 cp = car.transform.position;
+            // (re)route when the target changes, or every 2 s if the car has left the line
+            routeAge += Time.deltaTime;
+            if (cur != routeFor || route == null || (routeAge > 2f && OffRoute(cp) > 28f))
+            {
+                routeFor = cur; routeAge = 0f;
+                route = NavGrid.Route(cp, at);
+            }
+            // the point the arrow aims at: ~40 m ahead along the route (the next turn), or the place itself
+            Vector3 aim = at; float left = Flat(at - cp);
+            if (route != null && route.Count > 1)
+            {
+                int k = Closest(cp);
+                float acc = 0f; aim = route[route.Count - 1];
+                Vector3 prev = cp;
+                for (int i = k + 1; i < route.Count; i++)
+                {
+                    float seg = Flat(route[i] - prev);
+                    if (acc + seg >= 40f) { aim = Vector3.Lerp(prev, route[i], (40f - acc) / Mathf.Max(0.01f, seg)); break; }
+                    acc += seg; prev = route[i];
+                }
+                left = 0f; prev = cp;
+                for (int i = k + 1; i < route.Count; i++) { left += Flat(route[i] - prev); prev = route[i]; }
+            }
+            Route(route);
+            var cam = Camera.main;
+            bool near = Flat(at - cp) < 30f;
+            big.gameObject.SetActive(cam != null && !near);
+            if (cam == null || near) return;
+            Vector3 fwd = cam.transform.forward; fwd.y = 0f;
+            Vector3 to = aim - cp; to.y = 0f;
+            float ang = Vector3.SignedAngle(fwd, to, Vector3.up);
+            float z = -ang;
+            bigArrow.rectTransform.localRotation = Quaternion.Slerp(bigArrow.rectTransform.localRotation, Quaternion.Euler(0f, 0f, z), 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
+            float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 5f);
+            bigArrow.rectTransform.localScale = Vector3.one * pulse;
+            bigArrow.color = Mathf.Abs(ang) > 100f ? new Color(1f, 0.45f, 0.35f) : cur.color;   // red: turn around
+            bigDist.text = left >= 1000f ? UIKit.Ar(UIKit.Num(Mathf.RoundToInt(left / 100f) / 10) + "٫" + UIKit.Num(Mathf.RoundToInt(left / 100f) % 10) + " كم") : UIKit.Ar(UIKit.Dig((long)left) + " م");
+            bigName.text = UIKit.Ar(Mathf.Abs(ang) > 100f ? "ارجع .. لف وراك" : cur.name);
+        }
+
+        static float Flat(Vector3 d) { d.y = 0f; return d.magnitude; }
+
+        int Closest(Vector3 p)
+        {
+            int best = 0; float bd = float.MaxValue;
+            for (int i = 0; i < route.Count; i++) { float d = Flat(route[i] - p); if (d < bd) { bd = d; best = i; } }
+            return best;
+        }
+
+        float OffRoute(Vector3 p)
+        {
+            float best = float.MaxValue;
+            for (int i = 1; i < route.Count; i++)
+            {
+                Vector3 a = route[i - 1], b = route[i]; a.y = b.y = p.y;
+                Vector3 ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(0.001f, ab.sqrMagnitude));
+                best = Mathf.Min(best, Vector3.Distance(p, a + ab * t));
+            }
+            return best;
+        }
+
+        /// The route on the minimap: a chain of bright dots along the roads, inside the map circle.
+        void Route(List<Vector3> pts)
+        {
+            int used = 0;
+            if (pts != null && car != null)
+            {
+                const float step = 7f;   // metres between dots
+                Vector2? last = null;
+                for (int i = 1; i < pts.Count && used < 70; i++)
+                {
+                    Vector3 a = pts[i - 1], b = pts[i];
+                    float L = Flat(b - a);
+                    for (float d = 0f; d < L && used < 70; d += step)
+                    {
+                        Vector2 m = ToMap(Vector3.Lerp(a, b, d / Mathf.Max(0.01f, L)));
+                        if (m.magnitude > MapRadiusPx - 10f) { if (last.HasValue && last.Value.magnitude <= MapRadiusPx - 10f) { i = pts.Count; break; } continue; }
+                        last = m;
+                        if (used >= routeDots.Count)
+                        {
+                            var im = UIKit.Img(mapLayer, "R", UIKit.S("hud/circle_mask"), Color.white);
+                            UIKit.Place(im.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(11f, 11f));
+                            im.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                            im.raycastTarget = false;
+                            routeDots.Add(im);
+                        }
+                        var dot = routeDots[used++];
+                        dot.gameObject.SetActive(true);
+                        dot.rectTransform.anchoredPosition = m;
+                        dot.color = routeFor != null ? routeFor.color : UIKit.Gold;
+                        dot.transform.SetAsFirstSibling();
+                    }
+                }
+            }
+            for (int i = used; i < routeDots.Count; i++) routeDots[i].gameObject.SetActive(false);
+        }
 
         // ---------------------------------------------------------------- the list
         public void OpenSheet()

@@ -11,6 +11,7 @@ namespace DriftKuwait
         public static Vector3 Gate => new Vector3(-1280f, 0f, 0f);           // where the asphalt ends and the farms begin
         public static Vector3 Centre => new Vector3(-1700f, 0f, 0f);
         public static readonly List<Vector3> Loop = new List<Vector3>();      // the gravel loop round the farms (closed)
+        public static readonly List<(Vector3 a, Vector3 b)> Tracks = new List<(Vector3, Vector3)>();   // every gravel track, for routing
         const float TrackW = 11f;
 
         static MeshKit trunk, frond, coll, dates, mud, white, tunnel, gravel, wool, dark, paint, steel;
@@ -82,7 +83,7 @@ namespace DriftKuwait
             Vector3 c = Centre;
             float hx = 330f, hz = 280f;
             Vector3[] corners = { c + new Vector3(hx, 0f, -hz), c + new Vector3(hx, 0f, hz), c + new Vector3(-hx, 0f, hz), c + new Vector3(-hx, 0f, -hz) };
-            Loop.Clear();
+            Loop.Clear(); Tracks.Clear();
             for (int i = 0; i < 4; i++)
             {
                 Vector3 a = corners[i], b = corners[(i + 1) % 4];
@@ -97,6 +98,7 @@ namespace DriftKuwait
 
         static void Track(Vector3 a, Vector3 b)
         {
+            Tracks.Add((a, b));
             Vector3 f = b - a; float len = f.magnitude; f /= len;
             gravel.Box((a + b) * 0.5f + Vector3.up * 0.01f, new Vector3(TrackW, 0.08f, len + TrackW), Quaternion.LookRotation(f), true);
         }
