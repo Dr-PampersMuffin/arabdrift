@@ -1,9 +1,9 @@
-preview run 97 ref run/preview-ci sha c291660278791eb051dece237724fce03faf2965 play=failure
+preview run 98 ref run/preview-ci sha 912150f73dd25e5897a2535e769ad86c6d472a35 play=failure
 ----- test results -----
 ----- [Preview] / errors from the log -----
-2881:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
-2887:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
-2890:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+2883:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+2889:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+2892:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
 ----- handling -----
 ----- stress tests -----
 ----- log tail -----
@@ -46,20 +46,20 @@ DOTNET_MULTILEVEL_LOOKUP=0
 ##### ExitCode
 1
 ##### Output
-Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
 Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
-*** Tundra build failed (45.18 seconds), 805 items updated, 817 evaluated
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+*** Tundra build failed (45.76 seconds), 805 items updated, 817 evaluated
 ## Script Compilation Error for: Csc Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.dll (+2 others)
 ## CmdLine: "/opt/unity/Editor/Data/NetCoreRuntime/dotnet" exec "/opt/unity/Editor/Data/DotNetSdkRoslyn/csc.dll" /nostdlib /noconfig /shared "@Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.rsp" "@Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.rsp2"
 ## Output:
-Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
 Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
-
 Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+�_V
 Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
-AssetDatabase: script compilation time: 47.222603s
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
 Total cache size 22952944
-Total cache size after purge 22952944, took 00:00:00.0589831
+Total cache size after purge 22952944, took 00:00:00.0586392
+AssetDatabase: script compilation time: 47.796103s
 Scripts have compiler errors.
 
 SDL leaked 2 allocations

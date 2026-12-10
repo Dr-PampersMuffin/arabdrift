@@ -1,0 +1,69 @@
+preview run 98 ref run/preview-ci sha 912150f73dd25e5897a2535e769ad86c6d472a35 play=failure
+----- test results -----
+----- [Preview] / errors from the log -----
+2883:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+2889:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+2892:Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+----- handling -----
+----- stress tests -----
+----- log tail -----
+"Assets/DriftKuwait/Scripts/Vehicle/StuckGuard.cs"
+"Assets/DriftKuwait/Scripts/Vehicle/TyreFX.cs"
+"Assets/DriftKuwait/Scripts/Vehicle/TyreWear.cs"
+"Assets/DriftKuwait/Scripts/Vehicle/VehicleDamage.cs"
+"Assets/DriftKuwait/Scripts/World/Atmosphere.cs"
+"Assets/DriftKuwait/Scripts/World/CornicheBuilder.cs"
+"Assets/DriftKuwait/Scripts/World/DesertBuilder.cs"
+"Assets/DriftKuwait/Scripts/World/DesertLife.cs"
+"Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs"
+"Assets/DriftKuwait/Scripts/World/KuwaitTowers.cs"
+"Assets/DriftKuwait/Scripts/World/PersonKit.cs"
+"Assets/DriftKuwait/Scripts/World/SalwaArena.cs"
+"Assets/DriftKuwait/Scripts/World/SalwaBlockBuilder.cs"
+"Assets/DriftKuwait/Scripts/World/SalwaWorkshop.cs"
+"Assets/DriftKuwait/Scripts/World/StreetLamp.cs"
+"Assets/DriftKuwait/Scripts/World/StreetProps.cs"
+"Assets/DriftKuwait/Scripts/World/SuburbBuilder.cs"
+"Assets/DriftKuwait/Scripts/World/SurfaceType.cs"
+"Assets/DriftKuwait/Scripts/World/TextureKit.cs"
+-langversion:9.0
+/deterministic
+/optimize-
+/debug:portable
+/nologo
+/RuntimeMetadataVersion:v4.0.30319
+/nowarn:0169
+/nowarn:0649
+/nowarn:0282
+/nowarn:1701
+/nowarn:1702
+-nullable:annotations
+/utf8output
+/preferreduilang:en-US
+/additionalfile:"Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.UnityAdditionalFile.txt"
+##### Custom Environment Variables
+DOTNET_MULTILEVEL_LOOKUP=0
+##### ExitCode
+1
+##### Output
+Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+*** Tundra build failed (45.76 seconds), 805 items updated, 817 evaluated
+## Script Compilation Error for: Csc Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.dll (+2 others)
+## CmdLine: "/opt/unity/Editor/Data/NetCoreRuntime/dotnet" exec "/opt/unity/Editor/Data/DotNetSdkRoslyn/csc.dll" /nostdlib /noconfig /shared "@Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.rsp" "@Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.rsp2"
+## Output:
+Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+�_V
+Assets/DriftKuwait/Scripts/World/FarmsBuilder.cs(80,21): error CS0102: The type 'FarmsBuilder' already contains a definition for 'Tracks'
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+Total cache size 22952944
+Total cache size after purge 22952944, took 00:00:00.0586392
+AssetDatabase: script compilation time: 47.796103s
+Scripts have compiler errors.
+
+SDL leaked 2 allocations
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
