@@ -963,6 +963,7 @@ namespace DriftKuwait
                 Vector3 p = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
                 if (p.z < -380f && p.x > -120f && p.x < 260f) continue;   // keep the desert highway clear
                 if (p.z > 380f && Mathf.Abs(p.x) < 70f) continue;           // and the highway north to the corniche
+                if (p.x < -380f && Mathf.Abs(p.z) < 70f) continue;          // and the country road west to the farms
                 if ((p - TowersPos).sqrMagnitude < 140f * 140f) continue;
                 var k = farKits[Random.Range(0, 3)];
                 var rot = Quaternion.Euler(0f, Mathf.Round(Random.Range(0f, 4f)) * 90f + Random.Range(-4f, 4f), 0f);

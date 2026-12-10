@@ -591,6 +591,25 @@ namespace DriftKuwait.Preview
                         }
                         Debug.Log($"[Corniche] {(cOk ? "PASS" : "FAIL")} built: road points {gr.Count}, car y {car.transform.position.y:F2}");
                     }
+
+                    // ---- the farms: the country road, the gravel loop, a palm grove, greenhouses
+                    {
+                        bool fOk = FarmsBuilder.Loop.Count > 50;
+                        if (fOk)
+                        {
+                            Put(new Vector3(-900f, 0.6f, -3f), Vector3.left, 25f);
+                            yield return new WaitForSeconds(1.5f);
+                            Capture("80_farms_road");
+                            Put(FarmsBuilder.Centre + new Vector3(330f, 0.6f, -120f), Vector3.forward, 20f);
+                            yield return new WaitForSeconds(1.5f);
+                            Capture("80b_farms_loop");
+                            Put(FarmsBuilder.Centre + new Vector3(10f, 0.6f, 60f), Vector3.forward, 0f);
+                            yield return new WaitForSeconds(1.2f);
+                            Capture("80c_farms_middle");
+                            fOk = car.transform.position.y > -1f;
+                        }
+                        Debug.Log($"[Farms] {(fOk ? "PASS" : "FAIL")} built: loop points {FarmsBuilder.Loop.Count}, car y {car.transform.position.y:F2}");
+                    }
                     Put(hBeacon, Vector3.back, 0f);
                     yield return new WaitForSeconds(1.8f);
                     bool hStarted = Hunt.Running && !car.gameObject.activeSelf;
