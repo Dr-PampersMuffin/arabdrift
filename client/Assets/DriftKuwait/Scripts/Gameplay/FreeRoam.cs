@@ -40,6 +40,10 @@ namespace DriftKuwait
                 () => CornicheBuilder.TowersPark, new Color(0.35f, 0.8f, 1f), 3);
             Guide.Add("farms", "المزارع", "اطلع غرب على الشارع العرضي لين آخره .. الطريق الريفي يوديك للمزارع", "الطرق هني حصى .. قحّص على راحتك",
                 () => FarmsBuilder.Gate, new Color(0.55f, 0.85f, 0.35f), 4);
+            Guide.Add("suburb", "الرميثية", "اطلع شرق على الشارع العرضي لين آخره .. ديرة ثانية وستايل ثاني", "شوارع ضيقة ودوّار كبير .. قحّص!",
+                () => SuburbBuilder.Entry, new Color(0.95f, 0.6f, 0.75f), 4);
+            Guide.Add("coop", "الجمعية", "بالرميثية .. يسار الدوّار الكبير", "وقف بالمواقف وارتاح",
+                () => SuburbBuilder.Coop, new Color(0.95f, 0.6f, 0.75f), 6);
             Guide.Active = null;
             var gh = gameObject.AddComponent<GuideHUD>(); gh.car = car; gh.hud = hud;
             var sr = gameObject.AddComponent<StreetRivals>(); sr.player = car; sr.scorer = scorer; sr.hud = hud;   // locals who pull up and challenge you

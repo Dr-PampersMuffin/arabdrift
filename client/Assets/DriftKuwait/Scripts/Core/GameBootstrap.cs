@@ -39,7 +39,8 @@ namespace DriftKuwait
             SalwaBlockBuilder.Build(root.transform);
             DesertBuilder.Build(root.transform);
             CornicheBuilder.Build(root.transform);
-            FarmsBuilder.Build(root.transform);      // المزارع: gravel tracks, walled farms, palms, greenhouses, sheep, camels   // شارع الخليج: the coast road, beach, harbour and the towers
+            FarmsBuilder.Build(root.transform);
+            SuburbBuilder.Build(root.transform);     // الرميثية: pastel two-storey villas, the co-op and shops, a school, a sail monument      // المزارع: gravel tracks, walled farms, palms, greenhouses, sheep, camels   // شارع الخليج: the coast road, beach, harbour and the towers
             StreetProps.Build(root.transform);
 
             var camGo = new GameObject("DK_Camera");

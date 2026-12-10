@@ -610,6 +610,28 @@ namespace DriftKuwait.Preview
                         }
                         Debug.Log($"[Farms] {(fOk ? "PASS" : "FAIL")} built: loop points {FarmsBuilder.Loop.Count}, car y {car.transform.position.y:F2}");
                     }
+
+                    // ---- the suburb: the boulevard, the roundabout and its monument, the co-op
+                    {
+                        bool sOk = SuburbBuilder.Roads.Count > 8;
+                        if (sOk)
+                        {
+                            Put(SuburbBuilder.Centre + new Vector3(-200f, 0.6f, -5f), Vector3.right, 25f);
+                            yield return new WaitForSeconds(1.5f);
+                            Capture("81_suburb_boulevard");
+                            Put(SuburbBuilder.Centre + new Vector3(-5f, 0.6f, -70f), Vector3.forward, 15f);
+                            yield return new WaitForSeconds(1.5f);
+                            Capture("81b_suburb_roundabout");
+                            Put(SuburbBuilder.Coop + new Vector3(0f, 0.6f, -80f), Vector3.forward, 0f);
+                            yield return new WaitForSeconds(1.2f);
+                            Capture("81c_suburb_coop");
+                            Put(SuburbBuilder.Centre + new Vector3(150f, 0.6f, 200f), Vector3.back, 20f);
+                            yield return new WaitForSeconds(1.2f);
+                            Capture("81d_suburb_backstreet");
+                            sOk = car.transform.position.y > -1f;
+                        }
+                        Debug.Log($"[Suburb] {(sOk ? "PASS" : "FAIL")} built: roads {SuburbBuilder.Roads.Count}, car y {car.transform.position.y:F2}");
+                    }
                     Put(hBeacon, Vector3.back, 0f);
                     yield return new WaitForSeconds(1.8f);
                     bool hStarted = Hunt.Running && !car.gameObject.activeSelf;
