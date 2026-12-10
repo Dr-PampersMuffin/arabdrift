@@ -28,7 +28,7 @@ namespace DriftKuwait
             Rect(205f, 275f, 1387f, 1423f);
             // the farms: the country road and the gravel tracks
             Rect(-1290f, -425f, -7f, 7f);
-            foreach (var (a, b) in FarmsBuilder.Tracks) Line(new List<Vector3> { a, b }, 11f, false);
+            foreach (var (a, b) in FarmsBuilder.TrackSegs) Line(new List<Vector3> { a, b }, 11f, false);
             Line(FarmsBuilder.Loop, 11f, true);
             // the desert highway
             Line(DesertBuilder.Route, 12f, false);
