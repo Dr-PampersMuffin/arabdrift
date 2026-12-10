@@ -251,7 +251,7 @@ namespace DriftKuwait
         static bool ContainsPlace(Guide.Place p) { foreach (var q in Guide.Places) if (q == p) return true; return false; }
 
         // ---------------------------------------------------------------- the list
-        void OpenSheet()
+        public void OpenSheet()
         {
             if (sheet != null || Hidden) return;
             Time.timeScale = 0f;
@@ -291,7 +291,7 @@ namespace DriftKuwait
             UIKit.Stretch(cl.rectTransform);
         }
 
-        void Close()
+        public void Close()
         {
             if (sheet != null) Destroy(sheet.gameObject);
             sheet = null;

@@ -199,7 +199,7 @@ namespace DriftKuwait
             pursuit.hud = hud;
             traffic = new GameObject("DK_Traffic").AddComponent<TrafficSystem>();
             traffic.player = pursuit.player; traffic.pursuit = pursuit;
-            traffic.count = (ev != null && ev.kind != Career.Kind.FreeRoam) ? 6 : 14;
+            traffic.count = (ev != null && ev.kind != Career.Kind.FreeRoam) ? 8 : 22;   // a busier Salwa
             traffic.patrol = ev == null || ev.kind == Career.Kind.FreeRoam;
             crowd = new GameObject("DK_Crowd").AddComponent<CrowdSystem>();   // spectators at the roundabouts and along the avenue
             crowd.player = car.GetComponent<DriftCarController>();

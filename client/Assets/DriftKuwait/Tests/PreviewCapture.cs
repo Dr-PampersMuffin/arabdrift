@@ -503,6 +503,69 @@ namespace DriftKuwait.Preview
                     if (hunt == null) { hunt = da.gameObject.AddComponent<Hunt>(); hunt.car = car; hunt.hud = dhud; yield return null; }
                     var hcam = Camera.main;
                     Vector3 hBeacon = hunt.BeaconPos;
+
+                    // ---- directions: pick the hunt from "وين أروح؟", then the pin, the edge arrow, the banner, the list
+                    {
+                        var gh = Object.FindAnyObjectByType<GuideHUD>();
+                        var gp = Guide.Get("hunt");
+                        bool gOk = gh != null && gp != null;
+                        if (gOk)
+                        {
+                            Guide.Set(gp);
+                            var rd = DesertBuilder.Route;
+                            Vector3 gdir = (rd[10] - rd[6]).normalized; gdir.y = 0f;
+                            Put(hBeacon - gdir * 220f, gdir, 0f);
+                            yield return new WaitForSeconds(1.2f);
+                            var gc = GameObject.Find("DK_Guide");
+                            bool pinOn = gc != null && gc.transform.Find("SafeArea/Pin").gameObject.activeSelf;
+                            bool bannerOn = gc != null && gc.transform.Find("SafeArea/Banner").gameObject.activeSelf;
+                            Capture("77_guide_pin");
+                            Put(hBeacon + gdir * 120f, gdir, 0f);   // past it: it is behind now
+                            yield return new WaitForSeconds(0.8f);
+                            bool edgeOn = gc != null && gc.transform.Find("SafeArea/Edge").gameObject.activeSelf;
+                            Capture("77b_guide_edge");
+                            gh.OpenSheet();
+                            yield return null; yield return null;
+                            Capture("77c_guide_list");
+                            gh.Close();
+                            gOk = pinOn && bannerOn && edgeOn && Guide.Current == gp;
+                            Debug.Log($"[Guide] {(gOk ? "PASS" : "FAIL")} hunt: pin {pinOn}, banner {bannerOn}, edge arrow {edgeOn}, places {Guide.Places.Count}");
+                        }
+                        else Debug.Log($"[Guide] FAIL setup: guide HUD {gh != null}, hunt place {gp != null}");
+                        Guide.Set(null);
+                    }
+
+                    // ---- a street rival: pulls up, challenges, the battle at the roundabout, the result
+                    {
+                        var sr = Object.FindAnyObjectByType<StreetRivals>();
+                        bool rOk = false; string rWhy = "no rivals";
+                        if (sr != null)
+                        {
+                            var isl = new System.Collections.Generic.List<(Vector3 c, float r)>(SalwaBlockBuilder.Islands);
+                            var (ic, ir) = isl[isl.Count - 1];
+                            Put(ic + new Vector3(ir + 40f, 0f, -60f), Vector3.forward, 30f);
+                            yield return new WaitForSeconds(0.5f);
+                            sr.BattleSecs = 6f;
+                            sr.Challenge(StreetRivals.Roster[0]);
+                            for (float tt = 0f; tt < 10f && sr.state != StreetRivals.State.Asking; tt += Time.deltaTime) yield return null;
+                            bool asked = sr.state == StreetRivals.State.Asking;
+                            Capture("78_rival_call");
+                            sr.Accept();
+                            yield return new WaitForSeconds(4.5f);
+                            Put(ic + new Vector3(ir + 12f, 0f, 0f), Vector3.forward, 0f);
+                            for (float tt = 0f; tt < 8f && sr.state != StreetRivals.State.Battle; tt += Time.deltaTime) yield return null;
+                            bool fought = sr.state == StreetRivals.State.Battle;
+                            yield return new WaitForSeconds(2f);
+                            Capture("78b_rival_battle");
+                            for (float tt = 0f; tt < 10f && sr.state == StreetRivals.State.Battle; tt += Time.deltaTime) yield return null;
+                            bool ended = sr.state == StreetRivals.State.Result;
+                            Capture("78c_rival_result");
+                            rOk = asked && fought && ended;
+                            rWhy = $"asked {asked}, battle {fought}, result {ended} (me {sr.myScore}, him {sr.hisScore}, won {sr.lastWon})";
+                            sr.BattleSecs = 40f;
+                        }
+                        Debug.Log($"[Rival] {(rOk ? "PASS" : "FAIL")} pull-up and battle: {rWhy}");
+                    }
                     Put(hBeacon, Vector3.back, 0f);
                     yield return new WaitForSeconds(1.8f);
                     bool hStarted = Hunt.Running && !car.gameObject.activeSelf;

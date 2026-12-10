@@ -36,6 +36,7 @@ namespace DriftKuwait
                 () => goal.ev != null ? new Vector3(goal.ev.spawn.x, 0f, goal.ev.spawn.z) : (Vector3?)null, UIKit.Gold, 0);
             Guide.Active = null;
             var gh = gameObject.AddComponent<GuideHUD>(); gh.car = car; gh.hud = hud;
+            var sr = gameObject.AddComponent<StreetRivals>(); sr.player = car; sr.scorer = scorer; sr.hud = hud;   // locals who pull up and challenge you
         }
 
         /// A soft light column with a ring on the road and a warm glow: event starts, delivery drop-offs.
