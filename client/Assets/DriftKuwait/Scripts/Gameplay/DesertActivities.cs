@@ -53,6 +53,10 @@ namespace DriftKuwait
             Random.State saved = Random.state; Random.InitState(4242);
             BuildCourse();
             BuildConvoyStart();
+            Guide.Add("course", "تحدي الكونات", "اطلع على طريق البر .. الحلبة بالبر جنب الطريق، اتبع السهم الذهبي", "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف ثانية",
+                () => courseBeacon != null ? courseBeacon.transform.position : (Vector3?)null);
+            Guide.Add("convoy", "القافلة", "اطلع على طريق البر .. الربع ينطرونك أول الطريق على اليمين", "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف ثانية",
+                () => convoyBeacon != null ? convoyBeacon.transform.position : (Vector3?)null);
             BuildBalloons();
             BuildAnimals();
             BuildSpots();
@@ -63,6 +67,7 @@ namespace DriftKuwait
         void OnDestroy()
         {
             if (I == this) I = null;
+            Guide.Remove("course"); Guide.Remove("convoy");
             if (root != null) Destroy(root.gameObject);
             if (ui != null) Destroy(ui.gameObject);
             if (arrow != null) Destroy(arrow.gameObject);

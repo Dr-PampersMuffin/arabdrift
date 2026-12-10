@@ -57,11 +57,15 @@ namespace DriftKuwait
             Vector3 f = (r[11] - r[9]).normalized, right = Vector3.Cross(Vector3.up, f);
             beacon = FreeRoam.MakeBeacon("Beacon_Hunt", r[10] - right * 9.5f, TyreFX.ParticleMaterial("DK_BeaconMat", Texture2D.whiteTexture, new Color(1f, 0.74f, 0.2f, 0.75f)));
             BuildBirdPrototype();
+            Guide.Add("hunt", "صيد الطيور", "اطلع من سلوى على طريق البر .. العمود الذهبي على يسار الطريق بعد البداية بشوي",
+                "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف .. وبتطلع لك «صيد الطيور»",
+                () => beacon != null ? beacon.transform.position : (Vector3?)null, new Color(1f, 0.55f, 0.15f), 1);
         }
 
         void OnDestroy()
         {
             if (I == this) I = null;
+            Guide.Remove("hunt");
             if (running) Restore();
             if (beacon != null) Destroy(beacon);
             if (protos != null) foreach (var pr in protos) if (pr != null) Destroy(pr);

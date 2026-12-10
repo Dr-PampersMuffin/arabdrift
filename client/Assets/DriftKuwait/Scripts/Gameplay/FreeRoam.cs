@@ -29,7 +29,13 @@ namespace DriftKuwait
                 b.go = MakeBeacon("Beacon_" + ev.id, b.pos, mat);
                 if (ev == Story.Next().ev) b.go.transform.localScale = new Vector3(1.4f, 1.8f, 1.4f);   // the next level's beacon stands taller
                 beacons.Add(b);
+                var bb = b;
+                Guide.Add("ev_" + ev.id, ev.titleAr, "اتبع السهم الذهبي للعمود الذهبي", "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف ثانية", () => bb.pos, new Color(1f, 0.85f, 0.4f), 5);
             }
+            Guide.Add("story", "المرحلة الجاية", "اتبع السهم الذهبي .. العمود الطويل هو مرحلتك الجاية", "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف ثانية",
+                () => goal.ev != null ? new Vector3(goal.ev.spawn.x, 0f, goal.ev.spawn.z) : (Vector3?)null, UIKit.Gold, 0);
+            Guide.Active = null;
+            var gh = gameObject.AddComponent<GuideHUD>(); gh.car = car; gh.hud = hud;
         }
 
         /// A soft light column with a ring on the road and a warm glow: event starts, delivery drop-offs.
@@ -96,7 +102,22 @@ namespace DriftKuwait
             hud.MissionTitle = goal.title;
             hud.MissionSub = goal.sub;
             Vector3 cp = car.transform.position;
-            if (goal.ev != null)
+            // the player picked somewhere else from "وين أروح؟": the chevron and the mission line point there
+            var pick = Guide.Current;
+            if (pick != null && pick.id != "story")
+            {
+                Vector3 to = pick.pos().Value - cp; to.y = 0f;
+                hud.MissionTitle = pick.name; hud.MissionSub = "اتبع السهم الذهبي"; hud.MissionTime = UIKit.Dig((long)to.magnitude) + " م";
+                if (arrow == null) arrow = MakeArrow();
+                bool show = to.magnitude > 14f;
+                arrow.gameObject.SetActive(show);
+                if (show)
+                {
+                    arrow.position = cp + Vector3.up * (2.6f + Mathf.Sin(Time.time * 3f) * 0.12f);
+                    arrow.rotation = Quaternion.Slerp(arrow.rotation, Quaternion.LookRotation(to.normalized), 1f - Mathf.Exp(-8f * Time.deltaTime));
+                }
+            }
+            else if (goal.ev != null)
             {
                 Vector3 tgt = new Vector3(goal.ev.spawn.x, 0f, goal.ev.spawn.z);
                 Vector3 to = tgt - cp; to.y = 0f;
@@ -135,6 +156,7 @@ namespace DriftKuwait
 
         void OnDestroy()
         {
+            Guide.Remove("story"); foreach (var b in beacons) if (b.ev != null) Guide.Remove("ev_" + b.ev.id);
             if (arrow != null) Destroy(arrow.gameObject);
             foreach (var b in beacons) if (b.go != null) Destroy(b.go);
         }
