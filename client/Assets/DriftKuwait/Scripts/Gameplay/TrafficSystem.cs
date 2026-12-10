@@ -19,7 +19,8 @@ namespace DriftKuwait
             public DisplayWheels wheels;
             public Vector4 road;          // x0, x1, z0, z1
             public bool alongX;
-            public float dir, speed, cruise, stopTimer, turnCooldown, blocked, touch;
+            public float dir, speed, cruise, stopTimer, turnCooldown, blocked, touch, hornCd;
+            public AudioSource horn;
             public Collider col;
             public bool police;
         }
@@ -30,7 +31,24 @@ namespace DriftKuwait
         readonly List<Vector4> roads = new List<Vector4>();
         readonly List<Agent> agents = new List<Agent>();
         readonly List<(Vector3 c, float r)> islands = new List<(Vector3, float)>();
-        float patrolCooldown = 40f;
+        float patrolCooldown = 40f, hornAny;
+        static AudioClip hornClip;
+
+        /// Real drivers react: a car you drift or blast past close by leans on the horn and brakes; one you hit honks long.
+        void Honk(Agent a, float vol, float pitch, float brake)
+        {
+            if (a.police || a.hornCd > 0f || hornAny > 0f) return;
+            if (hornClip == null) hornClip = Resources.Load<AudioClip>("DriftKuwait/Audio/horn");
+            if (hornClip == null) return;
+            if (a.horn == null)
+            {
+                a.horn = a.go.AddComponent<AudioSource>();
+                a.horn.spatialBlend = 1f; a.horn.minDistance = 8f; a.horn.maxDistance = 90f; a.horn.rolloffMode = AudioRolloffMode.Linear; a.horn.playOnAwake = false;
+            }
+            a.horn.pitch = pitch; a.horn.PlayOneShot(hornClip, vol * GameSettings.Effects);
+            a.hornCd = Random.Range(7f, 11f); hornAny = 1.6f;
+            if (brake > 0f) a.stopTimer = Mathf.Max(a.stopTimer, brake);
+        }
         int groundMask;
 
         void Start()
@@ -114,7 +132,7 @@ namespace DriftKuwait
             float dt = Time.deltaTime;
             if (dt <= 0f || player == null) return;
             Vector3 pp = player.transform.position;
-            patrolCooldown -= dt;
+            patrolCooldown -= dt; hornAny -= dt;
 
             foreach (var a in agents)
             {
@@ -129,6 +147,9 @@ namespace DriftKuwait
                 float toPlayer = Vector3.Distance(pos, pp);
                 // Bumped: stop a moment. Still touching after 3 s (you are pinned or wedged): it lets go, passes
                 // through you as a ghost and drives off, so the player can never be trapped by traffic.
+                a.hornCd -= dt;
+                if (toPlayer < 3.6f && a.touch == 0f) Honk(a, 1f, Random.Range(0.92f, 1.05f), 0f);   // you hit him
+                else if (toPlayer < 11f && (Mathf.Abs(player.DriftAngle) > 20f || player.SpeedKmh > 75f)) Honk(a, 0.8f, Random.Range(0.95f, 1.12f), 1.2f);   // too close, too wild
                 if (toPlayer < 3.6f) { a.touch += dt; if (a.touch < 3f) a.stopTimer = 2.5f; else { a.stopTimer = 0f; if (a.col != null) a.col.enabled = false; } }
                 else { a.touch = 0f; if (a.col != null && !a.col.enabled && toPlayer > 8f) a.col.enabled = true; }
 
