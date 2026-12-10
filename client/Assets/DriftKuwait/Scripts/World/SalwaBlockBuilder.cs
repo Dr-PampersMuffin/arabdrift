@@ -843,7 +843,23 @@ namespace DriftKuwait
         }
 
         // ------------------------------------------------------------------ props
-        static void Palm(Vector3 b, float height)
+        public static Material PalmTrunkMat() => TextureKit.Trunk != null
+            ? Mat.Textured("M_PalmTrunkTex", TextureKit.Trunk, Color.white, 0.1f, new Vector2(1.4f, 0.9f))
+            : Mat.Paint("M_PalmTrunk", new Color(0.42f, 0.33f, 0.24f), 0.15f);
+
+        public static Material PalmFrondMat()
+        {
+            var frondMat = Mat.Textured("M_PalmFrondTex", TextureKit.Frond, Color.white, 0.2f, Vector2.one);
+            frondMat.SetFloat("_AlphaClip", 1f); frondMat.SetFloat("_Cutoff", 0.4f); frondMat.EnableKeyword("_ALPHATEST_ON");
+            frondMat.SetFloat("_Cull", 0f);
+            frondMat.renderQueue = 2450;
+            return frondMat;
+        }
+
+        static void Palm(Vector3 b, float height) => PalmInto(trunkKit, frondKit, collKit, dateKit, b, height);
+
+        /// A date palm into the given mesh kits (the corniche and the farms grow their own with these).
+        public static void PalmInto(MeshKit trunkKit, MeshKit frondKit, MeshKit collKit, MeshKit dateKit, Vector3 b, float height)
         {
             trunkKit.Lathe(b, new[] { new Vector2(0, 0), new Vector2(0.34f, 0), new Vector2(0.27f, 0.6f), new Vector2(0.22f, height * 0.5f),
                                       new Vector2(0.19f, height), new Vector2(0, height + 0.05f) }, 12);
@@ -946,6 +962,7 @@ namespace DriftKuwait
                 float a = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(460f, 950f);
                 Vector3 p = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
                 if (p.z < -380f && p.x > -120f && p.x < 260f) continue;   // keep the desert highway clear
+                if (p.z > 380f && Mathf.Abs(p.x) < 70f) continue;           // and the highway north to the corniche
                 if ((p - TowersPos).sqrMagnitude < 140f * 140f) continue;
                 var k = farKits[Random.Range(0, 3)];
                 var rot = Quaternion.Euler(0f, Mathf.Round(Random.Range(0f, 4f)) * 90f + Random.Range(-4f, 4f), 0f);
@@ -1036,14 +1053,8 @@ namespace DriftKuwait
             kerbYellow.ToObject("Kerb_Yellow", root, Mat.Paint("M_KerbY", new Color(0.80f, 0.64f, 0.16f), 0.2f));
             kerbBlack.ToObject("Kerb_Black", root, Mat.Paint("M_KerbB", new Color(0.11f, 0.105f, 0.10f), 0.2f));
             paintKit.ToObject("RoadPaint", root, Mat.Paint("M_RoadPaint", new Color(0.92f, 0.92f, 0.88f), 0.45f));
-            trunkKit.ToObject("PalmTrunks", root, TextureKit.Trunk != null
-                ? Mat.Textured("M_PalmTrunkTex", TextureKit.Trunk, Color.white, 0.1f, new Vector2(1.4f, 0.9f))
-                : Mat.Paint("M_PalmTrunk", new Color(0.42f, 0.33f, 0.24f), 0.15f));
-            var frondMat = Mat.Textured("M_PalmFrondTex", TextureKit.Frond, Color.white, 0.2f, Vector2.one);
-            frondMat.SetFloat("_AlphaClip", 1f); frondMat.SetFloat("_Cutoff", 0.4f); frondMat.EnableKeyword("_ALPHATEST_ON");
-            frondMat.SetFloat("_Cull", 0f);
-            frondMat.renderQueue = 2450;
-            frondKit.ToObject("PalmFronds", root, frondMat);
+            trunkKit.ToObject("PalmTrunks", root, PalmTrunkMat());
+            frondKit.ToObject("PalmFronds", root, PalmFrondMat());
 
             var coll = new GameObject("StaticColliders");
             coll.transform.SetParent(root, false);

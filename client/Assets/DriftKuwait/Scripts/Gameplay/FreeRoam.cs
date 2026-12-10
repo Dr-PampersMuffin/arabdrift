@@ -34,6 +34,10 @@ namespace DriftKuwait
             }
             Guide.Add("story", "المرحلة الجاية", "اتبع السهم الذهبي .. العمود الطويل هو مرحلتك الجاية", "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف ثانية",
                 () => goal.ev != null ? new Vector3(goal.ev.spawn.x, 0f, goal.ev.spawn.z) : (Vector3?)null, UIKit.Gold, 0);
+            Guide.Add("corniche", "شارع الخليج", "اطلع شمال على الشارع العام لين البحر .. شارع الخليج طويل وسريع", "هذا شارع الخليج .. دوس!",
+                () => CornicheBuilder.Junction, new Color(0.35f, 0.8f, 1f), 2);
+            Guide.Add("towers", "أبراج الكويت", "شارع الخليج شرق .. ولف يسار للأبراج", "وقّف عند الأبراج وتصوّر!",
+                () => CornicheBuilder.TowersPark, new Color(0.35f, 0.8f, 1f), 3);
             Guide.Active = null;
             var gh = gameObject.AddComponent<GuideHUD>(); gh.car = car; gh.hud = hud;
             var sr = gameObject.AddComponent<StreetRivals>(); sr.player = car; sr.scorer = scorer; sr.hud = hud;   // locals who pull up and challenge you

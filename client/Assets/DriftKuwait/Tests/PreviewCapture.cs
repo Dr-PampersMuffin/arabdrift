@@ -566,6 +566,31 @@ namespace DriftKuwait.Preview
                         }
                         Debug.Log($"[Rival] {(rOk ? "PASS" : "FAIL")} pull-up and battle: {rWhy}");
                     }
+
+                    // ---- the corniche: the highway north, the Gulf Road by the sea, the harbour, the towers
+                    {
+                        var gr = CornicheBuilder.GulfRoad;
+                        bool cOk = gr.Count > 100;
+                        if (cOk)
+                        {
+                            Put(new Vector3(3f, 0.6f, 900f), Vector3.forward, 25f);
+                            yield return new WaitForSeconds(1.5f);
+                            Capture("79_corniche_highway");
+                            int gi = gr.Count / 5;
+                            Vector3 gdir2 = (gr[gi + 3] - gr[gi]).normalized;
+                            Put(gr[gi] - Vector3.Cross(Vector3.up, gdir2) * 4.5f + Vector3.up * 0.6f, gdir2, 30f);
+                            yield return new WaitForSeconds(1.5f);
+                            Capture("79b_corniche_gulfroad");
+                            Put(new Vector3(-430f, 0.6f, 1215f), Vector3.left, 0f);
+                            yield return new WaitForSeconds(1.2f);
+                            Capture("79c_corniche_harbour");
+                            Put(CornicheBuilder.TowersPark + new Vector3(0f, 0.6f, -60f), Vector3.forward, 0f);
+                            yield return new WaitForSeconds(1.2f);
+                            Capture("79d_corniche_towers");
+                            cOk = car.transform.position.y > -1f;   // still on the ground (no holes)
+                        }
+                        Debug.Log($"[Corniche] {(cOk ? "PASS" : "FAIL")} built: road points {gr.Count}, car y {car.transform.position.y:F2}");
+                    }
                     Put(hBeacon, Vector3.back, 0f);
                     yield return new WaitForSeconds(1.8f);
                     bool hStarted = Hunt.Running && !car.gameObject.activeSelf;

@@ -38,6 +38,7 @@ namespace DriftKuwait
             Atmosphere.Build(root.transform);
             SalwaBlockBuilder.Build(root.transform);
             DesertBuilder.Build(root.transform);
+            CornicheBuilder.Build(root.transform);   // شارع الخليج: the coast road, beach, harbour and the towers
             StreetProps.Build(root.transform);
 
             var camGo = new GameObject("DK_Camera");
