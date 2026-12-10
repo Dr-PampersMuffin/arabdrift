@@ -106,13 +106,13 @@ namespace DriftKuwait
             var bp = UIKit.Panel(safe, "Banner", UIKit.Ink);
             banner = bp.rectTransform;
             // sits between the HUD's left column (mission, minimap) and the gauges on the right, under the score
-            UIKit.Place(banner, new Vector2(0.5f, 1f), new Vector2(-20f, -150f), new Vector2(820f, 236f));
+            UIKit.Place(banner, new Vector2(0.5f, 1f), new Vector2(-20f, -150f), new Vector2(860f, 272f));
             bannerTitle = UIKit.Label(banner, "T", "", 44, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(bannerTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(790f, 62f));
             UIKit.Fit(bannerTitle, 36, 44);
             bannerHow = UIKit.Label(banner, "H", "", 36, UIKit.Cream, TextAnchor.UpperCenter, UIKit.Arabic, false);
             bannerHow.lineSpacing = 1.05f;
-            UIKit.Place(bannerHow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(790f, 150f));
+            UIKit.Place(bannerHow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -74f), new Vector2(830f, 190f));
             banner.gameObject.SetActive(false);
 
             Guide.OnSet += Picked;
@@ -137,7 +137,7 @@ namespace DriftKuwait
         void Show(string title, string how, float secs)
         {
             bannerTitle.text = UIKit.Ar(title);
-            bannerHow.text = UIKit.ArWrap(how ?? "", 38);   // two lines, wrapped before shaping
+            bannerHow.text = UIKit.ArWrap(how ?? "", 42);   // two lines, wrapped before shaping
             bannerT = secs;
             banner.gameObject.SetActive(true);
         }
