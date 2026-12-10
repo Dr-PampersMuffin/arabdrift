@@ -246,7 +246,7 @@ namespace DriftKuwait
                     if (r.Length < 5) continue;
                     float sgn = Mathf.Sign(r[0]);
                     var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                    UnityEngine.Object.Destroy(q.GetComponent<Collider>());
+                    UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
                     q.name = "DoorDecal";
                     q.layer = root.gameObject.layer;
                     q.transform.SetParent(bodyRoot.transform, false);
