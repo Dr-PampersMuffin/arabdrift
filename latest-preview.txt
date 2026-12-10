@@ -1,6 +1,84 @@
-preview run 93 ref run/preview-ci sha 3143a0b21d25d12f413fad00b499310e0e659719 play=failure
+preview run 94 ref run/preview-ci sha 9ee6949733da1c6e4c2d9eca84b37098d56a9202 play=failure
 ----- test results -----
 ----- [Preview] / errors from the log -----
+2878:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(56,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2879:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2880:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2881:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2894:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(56,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2895:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2896:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2897:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2907:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(56,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2908:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2909:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2910:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2918:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2919:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2920:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2928:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2929:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+2930:Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
 ----- handling -----
 ----- stress tests -----
 ----- log tail -----
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+*** Tundra build failed (35.98 seconds), 805 items updated, 817 evaluated
+## Script Compilation Error for: Csc Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.dll (+2 others)
+## CmdLine: "/opt/unity/Editor/Data/NetCoreRuntime/dotnet" exec "/opt/unity/Editor/Data/DotNetSdkRoslyn/csc.dll" /nostdlib /noconfig /shared "@Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.rsp" "@Library/Bee/artifacts/2400b0aEDbg.dag/DriftKuwait.rsp2"
+## Output:
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(56,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(56,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(58,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,13): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Gameplay/DesertActivities.cs(70,37): error CS0119: 'DesertActivities.Guide(Vector3)' is a method, which is not valid in the given context
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Total cache size 22952944
+AssetDatabase: script compilation time: 37.600866s
+Total cache size after purge 22952944, took 00:00:00.0525989
+Scripts have compiler errors.
+
+SDL leaked 2 allocations
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
