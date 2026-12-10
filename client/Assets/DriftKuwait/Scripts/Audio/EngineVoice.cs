@@ -70,6 +70,12 @@ namespace DriftKuwait
                     p.lowpassHz = 2200f; p.drive = 2.1f; p.whineLevel = 0f; p.formants = new[] { (420f, 1.2f, 0.4f), (85f, 0.8f, 1.5f), (42f, 1.0f, 1.1f) };
                     p.echoMs = 125f; p.echoMix = 0.32f; p.echoFb = 0.32f;
                     return true;
+                case "cobra_taxi":    // تاكسي: an 80s Chevy-style small-block V8 sedan: the real Cobra V8 recording without its supercharger,
+                                      // lower and lazier, a loose burbling idle, soft single exhaust, a big echo off the villas
+                    p = Cobra(); p.whineLevel = 0f; p.pitch = 0.82f; p.lope = 0.42f; p.rough = 0.35f; p.drive = 1.9f;
+                    p.lowpassHz = 2400f; p.crackle = 0.5f; p.formants = new[] { (480f, 1.1f, 0.35f), (95f, 0.8f, 1.5f), (48f, 1.0f, 1.0f) };
+                    p.echoMs = 110f; p.echoMix = 0.3f; p.echoFb = 0.28f;
+                    return true;
                 case "deep4":
                     p = new Profile { amp = Four, firingOrder = 2f, formants = new[] { (90f, 2.5f, 1.3f), (240f, 3f, 0.7f) }, drive = 2.8f, lope = 0.25f, crackle = 0.7f, norm = 0.31f };
                     return true;
