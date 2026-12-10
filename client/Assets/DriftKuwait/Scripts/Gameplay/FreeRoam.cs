@@ -35,17 +35,20 @@ namespace DriftKuwait
             Guide.Add("story", "المرحلة الجاية", "اتبع السهم الذهبي .. العمود الطويل هو مرحلتك الجاية", "خفّف تحت ٣٥ وادخل الدائرة الذهبية ووقّف ثانية",
                 () => goal.ev != null ? new Vector3(goal.ev.spawn.x, 0f, goal.ev.spawn.z) : (Vector3?)null, UIKit.Gold, 0);
             Guide.Add("corniche", "شارع الخليج", "اطلع شمال على الشارع العام لين البحر .. شارع الخليج طويل وسريع", "هذا شارع الخليج .. دوس!",
-                () => CornicheBuilder.Junction, new Color(0.35f, 0.8f, 1f), 2);
+                () => AreaLocks.Open("corniche") ? CornicheBuilder.Junction : (Vector3?)null, new Color(0.35f, 0.8f, 1f), 2);
             Guide.Add("towers", "أبراج الكويت", "شارع الخليج شرق .. ولف يسار للأبراج", "وقّف عند الأبراج وتصوّر!",
-                () => CornicheBuilder.TowersPark, new Color(0.35f, 0.8f, 1f), 3);
+                () => AreaLocks.Open("corniche") ? CornicheBuilder.TowersPark : (Vector3?)null, new Color(0.35f, 0.8f, 1f), 3);
             Guide.Add("farms", "المزارع", "اطلع غرب على الشارع العرضي لين آخره .. الطريق الريفي يوديك للمزارع", "الطرق هني حصى .. قحّص على راحتك",
-                () => FarmsBuilder.Gate, new Color(0.55f, 0.85f, 0.35f), 4);
+                () => AreaLocks.Open("farms") ? FarmsBuilder.Gate : (Vector3?)null, new Color(0.55f, 0.85f, 0.35f), 4);
             Guide.Add("suburb", "الرميثية", "اطلع شرق على الشارع العرضي لين آخره .. ديرة ثانية وستايل ثاني", "شوارع ضيقة ودوّار كبير .. قحّص!",
-                () => SuburbBuilder.Entry, new Color(0.95f, 0.6f, 0.75f), 4);
+                () => AreaLocks.Open("suburb") ? SuburbBuilder.Entry : (Vector3?)null, new Color(0.95f, 0.6f, 0.75f), 4);
             Guide.Add("coop", "الجمعية", "بالرميثية .. يسار الدوّار الكبير", "وقف بالمواقف وارتاح",
-                () => SuburbBuilder.Coop, new Color(0.95f, 0.6f, 0.75f), 6);
+                () => AreaLocks.Open("suburb") ? SuburbBuilder.Coop : (Vector3?)null, new Color(0.95f, 0.6f, 0.75f), 6);
             Guide.Active = null;
             var gh = gameObject.AddComponent<GuideHUD>(); gh.car = car; gh.hud = hud;
+            locks = AreaLocks.Build();   // the roads into the maps not open yet
+            var opened = AreaLocks.NewlyOpen();
+            if (opened != null) gh.Announce("منطقة جديدة: " + opened.nameAr + "!", "انفتحت لك .. اضغط «وين أروح؟» واختارها، والسهم يوديك");
             var sr = gameObject.AddComponent<StreetRivals>(); sr.player = car; sr.scorer = scorer; sr.hud = hud;   // locals who pull up and challenge you
         }
 
@@ -165,8 +168,11 @@ namespace DriftKuwait
             else if (enterHold > 0f) enterHold = 0f;
         }
 
+        System.Collections.Generic.List<GameObject> locks;
+
         void OnDestroy()
         {
+            if (locks != null) foreach (var l in locks) if (l != null) Destroy(l);
             Guide.Remove("story"); foreach (var b in beacons) if (b.ev != null) Guide.Remove("ev_" + b.ev.id);
             if (arrow != null) Destroy(arrow.gameObject);
             foreach (var b in beacons) if (b.go != null) Destroy(b.go);

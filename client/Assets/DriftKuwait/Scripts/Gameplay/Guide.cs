@@ -153,6 +153,10 @@ namespace DriftKuwait
             Show(p.name + (d != "" ? "   •   " + d : ""), p.how, 6f);
         }
 
+        /// A card for big news (a new map open), a little later so it is not lost in the drive's first second.
+        public void Announce(string title, string how) { pending = (title, how); }
+        (string, string)? pending;
+
         void Show(string title, string how, float secs)
         {
             bannerTitle.text = UIKit.Ar(title);
@@ -181,6 +185,7 @@ namespace DriftKuwait
 
             if (bannerT > 0f) { bannerT -= Time.unscaledDeltaTime; if (bannerT <= 0f || Hidden) banner.gameObject.SetActive(false); }
 
+            if (pending.HasValue && !Hidden && Time.timeSinceLevelLoad > 2.5f) { var (pt, ph) = pending.Value; pending = null; tipT = 0f; Show(pt, ph, 7f); Sfx.Play("ui_reward", 0.9f); }
             // first drive after the update: point at the new things
             if (tipT > 0f && !Hidden)
             {

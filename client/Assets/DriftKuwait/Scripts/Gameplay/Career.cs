@@ -7,7 +7,7 @@ namespace DriftKuwait
     /// (and later districts). Saved locally; the server validates results once online competition arrives.
     public static class Career
     {
-        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery }
+        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap }
 
         public class EventDef
         {
@@ -27,6 +27,10 @@ namespace DriftKuwait
             public int police;                 // police missions: 0 plain escape, 1 roadblocks, 2 full manhunt, 3 delivery under chase
             public int difficulty = 1;         // police missions: 0 easy, 1 normal, 2 hard
             public int startHeat = 1;
+            public string route;               // races: RaceRoutes id
+            public int laps = 1, traps = 5;    // circuits: laps; speed traps: cameras
+            public string[] rivalCars;         // races: the three cars on the grid
+            public float width = 14f;          // races: road width (arch size, lanes)
         }
 
         public static readonly List<EventDef> Events = new List<EventDef>
@@ -53,6 +57,28 @@ namespace DriftKuwait
                 howAr = "اطلع من سلوى جنوب للبر. اسبقهم للمخيم، ولو لحقتك الدورية لا توقف.", seconds = 210f, stars = new long[] { 1, 2, 3 },
                 cash = 6000, rep = 90, needStars = 2, spawn = new Vector3(2f, 0.6f, -392f), yaw = 180f, mapPos = new Vector2(0.5f, 0.98f) },
 
+            // The new maps. Each stage takes you somewhere new: the corniche, the suburb, the farms.
+            new EventDef { id = "gulf_sprint", district = "salwa", kind = Kind.Sprint, titleAr = "سباق شارع الخليج", goalAr = "اسبق الربع لآخر شارع الخليج",
+                howAr = "أول مرة على شارع الخليج. ثلاث سيارات وأنت .. من الدوّار شرق لين آخر الشارع. خذ المنعطفات من الداخل ودوس بالخطوط الطويلة.",
+                seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 7000, rep = 90, needStars = 2, route = "gulf_east", width = 19f,
+                rivalCars = new[] { "faris", "ghazal", "wanait" }, spawn = new Vector3(4f, 0.6f, 1150f), yaw = 90f, mapPos = new Vector2(0.6f, 0.4f) },
+            new EventDef { id = "gulf_traps", district = "salwa", kind = Kind.SpeedTrap, titleAr = "كاميرات الخليج", goalAr = "مر على خمس كاميرات رادار بأعلى سرعة",
+                howAr = "الشرطة حطت كاميرات على شارع الخليج. كل كاميرا تصوّر سرعتك .. مجموع السرعات هو نتيجتك. دوس!",
+                seconds = 150f, stars = new long[] { 650, 800, 900 }, cash = 6500, rep = 80, needStars = 3, route = "gulf_full", width = 19f, traps = 5,
+                spawn = new Vector3(-1140f, 0.6f, 1108f), yaw = 80f, mapPos = new Vector2(0.62f, 0.42f) },
+            new EventDef { id = "rum_circuit", district = "salwa", kind = Kind.Circuit, chapter = 2, titleAr = "حلبة الرميثية", goalAr = "لفّتين على شوارع الرميثية .. وخلك الأول",
+                howAr = "الرميثية: شوارع ضيقة وزوايا قايمة. لفّتين حول الديرة ضد ثلاث سيارات. قحّص بالزوايا بس لا تصدم الجدران.",
+                seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 8000, rep = 100, route = "suburb_loop", laps = 2, width = 9f,
+                rivalCars = new[] { "shaheen", "faris", "ghazal" }, spawn = new Vector3(1262f, 0.6f, 20f), yaw = 0f, mapPos = new Vector2(0.7f, 0.5f) },
+            new EventDef { id = "rum_sail", district = "salwa", kind = Kind.Zone, chapter = 2, titleAr = "دوّار الشراع", goalAr = "قحّص حول دوّار الشراع بالرميثية",
+                howAr = "أكبر دوّار بالمنطقة، والنصب بنصّه مثل أشرعة البوم. النقاط تنحسب بس داخل الدائرة.",
+                seconds = 75f, stars = new long[] { 1600, 4200, 8000 }, cash = 7000, rep = 90, zone = new Vector3(1560f, 0f, 0f), zoneRadius = 38f,
+                spawn = new Vector3(1556f, 0.6f, -72f), yaw = 0f, mapPos = new Vector2(0.7f, 0.52f) },
+            new EventDef { id = "farm_rally", district = "salwa", kind = Kind.Circuit, chapter = 2, titleAr = "رالي المزارع", goalAr = "لفّة كاملة على طرق الحصى حول المزارع .. وخلك الأول",
+                howAr = "حصى وغبار وجمال على الطريق. لفّة وحدة حول المزارع ضد ثلاث سيارات. الحصى يزلّق .. ادخل المنعطف بدري.",
+                seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 9000, rep = 110, route = "farms_loop", laps = 1, width = 11f,
+                rivalCars = new[] { "wanait", "faris", "shaheen" }, spawn = new Vector3(-1370f, 0.6f, -60f), yaw = 0f, mapPos = new Vector2(0.3f, 0.55f) },
+
             // Chapter 2, the workshop's own work: deliver repaired customer cars across Salwa, on time and without a scratch.
             // Result = the car's condition in % on arrival (0 = late). Stars at 60 / 80 / 95 %.
             new EventDef { id = "salwa_job_taxi", district = "salwa", kind = Kind.Delivery, chapter = 2, titleAr = "تاكسي بو فهد", clientAr = "بو فهد",
@@ -64,9 +90,9 @@ namespace DriftKuwait
                 seconds = 80f, stars = new long[] { 60, 80, 95 }, cash = 6500, rep = 60, carId = "tr_pickup",
                 spawn = new Vector3(90f, 0.6f, 40f), yaw = 180f, dest = new Vector3(-190f, 0f, -160f), mapPos = new Vector2(0.5f, 0.1f) },
             new EventDef { id = "salwa_job_sedan", district = "salwa", kind = Kind.Delivery, chapter = 2, titleAr = "سيارة الشيخ", clientAr = "الشيخ",
-                goalAr = "وصّل سيارة الشيخ .. اتبع السهم الأخضر، ولا خدش واحد", howAr = "هذي أغلى سيّارة دخلت الكراج. لو وصلت سليمة، اسمنا يكبر بالديرة.",
+                goalAr = "وصّل سيارة الشيخ لجمعية الرميثية .. اتبع السهم، ولا خدش واحد", howAr = "هذي أغلى سيّارة دخلت الكراج. لو وصلت سليمة، اسمنا يكبر بالديرة.",
                 seconds = 110f, stars = new long[] { 70, 88, 97 }, cash = 9000, rep = 90, carId = "tr_sedan_big", needStars = 2,
-                spawn = new Vector3(180f, 0.6f, -200f), yaw = 0f, dest = new Vector3(-95f, 0f, 242f), mapPos = new Vector2(0.18f, 0.78f) },
+                spawn = new Vector3(180f, 0.6f, -200f), yaw = 0f, dest = new Vector3(1410f, 0f, 112f), mapPos = new Vector2(0.18f, 0.78f) },   // to the co-op in Rumaithiya
             // Police missions: the patrol gets organised. Roadblocks, cars that cut you off, and a full manhunt.
             new EventDef { id = "salwa_roadblock", district = "salwa", kind = Kind.Escape, police = 1, difficulty = 1, startHeat = 2, titleAr = "الحواجز",
                 goalAr = "اهرب من الدورية .. وفيه حواجز قدّامك", howAr = "الدوريات سكّرت الشوارع. كل حاجز فيه فتحة صغيرة جنب الرصيف .. دوّرها وعدّ منها.",

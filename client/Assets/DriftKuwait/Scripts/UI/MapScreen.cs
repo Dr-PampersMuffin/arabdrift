@@ -41,6 +41,11 @@ namespace DriftKuwait
             { "salwa_job_taxi", new Vector2(1040f, 470f) },
             { "salwa_job_pickup", new Vector2(790f, 590f) },
             { "salwa_job_sedan", new Vector2(1085f, 535f) },
+            { "gulf_sprint", new Vector2(1098f, 560f) },      // the Gulf Road
+            { "gulf_traps", new Vector2(1112f, 615f) },
+            { "rum_circuit", new Vector2(1005f, 468f) },      // Rumaithiya
+            { "rum_sail", new Vector2(980f, 440f) },
+            { "farm_rally", new Vector2(820f, 640f) },        // the farms
         };
 
         static Vector2 UV(Vector2 px) => new Vector2(px.x / PaintW, 1f - px.y / PaintH);

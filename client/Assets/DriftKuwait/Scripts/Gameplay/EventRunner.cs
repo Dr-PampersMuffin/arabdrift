@@ -6,7 +6,7 @@ namespace DriftKuwait
 {
     /// Runs one career event inside a drive: places the car, counts down, keeps the clock and the result, shows the
     /// goal and the next star target on the HUD, then hands the result to the results screen.
-    public class EventRunner : MonoBehaviour
+    public partial class EventRunner : MonoBehaviour
     {
         public Career.EventDef ev;
         public DriftCarController car;
@@ -73,6 +73,7 @@ namespace DriftKuwait
                 var r2 = RivalRacer.Spawn("ghazal", car.transform.position + right * 3.4f + car.transform.forward * 3f, rot, route, 3f, 1.0f, car);
                 foreach (var r in new[] { r1, r2 }) if (r != null) { r.car.Body.isKinematic = true; rivals.Add(r); }
             }
+            if (IsRaceLike) RaceStart();
             StartCoroutine(Countdown());
         }
 
@@ -159,7 +160,7 @@ namespace DriftKuwait
                 if (to.sqrMagnitude > 0.01f) dropArrow.rotation = Quaternion.Slerp(dropArrow.rotation, Quaternion.LookRotation(to.normalized), 1f - Mathf.Exp(-8f * Time.deltaTime));
                 if (to.magnitude < 9f && car.SpeedKmh < 60f) { pursuit.Cleanup(); hud.InPursuit = false; Finish((long)Mathf.Max(1f, elapsed)); return; }
             }
-            if (ev.kind != Career.Kind.Escape)
+            if (ev.kind != Career.Kind.Escape && !IsRaceLike)
             {
                 if (!scorer.Drifting)
                 {
@@ -179,6 +180,15 @@ namespace DriftKuwait
             {
                 RunUpdate();
                 if (finished) return;
+            }
+            if (IsRaceLike)
+            {
+                RaceUpdate();
+                if (finished) return;
+                hud.JudgedValue = -1;
+                hud.MissionTime = RaceHudLine();
+                if (ev.seconds > 0f && timeLeft <= 0f) Finish(ev.kind == Career.Kind.SpeedTrap ? trapSum : 0);
+                return;
             }
 
             long result = Result();
@@ -224,6 +234,8 @@ namespace DriftKuwait
             if (ev.kind == Career.Kind.Escape && (ev.police == 1 || ev.police == 2)) return "دوّر الفتحة جنب الرصيف في كل حاجز، وغيّر الشارع قبل لا يسكّرون التقاطع";
             if (ev.kind == Career.Kind.Escape) return "ابتعد عن الدورية واستخدم الشوارع الضيقة عشان تفقدك";
             if (ev.kind == Career.Kind.Delivery) return timeLeft <= 0f ? "تأخرت على الزبون .. خذ الشارع العام وخل التقحيص لبعدين" : "كل صدمة تنقص من حالة السيارة .. الزبون يبيها سليمة";
+            if (IsRace) return racePlace > 1 ? "خذ المنعطفات من الداخل واستخدم النيترو بالخطوط الطويلة .. كل صدمة تخسرك مركز" : "كفو";
+            if (ev.kind == Career.Kind.SpeedTrap) return "قبل كل كاميرا خلك على خط سيدة ودوس للآخر .. لا تقحّص عندها";
             if (ev.kind == Career.Kind.Run) return hits >= 3 ? $"صدمت {hits} مرات .. كل صدمة تبطّئك" : "خذ المنعطفات بتقحيصة قصيرة وخلك على الإسفلت .. الرمل يبطّئ";
             float t = Mathf.Max(1f, elapsed);
             if (ev.kind == Career.Kind.Zone && outsideTime / t > 0.35f) return "النقاط تنحسب بس داخل الدائرة الذهبية حول الدوّار";
@@ -236,7 +248,7 @@ namespace DriftKuwait
 
         long NextTarget(long result)
         {
-            if (ev.stars == null || ev.kind == Career.Kind.Escape || ev.kind == Career.Kind.Run) return 0;
+            if (ev.stars == null || ev.kind == Career.Kind.Escape || ev.kind == Career.Kind.Run || IsRace) return 0;
             foreach (var t in ev.stars) if (result < t) return t;
             return 0;
         }
@@ -308,6 +320,7 @@ namespace DriftKuwait
             if (dropBeacon != null) Destroy(dropBeacon);
             if (dropArrow != null) Destroy(dropArrow.gameObject);
             foreach (var r in rivals) if (r != null) Destroy(r.gameObject);
+            RaceCleanup();
         }
 
         static GameObject ZoneRing(Vector3 c, float r)
