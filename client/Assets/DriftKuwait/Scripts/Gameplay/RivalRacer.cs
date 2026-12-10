@@ -34,7 +34,8 @@ namespace DriftKuwait
             if (index >= route.Count - 2) { finished = true; input.aiThrottle = 0f; input.aiBrake = 1f; return; }
 
             // Aim at a point ahead on the line, offset into this racer's lane
-            int ahead = Mathf.Min(route.Count - 1, index + 3 + Mathf.RoundToInt(car.SpeedKmh / 35f));
+            float kmh = car.SpeedKmh; if (float.IsNaN(kmh) || float.IsInfinity(kmh)) kmh = 0f;
+            int ahead = Mathf.Clamp(index + 3 + Mathf.RoundToInt(kmh / 35f), 0, route.Count - 1);
             Vector3 a = route[ahead], b = route[Mathf.Min(route.Count - 1, ahead + 1)];
             Vector3 r = Vector3.Cross(Vector3.up, (b - a).normalized);
             Vector3 target = a + r * lane;

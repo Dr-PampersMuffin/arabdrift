@@ -384,7 +384,7 @@ namespace DriftKuwait
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             go.name = name;
-            UnityEngine.Object.Destroy(go.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());   // now, not at the end of the frame: a concave collider on a moving body breaks its mass and inertia
             go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
