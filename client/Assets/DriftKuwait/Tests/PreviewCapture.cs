@@ -645,7 +645,7 @@ namespace DriftKuwait.Preview
                         foreach (var id in rts) { var rr = RaceRoutes.Get(id); int n = rr != null ? rr.Count : 0; counts.Add(id + " " + n); rOk2 &= n > 40; }
                         Debug.Log($"[Race] {(rOk2 ? "PASS" : "FAIL")} routes: {string.Join(", ", counts)}");
                         float thr0 = CarInput.TouchThrottle;
-                        foreach (var rid in new[] { "gulf_sprint", "rum_circuit", "gulf_traps" })
+                        foreach (var rid in new[] { "gulf_sprint", "rum_circuit", "gulf_traps", "rum_knockout", "farm_smash" })
                         {
                             var rev = Career.Get(rid);
                             var holder = new GameObject("DK_TestRace");
@@ -660,8 +660,9 @@ namespace DriftKuwait.Preview
                             yield return new WaitForSeconds(3f);
                             Capture("82_race_" + rid);
                             string line = er.hud != null ? er.hud.MissionTime : "";
-                            bool ok = arches && (rev.kind == Career.Kind.SpeedTrap ? true : rivalsN == 3);
-                            Debug.Log($"[Race] {(ok ? "PASS" : "FAIL")} {rid}: arches {arches}, rivals {rivalsN}, hud '{line}'");
+                            int cratesN = 0; foreach (var t in Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (t.name == "Crate") cratesN++;
+                            bool ok = arches && (rev.kind == Career.Kind.SpeedTrap ? true : rev.kind == Career.Kind.Smash ? cratesN > 60 : rivalsN == 3);
+                            Debug.Log($"[Race] {(ok ? "PASS" : "FAIL")} {rid}: arches {arches}, rivals {rivalsN}, crates {cratesN}, hud '{line}'");
                             Object.Destroy(holder);
                             yield return null;
                             car.Body.isKinematic = false;
