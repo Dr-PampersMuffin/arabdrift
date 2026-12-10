@@ -56,7 +56,10 @@ namespace DriftKuwait
             groundMask = ~((1 << 2) | (1 << TrafficLayer));
             foreach (var r in SalwaBlockBuilder.RoadRects)
                 if (Mathf.Max(r.y - r.x, r.w - r.z) > 40f && Mathf.Min(r.y - r.x, r.w - r.z) > 6f) roads.Add(r);
+            foreach (var r in SuburbBuilder.Roads)   // the suburb has traffic too
+                if (Mathf.Max(r.y - r.x, r.w - r.z) > 40f && Mathf.Min(r.y - r.x, r.w - r.z) > 6f) roads.Add(r);
             islands.AddRange(SalwaBlockBuilder.Islands);
+            if (SuburbBuilder.Island.r > 0f) islands.Add(SuburbBuilder.Island);
             if (roads.Count == 0) { enabled = false; return; }
             for (int i = 0; i < count; i++)
             {
