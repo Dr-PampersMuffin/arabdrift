@@ -7,7 +7,7 @@ namespace DriftKuwait
     /// (and later districts). Saved locally; the server validates results once online competition arrives.
     public static class Career
     {
-        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap }
+        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap, Smash }
 
         public class EventDef
         {
@@ -31,6 +31,8 @@ namespace DriftKuwait
             public int laps = 1, traps = 5;    // circuits: laps; speed traps: cameras
             public string[] rivalCars;         // races: the three cars on the grid
             public float width = 14f;          // races: road width (arch size, lanes)
+            public bool knockout;              // circuits: last place is out at the end of each lap
+            public bool night;                 // played at night
         }
 
         public static readonly List<EventDef> Events = new List<EventDef>
@@ -78,6 +80,18 @@ namespace DriftKuwait
                 howAr = "حصى وغبار وجمال على الطريق. لفّة وحدة حول المزارع ضد ثلاث سيارات. الحصى يزلّق .. ادخل المنعطف بدري.",
                 seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 9000, rep = 110, route = "farms_loop", laps = 1, width = 11f,
                 rivalCars = new[] { "wanait", "faris", "shaheen" }, spawn = new Vector3(-1370f, 0.6f, -60f), yaw = 0f, mapPos = new Vector2(0.3f, 0.55f) },
+
+            new EventDef { id = "gulf_night", district = "salwa", kind = Kind.Escape, police = 0, difficulty = 1, startHeat = 2, night = true, titleAr = "ليل الخليج",
+                goalAr = "الدورية شافتك على شارع الخليج بالليل .. اهرب", howAr = "الساعة ٢ الفجر، والشارع فاضي إلا منك والدورية. الشارع طويل وسريع .. استغل الخطوط الطويلة وضيّعهم.",
+                seconds = 150f, stars = new long[] { 130, 90, 60 }, cash = 7500, rep = 100, needStars = 4, spawn = new Vector3(-700f, 0.6f, 1170f), yaw = 90f, mapPos = new Vector2(0.62f, 0.38f) },
+            new EventDef { id = "rum_knockout", district = "salwa", kind = Kind.Circuit, knockout = true, chapter = 2, titleAr = "الإقصاء", goalAr = "ثلاث لفّات .. الأخير بكل لفّة يطلع",
+                howAr = "كل ما تخلص لفّة، اللي بالمركز الأخير يطلع من السباق. آخر لفّة: إنت وواحد بس. لا تكون الأخير ولا مرّة.",
+                seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 10000, rep = 120, route = "suburb_loop", laps = 3, width = 9f, difficulty = 2,
+                rivalCars = new[] { "abusitta", "shaheen", "faris" }, spawn = new Vector3(1262f, 0.6f, 20f), yaw = 0f, mapPos = new Vector2(0.71f, 0.49f) },
+            new EventDef { id = "farm_smash", district = "salwa", kind = Kind.Smash, chapter = 2, titleAr = "تكسير بالمزارع", goalAr = "كسّر صناديق التمر على طريق الحصى قبل لا يخلص الوقت",
+                howAr = "المزارع حطوا صناديق تمر وبراميل على الطريق. كل وحدة تكسرها نقطة .. وتقدر تقحّص فيها. لفّة كاملة قبل الوقت.",
+                seconds = 150f, stars = new long[] { 25, 45, 65 }, cash = 8500, rep = 100, route = "farms_loop", width = 11f,
+                spawn = new Vector3(-1370f, 0.6f, -60f), yaw = 0f, mapPos = new Vector2(0.29f, 0.56f) },
 
             // Chapter 2, the workshop's own work: deliver repaired customer cars across Salwa, on time and without a scratch.
             // Result = the car's condition in % on arrival (0 = late). Stars at 60 / 80 / 95 %.

@@ -11,8 +11,8 @@ namespace DriftKuwait
         // The levels of each chapter, in order: earn one star in each, then pay. The HUD, the title screen and the
         // results screen always show the next one, and an arrow in the street points to it.
         // Every stage takes you somewhere new: Salwa, then the corniche, the desert, the suburb, the farms.
-        public static readonly string[] Ch1Ladder = { "salwa_first", "salwa_dallah", "gulf_sprint", "gulf_traps", "salwa_desert_run" };
-        public static readonly string[] Ch2Ladder = { "salwa_job_taxi", "rum_circuit", "rum_sail", "salwa_job_sedan", "farm_rally" };
+        public static readonly string[] Ch1Ladder = { "salwa_first", "salwa_dallah", "gulf_sprint", "gulf_traps", "gulf_night", "salwa_desert_run" };
+        public static readonly string[] Ch2Ladder = { "salwa_job_taxi", "rum_circuit", "rum_sail", "rum_knockout", "salwa_job_sedan", "farm_rally", "farm_smash" };
 
         public struct Goal
         {

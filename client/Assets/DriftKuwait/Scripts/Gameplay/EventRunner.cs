@@ -33,6 +33,7 @@ namespace DriftKuwait
 
         void Start()
         {
+            if (ev.night) Atmosphere.Apply(Atmosphere.Preset.Night);
             pursuit.allowHeat = false;
             if (ev.kind == Career.Kind.Escape) { pursuit.difficulty = ev.difficulty; pursuit.startHeat = ev.startHeat; pursuit.roadblocks = ev.police == 1 || ev.police == 2; }
             if (ev.kind == Career.Kind.Zone) zoneRing = ZoneRing(ev.zone, ev.zoneRadius);
@@ -321,6 +322,7 @@ namespace DriftKuwait
             if (dropArrow != null) Destroy(dropArrow.gameObject);
             foreach (var r in rivals) if (r != null) Destroy(r.gameObject);
             RaceCleanup();
+            if (ev.night) Atmosphere.Apply(Atmosphere.Day);
         }
 
         static GameObject ZoneRing(Vector3 c, float r)

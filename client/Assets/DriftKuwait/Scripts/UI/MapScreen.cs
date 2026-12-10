@@ -46,6 +46,9 @@ namespace DriftKuwait
             { "rum_circuit", new Vector2(1005f, 468f) },      // Rumaithiya
             { "rum_sail", new Vector2(980f, 440f) },
             { "farm_rally", new Vector2(820f, 640f) },        // the farms
+            { "gulf_night", new Vector2(1085f, 590f) },
+            { "rum_knockout", new Vector2(1025f, 455f) },
+            { "farm_smash", new Vector2(805f, 662f) },
         };
 
         static Vector2 UV(Vector2 px) => new Vector2(px.x / PaintW, 1f - px.y / PaintH);

@@ -9,7 +9,7 @@ namespace DriftKuwait
     public partial class EventRunner
     {
         bool IsRace => ev.kind == Career.Kind.Sprint || ev.kind == Career.Kind.Circuit;
-        bool IsRaceLike => IsRace || ev.kind == Career.Kind.SpeedTrap;
+        bool IsRaceLike => IsRace || ev.kind == Career.Kind.SpeedTrap || ev.kind == Career.Kind.Smash;
 
         List<Vector3> raceRoute;
         int lapLen, racePlace = 4, nextArch, nextTrap;
@@ -66,6 +66,7 @@ namespace DriftKuwait
                 foreach (var a in archIdx) Arch(kit, glow, chk, a, false);
                 Arch(kit, glow, chk, raceRoute.Count - 4, true);
             }
+            if (ev.kind == Career.Kind.Smash) BuildCrates();
             if (ev.kind == Career.Kind.SpeedTrap)
             {
                 archIdx.Clear();
@@ -167,10 +168,14 @@ namespace DriftKuwait
                 Sfx.Play("camera_shutter", 1f);
                 hud.Pop(UIKit.Num(kmh) + " كم/س", kmh >= 180 ? UIKit.Gold : UIKit.Cream);
             }
+            if (ev.knockout) Knockout();
+            if (finished) return;
+            if (ev.kind == Career.Kind.Smash) CountCrates();
             // the finish
             if (playerIdx >= raceRoute.Count - 4)
             {
                 if (ev.kind == Career.Kind.SpeedTrap) { Finish(trapSum); return; }
+                if (ev.kind == Career.Kind.Smash) { Finish(smashed); return; }
                 Finish(Mathf.Max(0, 4 - racePlace));   // 1st = 3 stars, 4th = none
             }
         }
@@ -178,12 +183,83 @@ namespace DriftKuwait
         string RaceHudLine()
         {
             string clock = Clock(ev.seconds > 0f ? Mathf.Max(0f, timeLeft) : elapsed);
+            if (ev.kind == Career.Kind.Smash)
+                return clock + "     " + UIKit.Ar("كسرت " + UIKit.Num(smashed) + " من " + UIKit.Num(crates.Count));
             if (ev.kind == Career.Kind.SpeedTrap)
                 return clock + "     " + UIKit.Ar("الكاميرا " + UIKit.Num(nextTrap) + " من " + UIKit.Num(trapIdx.Count) + "   •   " + UIKit.Num(trapSum));
             string s = UIKit.Ar("المركز " + UIKit.Num(racePlace) + " من " + UIKit.Num(rivals.Count + 1));
             if (ev.kind == Career.Kind.Circuit && lapLen > 1)
                 s = UIKit.Ar("اللفة " + UIKit.Num(Mathf.Min(ev.laps, playerIdx / (lapLen - 1) + 1)) + " من " + UIKit.Num(ev.laps)) + "     " + s;
             return clock + "     " + s;
+        }
+
+        // ---------------------------------------------------------------- knockout: last place out every lap
+        int lapsDone;
+        void Knockout()
+        {
+            if (lapLen < 2) return;
+            int lap = playerIdx / (lapLen - 1);
+            if (lap <= lapsDone || lap >= ev.laps) return;
+            lapsDone = lap;
+            // who is last now (you included)
+            RivalRacer last = null; int lastIdx = playerIdx;
+            foreach (var r in rivals) if (r != null && !r.finished && r.index < lastIdx) { lastIdx = r.index; last = r; }
+            if (last == null)
+            {
+                hud.Pop("طلعت!", new Color(1f, 0.45f, 0.35f));
+                Finish(0);
+                return;
+            }
+            hud.Pop("طلع " + CarCatalog.Get(last.car.name.Replace("Rival_", "")).nameAr, UIKit.Gold);
+            Sfx.Play("ui_reward", 0.8f);
+            rivals.Remove(last);
+            Destroy(last.gameObject);
+        }
+
+        // ---------------------------------------------------------------- smash run: crates and barrels to break
+        readonly List<Rigidbody> crates = new List<Rigidbody>();
+        readonly HashSet<Rigidbody> broken = new HashSet<Rigidbody>();
+        int smashed;
+
+        void BuildCrates()
+        {
+            var wood = Mat.Paint("M_DateCrate", new Color(0.62f, 0.44f, 0.24f), 0.2f);
+            var barrel = Mat.Paint("M_Barrel", new Color(0.72f, 0.22f, 0.14f), 0.4f, 0.3f);
+            var rnd = new System.Random(7);
+            for (int i = 18; i < raceRoute.Count - 10; i += 9)
+            {
+                Vector3 p = raceRoute[i], f = (raceRoute[i + 1] - raceRoute[i - 1]); f.y = 0f; f.Normalize();
+                Vector3 r = Vector3.Cross(Vector3.up, f);
+                float side = (float)(rnd.NextDouble() * 2.0 - 1.0) * ev.width * 0.3f;
+                int n = 2 + rnd.Next(3);
+                for (int k = 0; k < n; k++)
+                {
+                    bool isBarrel = rnd.NextDouble() < 0.3;
+                    var go = GameObject.CreatePrimitive(isBarrel ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+                    go.name = "Crate";
+                    go.transform.SetParent(raceRoot.transform, false);
+                    go.transform.localScale = isBarrel ? new Vector3(0.7f, 0.5f, 0.7f) : new Vector3(0.9f, 0.7f, 0.9f);
+                    go.transform.position = p + r * (side + (k % 2) * 0.95f - 0.5f) + Vector3.up * (0.4f + (k / 2) * 0.75f);
+                    go.transform.rotation = Quaternion.LookRotation(f) * Quaternion.Euler(0f, (float)rnd.NextDouble() * 30f, 0f);
+                    go.GetComponent<MeshRenderer>().sharedMaterial = isBarrel ? barrel : wood;
+                    var rb = go.AddComponent<Rigidbody>(); rb.mass = isBarrel ? 25f : 12f;
+                    crates.Add(rb);
+                }
+            }
+        }
+
+        void CountCrates()
+        {
+            foreach (var rb in crates)
+            {
+                if (rb == null || broken.Contains(rb)) continue;
+                if (rb.linearVelocity.sqrMagnitude > 9f || rb.transform.up.y < 0.6f)
+                {
+                    broken.Add(rb); smashed++;
+                    if (smashed % 5 == 0) hud.Pop(UIKit.Num(smashed) + "!", UIKit.Gold);
+                    Sfx.Play("kerb_hit", 0.7f);
+                }
+            }
         }
 
         static string Clock(float t) { int s = Mathf.Max(0, Mathf.FloorToInt(t)); return (s / 60) + ":" + (s % 60).ToString("00"); }
