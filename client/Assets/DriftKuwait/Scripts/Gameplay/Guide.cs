@@ -290,7 +290,8 @@ namespace DriftKuwait
             Vector3 cp = car.transform.position;
             // (re)route when the target changes, or every 2 s if the car has left the line
             routeAge += Time.deltaTime;
-            if (cur != routeFor || route == null || (routeAge > 2f && OffRoute(cp) > 28f))
+            // (a failed search is not retried every frame: on a phone that would be a stall)
+            if (cur != routeFor || (routeAge > 2f && (route == null || OffRoute(cp) > 28f)))
             {
                 routeFor = cur; routeAge = 0f;
                 route = NavGrid.Route(cp, at);

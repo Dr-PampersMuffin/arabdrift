@@ -111,7 +111,7 @@ namespace DriftKuwait
             {
                 var (f, cur) = Pop();
                 if (cur == t) break;
-                if (++expanded > 120000) return null;   // a safety limit (a phone frame budget)
+                if (++expanded > 60000) return null;   // a safety limit (a phone frame budget)
                 int ci = cur % W, cj = cur / W;
                 float gc = g[cur];
                 for (int dj = -1; dj <= 1; dj++)
