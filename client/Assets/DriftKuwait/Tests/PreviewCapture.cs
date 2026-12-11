@@ -27,6 +27,7 @@ namespace DriftKuwait.Preview
         public IEnumerator CaptureScenes()
         {
             if (ReelCapture.On) yield break;   // a reel-only run: the footage test does the work
+            if (M1Only) yield break;            // an M1-only run: just the feel tests
             Directory.CreateDirectory(OutDir);
             Debug.Log($"[Preview] graphics {SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName}, out {OutDir}");
             Beat.Start();
@@ -1239,6 +1240,9 @@ namespace DriftKuwait.Preview
 
         /// M1, the feel: no judder (a fixed-frame-time drive with traffic), the لقطة, the meet at the roundabout,
         /// the live star bar and the results breakdown, and the scripted first night.
+        /// ci/m1_only on the run branch: skip the long tour, run only the M1 tests.
+        static bool M1Only => File.Exists(Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/m1_only")));
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator M1FirstNight()
         {
