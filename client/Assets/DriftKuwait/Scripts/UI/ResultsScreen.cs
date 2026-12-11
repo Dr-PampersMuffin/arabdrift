@@ -38,7 +38,7 @@ namespace DriftKuwait
             if (!string.IsNullOrEmpty(Breakdown))
             {
                 var bd = UIKit.Label(tr, "Breakdown", Breakdown, 32, new Color(0.55f, 0.9f, 1f, 0.95f), TextAnchor.MiddleCenter, UIKit.Black);
-                UIKit.Place(bd.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -356f), new Vector2(1400f, 46f));
+                UIKit.Place(bd.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -360f), new Vector2(1400f, 44f));
                 UIKit.Fit(bd, 24, 32);
             }
             Breakdown = null;
@@ -48,7 +48,7 @@ namespace DriftKuwait
             for (int i = 0; i < 3; i++)
             {
                 var s = UIKit.Img(tr, "Star" + i, UIKit.S("hud/ic_star_big"), new Color(1f, 1f, 1f, 0.15f));
-                UIKit.Place(s.rectTransform, new Vector2(0.5f, 1f), new Vector2((1 - i) * 180f, -232f), new Vector2(150f, 150f));
+                UIKit.Place(s.rectTransform, new Vector2(0.5f, 1f), new Vector2((1 - i) * 170f, -222f), new Vector2(128f, 128f));
                 starImgs[i] = s;
             }
 
@@ -123,7 +123,7 @@ namespace DriftKuwait
 
         static void Row(Transform tr, int i, string label, string value, bool big)
         {
-            float y = -430f - i * 70f;
+            float y = -412f - i * 60f;
             var l = UIKit.Label(tr, "L" + i, label, 38, UIKit.Cream, TextAnchor.MiddleRight, UIKit.Black);
             UIKit.Place(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(260f, y), new Vector2(520f, 60f));
             var v = UIKit.Label(tr, "V" + i, value, big ? 56 : 38, big ? UIKit.Gold : Color.white, TextAnchor.MiddleLeft, UIKit.Black);
