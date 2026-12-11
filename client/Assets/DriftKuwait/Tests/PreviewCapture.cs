@@ -1259,13 +1259,14 @@ namespace DriftKuwait.Preview
                 rb.linearVelocity = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * kmh / 3.6f; rb.angularVelocity = Vector3.zero;
                 car.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
                 Physics.SyncTransforms();
+                cam.Snap();
             }
 
             // ---- 1. Jank: a fixed 60 fps frame time (two physics steps a frame), a drive and a slide past traffic.
             {
                 Time.captureDeltaTime = 1f / 60f;
                 Put(new Vector3(-3f, 0.6f, -330f), 0f, 40f);
-                yield return null; yield return null;
+                for (int w = 0; w < 30; w++) yield return null;   // settle behind the car
                 var traffic = new System.Collections.Generic.List<Transform>();
                 foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
                     if (t.parent != null && t.parent.name == "DK_Traffic" && t.gameObject.activeInHierarchy) traffic.Add(t);
@@ -1351,7 +1352,7 @@ namespace DriftKuwait.Preview
             {
                 var crowd = Object.FindAnyObjectByType<CrowdSystem>();
                 PreviewHooks.SetNight?.Invoke(true);
-                Put(new Vector3(-4f, 0.6f, -62f), 0f, 0f);
+                Put(new Vector3(-4f, 0.6f, -48f), 0f, 0f);   // clear of the event beacons
                 yield return new WaitForSeconds(1.5f);
                 Capture("92_meet_night");
                 CrowdSystem.ForceExcite = 1f;
@@ -1367,14 +1368,11 @@ namespace DriftKuwait.Preview
             // ---- 4. The star bar in a score event, and the results breakdown.
             {
                 PreviewHooks.Active = true;   // skip the countdown
-                var ev = Career.Get("salwa_first");
-                var holder = new GameObject("DK_TestEvent");
-                var er = holder.AddComponent<EventRunner>();
-                er.ev = ev; er.car = car; er.scorer = car.GetComponent<DriftScorer>(); er.hud = Object.FindAnyObjectByType<DriveHUD>();
-                er.pursuit = Object.FindAnyObjectByType<Pursuit>(); er.flow = flow;
-                Put(new Vector3(-3f, 0.6f, -390f), 0f, 0f);
-                yield return new WaitForSeconds(0.5f);
-                car.Body.isKinematic = false;
+                flow.StartEvent(Career.Get("salwa_first"));   // the real path: a fresh car, the runner, the HUD
+                yield return new WaitForSeconds(2.5f);
+                var er = Object.FindAnyObjectByType<EventRunner>();
+                car = Object.FindAnyObjectByType<DriftCarController>();
+                Assert.IsNotNull(er, "no event runner");
                 CarInput.TouchThrottle = 1f;
                 yield return new WaitForSeconds(2.5f);
                 CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
@@ -1394,7 +1392,6 @@ namespace DriftKuwait.Preview
                 bool okS = shown && !string.IsNullOrEmpty(bdText);
                 Debug.Log($"[M1] {(okS ? "PASS" : "FAIL")} star bar shown {shown}, results breakdown '{bdText}'");
                 if (res != null) Object.Destroy(res.gameObject);
-                Object.Destroy(holder);
                 PreviewHooks.Active = false;
                 yield return null;
             }

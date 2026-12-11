@@ -62,6 +62,8 @@ namespace DriftKuwait
         public void NextMode() => mode = (Mode)(((int)mode + 1) % System.Enum.GetValues(typeof(Mode)).Length);
         public void ToggleNearFar() => mode = mode == Mode.ChaseNear ? Mode.ChaseFar : Mode.ChaseNear;
         public void Punch() => punch = 0.3f;
+        /// After a teleport: jump straight behind the car instead of sweeping across the map.
+        public void Snap() { initialised = false; pullD = 99f; }
 
         /// Starts a لقطة: one real second at a third speed, the camera low and swung wide on the slide.
         public void Laqta()

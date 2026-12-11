@@ -176,7 +176,8 @@ namespace DriftKuwait
             return UIKit.Ar(UIKit.Num(tenths / 10) + "٫" + UIKit.Num(tenths % 10) + " كم");
         }
 
-        bool Hidden => car == null || hud == null || hud.InPursuit || DesertActivities.Busy || Hunt.Running || NetSession.Main != null || !car.gameObject.activeSelf;
+        bool Hidden => car == null || hud == null || hud.InPursuit || DesertActivities.Busy || Hunt.Running || NetSession.Main != null || !car.gameObject.activeSelf
+                       || (ColdOpen.Running && (Guide.Active == null || Guide.Active.id != "rival"));   // the first night: only بو صالح's roundabout
 
         void LateUpdate()
         {

@@ -146,7 +146,7 @@ namespace DriftKuwait
         static Transform Quad(Transform parent, string name, Material m, int layer)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Object.Destroy(q.GetComponent<Collider>());
+            Object.DestroyImmediate(q.GetComponent<Collider>());   // now: a concave collider on the moving car breaks its mass
             q.name = name; q.layer = layer;
             q.transform.SetParent(parent, false);
             var mr = q.GetComponent<MeshRenderer>();
@@ -158,7 +158,7 @@ namespace DriftKuwait
         static void Box(Transform parent, string name, Material m, int layer, Vector3 pos, Vector3 size, float pitch)
         {
             var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(b.GetComponent<Collider>());
+            Object.DestroyImmediate(b.GetComponent<Collider>());
             b.name = name; b.layer = layer;
             b.transform.SetParent(parent, false);
             b.transform.localPosition = pos;

@@ -108,7 +108,7 @@ namespace DriftKuwait
 
         void Update()
         {
-            if (car == null || hud == null || hud.InPursuit || DesertActivities.Busy || NetSession.Main != null) { if (arrow != null) arrow.gameObject.SetActive(false); return; }
+            if (car == null || hud == null || hud.InPursuit || DesertActivities.Busy || NetSession.Main != null || ColdOpen.Running) { if (arrow != null) arrow.gameObject.SetActive(false); return; }   // the first night runs its own script
 
             // The next level, always on screen
             goalCheck -= Time.deltaTime;
