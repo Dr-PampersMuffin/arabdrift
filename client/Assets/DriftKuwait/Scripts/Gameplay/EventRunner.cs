@@ -205,6 +205,13 @@ namespace DriftKuwait
             else if (ev.kind == Career.Kind.Escape) hud.MissionTime = clock;
             else if (ev.kind == Career.Kind.Run) hud.MissionTime = clock + "     " + UIKit.Ar("المركز ") + place + "/3";
             else hud.MissionTime = clock + "     " + (next > 0 ? UIKit.Dig(result) + " / " + UIKit.Dig(next) : UIKit.Dig(result));
+            if (ev.stars != null && (ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain))
+            {
+                hud.SetStars(result, ev.stars);
+                // what each 10 seconds earned (results breakdown)
+                int b = Mathf.Clamp((int)(elapsed / 10f), 0, sections.Length - 1);
+                sections[b] += result - lastResult; lastResult = result;
+            }
 
             if (ev.seconds > 0f && timeLeft <= 0f)
                 Finish(ev.kind == Career.Kind.Escape ? 0 : Result());
@@ -254,10 +261,33 @@ namespace DriftKuwait
             return 0;
         }
 
+        // points earned in each 10 s of a score event
+        readonly long[] sections = new long[18];
+        long lastResult;
+
+        /// One line for the results: how far from the next star, the strongest and the weakest 10 seconds.
+        string Breakdown(long result)
+        {
+            if (ev.stars == null || !(ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain)) return null;
+            string[] nth = { "الأولى", "الثانية", "الثالثة" };
+            string gap = null;
+            for (int i = 0; i < 3; i++) if (result < ev.stars[i]) { gap = "ناقصك " + UIKit.Num(ev.stars[i] - result) + " للنجمة " + nth[i]; break; }
+            if (ev.kind == Career.Kind.Chain) return gap;
+            int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(elapsed, ev.seconds) / 10f), 1, sections.Length);
+            int best = 0, worst = 0;
+            for (int i = 1; i < n; i++) { if (sections[i] > sections[best]) best = i; if (sections[i] < sections[worst]) worst = i; }
+            string Span(int i) => UIKit.Num(i * 10) + "–" + UIKit.Num((i + 1) * 10) + "ث";
+            string line = "أقوى مقطع " + Span(best) + " (+" + UIKit.Num(sections[best]) + ")";
+            if (n > 1 && worst != best) line += "   ·   أضعف مقطع " + Span(worst) + " (" + (sections[worst] < 0 ? "−" : "+") + UIKit.Num(System.Math.Abs(sections[worst])) + ")";
+            return gap != null ? gap + "   ·   " + line : line;
+        }
+
         void Finish(long result)
         {
             if (finished) return;
             finished = true; running = false;
+            hud.ClearStars();
+            ResultsScreen.Breakdown = Breakdown(result);
             hud.MissionTime = "";
             var rec = Career.Record(ev, result);
             if (ev.kind == Career.Kind.Chain) GameCenter.Report(GameCenter.BestChain, result);

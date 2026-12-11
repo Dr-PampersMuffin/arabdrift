@@ -25,6 +25,17 @@ namespace DriftKuwait
         Vector3 travelDir, pos;
         float shake, punch, fov;
         bool initialised;
+        // Smoothed distance the camera may sit from the car (walls pull it in fast, it eases back out): no snapping.
+        float pullD = 99f;
+        // Time-scale ownership: the camera only puts back the slow motion it set itself (pause and results keep theirs).
+        bool ownsScale;
+        // لقطة: a one-second slow-motion moment, low and wide, on a big drift.
+        float laqtaT, laqtaCd = 6f, bigDriftT;
+        /// Off in races, tests and cutscenes.
+        public static bool LaqtaEnabled = true;
+        /// Fired when a لقطة starts (the HUD pops it, the crowd erupts).
+        public static event System.Action OnLaqta;
+        public bool InLaqta => laqtaT > 0f;
 
         Rigidbody boundTarget;
 
@@ -51,6 +62,33 @@ namespace DriftKuwait
         public void NextMode() => mode = (Mode)(((int)mode + 1) % System.Enum.GetValues(typeof(Mode)).Length);
         public void ToggleNearFar() => mode = mode == Mode.ChaseNear ? Mode.ChaseFar : Mode.ChaseNear;
         public void Punch() => punch = 0.3f;
+
+        /// Starts a لقطة: one real second at a third speed, the camera low and swung wide on the slide.
+        public void Laqta()
+        {
+            if (Comfort || laqtaT > 0f) return;
+            laqtaT = 1.15f; laqtaCd = 22f;
+            OnLaqta?.Invoke();
+        }
+
+        /// The camera's allowed distance from the car's roof: pulled in at once when something is in the way,
+        /// eased back out after. Thin things (lamp posts, palm trunks, signs) never pull it in.
+        float Clear(Vector3 pivot, Vector3 toCam, float minD, float dt)
+        {
+            float want = toCam.magnitude;
+            if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var hit, want, 1, QueryTriggerInteraction.Ignore)
+                && hit.rigidbody == null && !Thin(hit.collider))
+                want = Mathf.Max(minD, hit.distance - 0.1f);
+            if (!initialised || pullD > 98f) pullD = want;
+            pullD = Mathf.Lerp(pullD, want, 1f - Mathf.Exp(-(want < pullD ? 30f : 3.5f) * dt));
+            return Mathf.Min(pullD, toCam.magnitude);
+        }
+
+        static bool Thin(Collider c)
+        {
+            var e = c.bounds.extents;
+            return e.x < 0.7f && e.z < 0.7f;
+        }
 
         void LateUpdate()
         {
@@ -81,21 +119,26 @@ namespace DriftKuwait
                 float height = far ? 2.4f : 1.6f;
                 Vector3 desired = t.position - lookDir * dist + up * height;
 
-                if (!initialised) { pos = desired; initialised = true; }
-                pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-9f * dt));
+                if (laqtaT > 0f)
+                {
+                    // لقطة: down low on the outside of the slide, swinging round
+                    float side = -Mathf.Sign(car.DriftAngle == 0f ? 1f : car.DriftAngle);
+                    Vector3 rgt = Vector3.Cross(up, travelDir).normalized;
+                    desired = t.position - travelDir * 3.2f + rgt * side * 4.2f + up * 0.55f;
+                }
+                if (!initialised) { pos = desired; pullD = 99f; }
+                pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-(laqtaT > 0f ? 4f : 9f) * dt));
                 // Never sink below the road.
-                if (pos.y < t.position.y + 0.6f) pos.y = t.position.y + 0.6f;
+                if (pos.y < t.position.y + 0.45f) pos.y = t.position.y + 0.45f;
 
-                // Don't go through walls: pull in along the line from the car's roof to the camera.
+                // Don't go through walls: pull in along the line from the car's roof to the camera, smoothly.
                 Vector3 pivot = t.position + up * 1.2f;
                 Vector3 toCam = pos - pivot;
-                Vector3 shown = pos;
-                if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var wallHit, toCam.magnitude, 1, QueryTriggerInteraction.Ignore)
-                    && wallHit.rigidbody == null)
-                    shown = pivot + toCam.normalized * Mathf.Max(0.8f, wallHit.distance - 0.1f);
+                Vector3 shown = pivot + toCam.normalized * Clear(pivot, toCam, 0.8f, dt);
+                initialised = true;
 
                 transform.position = shown;
-                Vector3 look = t.position + up * 0.9f + fwd * 1.2f;
+                Vector3 look = t.position + up * (laqtaT > 0f ? 0.6f : 0.9f) + fwd * (laqtaT > 0f ? 0.4f : 1.2f);
                 transform.rotation = Quaternion.LookRotation(look - shown, up);
                 baseFov = far ? Mathf.Lerp(58f, 72f, speedT) : Mathf.Lerp(62f, 78f, speedT);
             }
@@ -105,12 +148,12 @@ namespace DriftKuwait
                 Vector3 lookDir = Vector3.Slerp(fwd, travelDir, 0.5f + swing * 0.45f).normalized;
                 float dist = 6.2f + speedT * 1.2f;
                 Vector3 desired = t.position - lookDir * dist + up * 0.85f;
-                if (!initialised) { pos = desired; initialised = true; }
+                if (!initialised) { pos = desired; pullD = 99f; }
                 pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-5.5f * dt));      // lags a little, like a following camera car
                 if (pos.y < t.position.y + 0.45f) pos.y = t.position.y + 0.45f;
-                Vector3 pivot = t.position + up * 0.9f, toCam = pos - pivot, shown = pos;
-                if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var hitL, toCam.magnitude, 1, QueryTriggerInteraction.Ignore) && hitL.rigidbody == null)
-                    shown = pivot + toCam.normalized * Mathf.Max(0.8f, hitL.distance - 0.1f);
+                Vector3 pivot = t.position + up * 0.9f, toCam = pos - pivot;
+                Vector3 shown = pivot + toCam.normalized * Clear(pivot, toCam, 0.8f, dt);
+                initialised = true;
                 transform.position = shown;
                 transform.rotation = Quaternion.LookRotation(t.position + up * 0.55f + travelDir * 0.8f - shown, up);
                 baseFov = Mathf.Lerp(58f, 70f, speedT);
@@ -121,11 +164,11 @@ namespace DriftKuwait
                 if (driftAbs > 12f) sideSign = Mathf.Lerp(sideSign, -Mathf.Sign(car.DriftAngle), 1f - Mathf.Exp(-1.5f * dt));
                 Vector3 right = Vector3.Cross(up, travelDir).normalized;
                 Vector3 desired = t.position + right * (7.5f * Mathf.Sign(sideSign == 0f ? 1f : sideSign)) - travelDir * 2.5f + up * 1.1f;
-                if (!initialised) { pos = desired; initialised = true; }
+                if (!initialised) { pos = desired; pullD = 99f; }
                 pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-4f * dt));
-                Vector3 pivot = t.position + up * 1f, toCam = pos - pivot, shown = pos;
-                if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var hitS, toCam.magnitude, 1, QueryTriggerInteraction.Ignore) && hitS.rigidbody == null)
-                    shown = pivot + toCam.normalized * Mathf.Max(1.2f, hitS.distance - 0.1f);
+                Vector3 pivot = t.position + up * 1f, toCam = pos - pivot;
+                Vector3 shown = pivot + toCam.normalized * Clear(pivot, toCam, 1.2f, dt);
+                initialised = true;
                 transform.position = shown;
                 transform.rotation = Quaternion.LookRotation(t.position + up * 0.6f - shown, up);
                 baseFov = 55f;
@@ -144,15 +187,28 @@ namespace DriftKuwait
                 initialised = false;
             }
 
-            // Near-miss punch-in with a touch of slow motion
+            // لقطة trigger: a big angle held at speed, at most every 22 s
+            laqtaCd -= dt;
+            if (LaqtaEnabled && !PreviewHooks.Active && (mode == Mode.ChaseNear || mode == Mode.ChaseFar) && driftAbs > 40f && kmh > 45f && Time.timeScale > 0.99f) bigDriftT += dt; else bigDriftT = 0f;
+            if (bigDriftT > 1.2f && laqtaCd <= 0f) Laqta();
+
+            // Near-miss punch-in with a touch of slow motion; the لقطة at a third speed, easing back
             if (punch > 0f && Comfort) punch = 0f;
-            if (punch > 0f)
+            float wantScale = 1f;
+            if (laqtaT > 0f)
+            {
+                laqtaT -= dt;
+                wantScale = laqtaT > 0.25f ? 0.33f : Mathf.Lerp(1f, 0.33f, laqtaT / 0.25f);
+                baseFov = Mathf.Lerp(baseFov, 54f, 0.7f);
+            }
+            else if (punch > 0f)
             {
                 punch -= dt;
                 baseFov = Mathf.Lerp(baseFov, 50f, 0.75f);
-                Time.timeScale = 0.85f;
+                wantScale = 0.85f;
             }
-            else if (Time.timeScale < 1f) Time.timeScale = 1f;
+            if (wantScale < 1f) { if (Time.timeScale > 0f) { Time.timeScale = wantScale; ownsScale = true; } }
+            else if (ownsScale) { if (Time.timeScale > 0f) Time.timeScale = 1f; ownsScale = false; }
 
             if (Comfort) baseFov = Mathf.Lerp(62f, baseFov, 0.4f);
             fov = Mathf.Lerp(fov, baseFov, 1f - Mathf.Exp(-6f * dt));
@@ -161,7 +217,10 @@ namespace DriftKuwait
             if (Comfort) shake = 0f;
             if (shake > 0.001f)
             {
-                transform.position += Random.insideUnitSphere * shake * 0.18f;
+                // a smooth, quickly settling kick (noise, not random jumps every frame)
+                float n = Time.unscaledTime * 18f;
+                Vector3 kick = new Vector3(Mathf.PerlinNoise(n, 0.37f) - 0.5f, Mathf.PerlinNoise(0.71f, n) - 0.5f, 0f) * 2f;
+                transform.position += transform.rotation * kick * shake * 0.16f;
                 shake = Mathf.MoveTowards(shake, 0f, dt * 3.5f);
             }
         }

@@ -12,7 +12,7 @@ namespace DriftKuwait
         public DriftCarController player;
 
         class Fan { public Spectator s; }
-        class Group { public Vector3 c; public List<Fan> fans = new List<Fan>(); public AudioSource loop, burst; public float excite, cheerCd; }
+        class Group { public Vector3 c, outward; public bool hero; public List<Fan> fans = new List<Fan>(); public AudioSource loop, burst; public float excite, cheerCd, hornCd; public List<GameObject> hazards = new List<GameObject>(); public List<AudioSource> horns = new List<AudioSource>(); }
 
         readonly List<Group> groups = new List<Group>();
         float share = 1f; bool shadows;
@@ -40,7 +40,11 @@ namespace DriftKuwait
                     float a = (45f + q * 90f + Random.Range(-10f, 10f)) * Mathf.Deg2Rad;
                     var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                     bool hero = r > 12f;
-                    if (OffRoad(new Vector3(c.x, 0f, c.z), dir, r + 12f, 90f, out var spot)) AddGroup(spot, hero ? Random.Range(10, 14) : Random.Range(6, 10), loopClip, dir, hero ? 7.5f : 5.5f);
+                    if (OffRoad(new Vector3(c.x, 0f, c.z), dir, r + 12f, 90f, out var spot))
+                    {
+                        AddGroup(spot, hero ? Random.Range(10, 14) : Random.Range(6, 10), loopClip, dir, hero ? 7.5f : 5.5f);
+                        if (hero) { var g = groups[groups.Count - 1]; g.hero = true; g.outward = dir; ParkCars(g, 7.5f); }
+                    }
                 }
             // Along the main avenue pavements, where the long slides happen
             for (float z = -330f; z <= 330f; z += 110f)
@@ -57,9 +61,81 @@ namespace DriftKuwait
             flash.type = LightType.Point; flash.color = new Color(0.9f, 0.95f, 1f); flash.range = 7f; flash.intensity = 0f; flash.shadows = LightShadows.None;
 
             if (player != null) player.OnImpact += OnCarImpact;
+            DriftCamera.OnLaqta += OnLaqta;
         }
 
-        void OnDestroy() { if (player != null) player.OnImpact -= OnCarImpact; }
+        void OnDestroy() { if (player != null) player.OnImpact -= OnCarImpact; DriftCamera.OnLaqta -= OnLaqta; }
+
+        // ------------------------------------------------------------------ the meet: parked cars, hazards, horns
+        static readonly string[] ParkedIds = { "tr_pickup", "tr_suv", "tr_sedan_big", "tr_taxi" };
+        AudioClip horn;
+        /// Parked cars at the meet (tests read it).
+        public int Parked;
+
+        /// The crowd came in their cars: parked along the kerb beside the group, hazards blinking, horns ready.
+        void ParkCars(Group g, float halfWidth)
+        {
+            if (horn == null) horn = Resources.Load<AudioClip>("DriftKuwait/Audio/horn");
+            Vector3 along = Vector3.Cross(Vector3.up, g.outward).normalized;
+            int n = GfxTier.CrowdShare >= 0.6f ? 2 : 1;
+            var amber = Mat.Glow("DK_Hazard", new Color(1f, 0.55f, 0.08f), 6f);
+            for (int i = 0; i < n; i++)
+            {
+                float side = i == 0 ? 1f : -1f;
+                Vector3 p = g.c + along * side * (halfWidth + 4.2f) + g.outward * 1.2f;
+                if (OnRoad(p, 1.5f)) continue;
+                if (Physics.CheckBox(p + Vector3.up * 1.1f, new Vector3(1.2f, 0.6f, 2.6f), Quaternion.LookRotation(along), ~((1 << 2) | (1 << TrafficSystem.TrafficLayer)), QueryTriggerInteraction.Ignore)) continue;
+                var car = CarFactory.BuildDisplay(ParkedIds[(groups.Count + i) % ParkedIds.Length], transform);
+                if (car == null) continue;
+                p.y = Ground(p) + 0.02f;
+                car.transform.SetPositionAndRotation(p, Quaternion.LookRotation(along * side) * Quaternion.Euler(0f, Random.Range(-8f, 8f), 0f));
+                var bc = car.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.5f);
+                foreach (var (x, z) in new[] { (-0.72f, 2.18f), (0.72f, 2.18f), (-0.72f, -2.2f), (0.72f, -2.2f) })
+                {
+                    var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    Object.DestroyImmediate(lamp.GetComponent<Collider>());
+                    lamp.transform.SetParent(car.transform, false);
+                    lamp.transform.localPosition = new Vector3(x, 0.72f, z); lamp.transform.localScale = Vector3.one * 0.16f;
+                    lamp.GetComponent<Renderer>().sharedMaterial = amber;
+                    lamp.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    g.hazards.Add(lamp);
+                }
+                Parked++;
+                var hs = car.AddComponent<AudioSource>();
+                hs.spatialBlend = 1f; hs.minDistance = 8f; hs.maxDistance = 110f; hs.rolloffMode = AudioRolloffMode.Linear;
+                g.horns.Add(hs);
+            }
+        }
+
+        /// A big slide past the meet: every horn goes, one after the other, like at a real meet.
+        System.Collections.IEnumerator HornChorus(Group g)
+        {
+            foreach (var h in g.horns)
+            {
+                if (h == null || horn == null) continue;
+                h.pitch = Random.Range(0.82f, 1.15f);
+                h.PlayOneShot(horn, 0.8f * Sfx.SfxVolume);
+                yield return new WaitForSeconds(Random.Range(0.08f, 0.3f));
+                h.pitch = Random.Range(0.82f, 1.15f);
+                h.PlayOneShot(horn, 0.6f * Sfx.SfxVolume);
+                yield return new WaitForSeconds(Random.Range(0.15f, 0.35f));
+            }
+        }
+
+        /// The لقطة: the crowd nearby explodes, flashes go off, horns.
+        void OnLaqta()
+        {
+            if (player == null) return;
+            Vector3 pp = player.transform.position; pp.y = 0f;
+            foreach (var g in groups)
+            {
+                if ((g.c - pp).magnitude > 95f) continue;
+                g.excite = 1f; g.cheerCd = 4f;
+                if (cheer != null) { g.burst.pitch = Random.Range(0.96f, 1.04f); g.burst.PlayOneShot(cheer, 1f * Sfx.SfxVolume); }
+                if (g.horns.Count > 0) { g.hornCd = 6f; StartCoroutine(HornChorus(g)); }
+            }
+            flashT = 0.08f;
+        }
 
         /// A real hit near a group: hands on heads.
         void OnCarImpact(float impulse, Vector3 at)
@@ -149,6 +225,7 @@ namespace DriftKuwait
             Vector3 cp = cam.transform.position;
             float drift = Mathf.Abs(player.DriftAngle);
             flashT -= dt; flash.intensity = flashT > 0f ? 6f : 0f;
+            bool blink = Mathf.Repeat(Time.time, 0.9f) < 0.45f;
 
             foreach (var g in groups)
             {
@@ -156,7 +233,9 @@ namespace DriftKuwait
                 float show = Mathf.Clamp01((55f - d) / 40f) * Mathf.Clamp01((drift - 12f) / 25f) * Mathf.Clamp01(player.SpeedKmh / 30f);
                 if (ForceExcite >= 0f) show = ForceExcite;
                 g.excite = Mathf.MoveTowards(g.excite, show, dt * (show > g.excite ? 3f : 0.6f));
-                g.cheerCd -= dt;
+                g.cheerCd -= dt; g.hornCd -= dt;
+                foreach (var hz in g.hazards) if (hz != null && hz.activeSelf != blink) hz.SetActive(blink);
+                if (g.horns.Count > 0 && g.excite > 0.9f && g.hornCd <= 0f) { g.hornCd = Random.Range(9f, 14f); StartCoroutine(HornChorus(g)); }
                 if (g.loop.clip != null) g.loop.volume = (0.18f + 0.62f * g.excite) * Sfx.SfxVolume;
                 if (g.excite > 0.55f && g.cheerCd <= 0f && cheer != null)
                 {

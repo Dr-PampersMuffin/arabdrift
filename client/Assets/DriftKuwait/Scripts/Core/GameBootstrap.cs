@@ -26,7 +26,7 @@ namespace DriftKuwait
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
-            Time.fixedDeltaTime = 1f / 100f;   // stable tyre forces
+            Time.fixedDeltaTime = 1f / 120f;   // stable tyre forces, and exactly two physics steps per 60 fps frame (no judder)
 
             // Remove template camera / light so ours own the scene.
             foreach (var old in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
@@ -61,7 +61,8 @@ namespace DriftKuwait
 
             GameSettings.Load();
             var flow = GameFlow.Create(cam, dc);
-            flow.ShowTitle();
+            if (ColdOpen.Due) flow.StartColdOpen();   // first launch: no menu, the night at the roundabout
+            else flow.ShowTitle();
             GameCenter.SignIn();
             IapStore.Init();   // pearls and the starter pack (Apple payments)
         }

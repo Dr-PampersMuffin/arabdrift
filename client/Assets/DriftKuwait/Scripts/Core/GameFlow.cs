@@ -226,7 +226,23 @@ namespace DriftKuwait
                 var hunt = desert.gameObject.AddComponent<Hunt>();   // bird hunt from the back of the pickup
                 hunt.car = freeRoam.car; hunt.hud = hud;
             }
-            if (!PreviewHooks.Active && runner == null && !HowToPlay.Seen) hud.PlayIntro();
+            if (!PreviewHooks.Active && runner == null && !HowToPlay.Seen && !ColdOpen.Running) hud.PlayIntro();
+        }
+
+        /// First launch: straight into the night at the Salwa roundabout, no menu (ColdOpen runs the three minutes).
+        public void StartColdOpen() => StartCoroutine(ColdOpenRoutine());
+
+        IEnumerator ColdOpenRoutine()
+        {
+            fade.color = new Color(0, 0, 0, 1f);
+            ColdOpen.Running = true;
+            Atmosphere.Apply(Atmosphere.Preset.Night);
+            var ev = new Career.EventDef { id = "salwa_free", district = "salwa", kind = Career.Kind.FreeRoam, titleAr = "ليلة الدوّار",
+                                           goalAr = "سلوى · ١٩٨٧", spawn = new Vector3(-4f, 0.6f, -78f), yaw = 0f };
+            yield return DriveRoutine(CarCatalog.SelectedId, false, ev);
+            var co = new GameObject("DK_ColdOpen").AddComponent<ColdOpen>();
+            co.flow = this; co.car = car.GetComponent<DriftCarController>(); co.hud = hud; co.scorer = car.GetComponent<DriftScorer>();
+            yield return Fade(0f, 1.4f);
         }
 
         void EndDrive()

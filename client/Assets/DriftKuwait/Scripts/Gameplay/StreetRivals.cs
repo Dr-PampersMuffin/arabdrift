@@ -59,6 +59,19 @@ namespace DriftKuwait
         Vector3 islandC; float islandR, ang;
         int groundMask;
         public float BattleSecs = 40f;
+        /// The first night (cold open): no challenges until the script calls one.
+        public static bool Hold;
+        /// The first night: بو صالح pushes you all the way and you beat him by a hair (if you drift at all).
+        public static bool FirstNight;
+
+        /// His score on the first night: neck and neck, him ahead at times, a few percent behind you at the end.
+        public static long FirstNightScore(long mine, float t, float secs)
+        {
+            float k = Mathf.Clamp01(t / secs);
+            float lead = t < secs - 6f ? 0.95f + 0.09f * Mathf.Sin(t * 0.55f + 1.2f) : 0.955f;
+            long floor = (long)(300f * k);   // you do have to drift: standing still loses
+            return System.Math.Max(floor, (long)(mine * lead));
+        }
 
         // UI
         Canvas canvas; RectTransform safe, card, bar; Text barMe, barHim, barTime, cardName, cardLine, cardInfo;
@@ -95,7 +108,7 @@ namespace DriftKuwait
             switch (state)
             {
                 case State.Idle:
-                    if (Blocked) return;
+                    if (Blocked || Hold) return;
                     if (player.SpeedKmh > 20f && NearestIsland(player.transform.position, 520f, out _, out _)) timer -= dt;
                     if (timer <= 0f) Challenge(Next());
                     break;
@@ -135,6 +148,7 @@ namespace DriftKuwait
                     float k = Mathf.Clamp01(battleT / BattleSecs);
                     float wob = 1f + 0.08f * Mathf.Sin(battleT * 0.9f + his0) + 0.04f * Mathf.Sin(battleT * 2.3f);
                     hisScore = (long)(rival.target * (0.92f + 0.16f * Mathf.PerlinNoise(his0, 0.3f)) * k * wob);
+                    if (FirstNight) hisScore = FirstNightScore(myScore, battleT, BattleSecs);
                     Vector3 pd = player.transform.position - islandC; pd.y = 0f;
                     bool away = pd.magnitude > islandR + 60f;
                     barMe.text = UIKit.Ar("إنت  " + UIKit.Dig(myScore)); barHim.text = UIKit.Ar(UIKit.Dig(hisScore) + "  " + rival.nick);
@@ -223,7 +237,7 @@ namespace DriftKuwait
             car = CarFactory.BuildDisplay(rival.car, transform);
             if (car == null) return false;
             foreach (var tr in car.GetComponentsInChildren<Transform>(true)) tr.gameObject.layer = TrafficSystem.TrafficLayer;
-            var rb = car.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
+            var rb = car.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;   // moved every frame
             wheels = car.GetComponent<DisplayWheels>();
             flash = new Light[2];
             for (int i = 0; i < 2; i++)
@@ -254,7 +268,7 @@ namespace DriftKuwait
         void Place(Vector3 p, Quaternion q)
         {
             if (Physics.Raycast(p + Vector3.up * 20f, Vector3.down, out var hit, 40f, groundMask, QueryTriggerInteraction.Ignore)) p.y = hit.point.y + 0.02f;
-            car.GetComponent<Rigidbody>().MovePosition(p);
+            car.transform.position = p;
             car.transform.rotation = q;
         }
 

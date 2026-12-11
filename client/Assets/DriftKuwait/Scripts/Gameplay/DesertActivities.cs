@@ -217,7 +217,7 @@ namespace DriftKuwait
                 var go = CarFactory.BuildDisplay(ids[i], null);
                 if (go == null) continue;
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.6f);
-                var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
+                var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;   // placed every frame
                 convoy.Add(new ConvoyCar { go = go, wheels = go.GetComponent<DisplayWheels>(), s = 90f - i * 16f });
             }
             convoyS = 0f;

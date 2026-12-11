@@ -69,7 +69,7 @@ namespace DriftKuwait
                 if (go == null) continue;
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = TrafficLayer;
                 var rb = go.AddComponent<Rigidbody>();
-                rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
+                rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;   // moved every frame below: interpolation would stutter it
                 var bc = go.AddComponent<BoxCollider>();
                 bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.5f);
                 var a = new Agent { go = go, wheels = go.GetComponent<DisplayWheels>(), police = cop, col = bc };
@@ -193,7 +193,7 @@ namespace DriftKuwait
                 float step = a.speed * dt;
                 Vector3 next = pos + tr.forward * step;
                 next = Ground(next);
-                a.go.GetComponent<Rigidbody>().MovePosition(next);
+                a.go.transform.position = next;   // per frame, smooth at any physics rate
                 if (a.wheels != null) a.wheels.Roll(step);
 
                 // Junctions: at the end of the road (or sometimes crossing another), turn onto a perpendicular road

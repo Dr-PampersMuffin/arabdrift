@@ -7,6 +7,9 @@ namespace DriftKuwait
     /// After an event: the result, stars won (animated in), best, rewards, and what to do next.
     public class ResultsScreen : MonoBehaviour
     {
+        /// Set by the event just before Show: the gap to the next star and the strongest / weakest 10 seconds.
+        public static string Breakdown;
+
         public static void Show(GameFlow flow, Career.EventDef ev, long result, int stars, int cash, int rep, bool best, string why = null)
         {
             var c = UIKit.MakeCanvas("DK_Results", 55);
@@ -31,6 +34,14 @@ namespace DriftKuwait
                 UIKit.Place(w.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -172f), new Vector2(1360f, 48f));
                 UIKit.Fit(w, 28, 42);
             }
+
+            if (!string.IsNullOrEmpty(Breakdown))
+            {
+                var bd = UIKit.Label(tr, "Breakdown", Breakdown, 32, new Color(0.55f, 0.9f, 1f, 0.95f), TextAnchor.MiddleCenter, UIKit.Black);
+                UIKit.Place(bd.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -356f), new Vector2(1400f, 46f));
+                UIKit.Fit(bd, 24, 32);
+            }
+            Breakdown = null;
 
             // Stars
             var starImgs = new Image[3];

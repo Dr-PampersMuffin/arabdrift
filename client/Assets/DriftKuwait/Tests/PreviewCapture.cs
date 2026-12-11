@@ -1236,6 +1236,206 @@ namespace DriftKuwait.Preview
             Debug.Log("[Preview] done");
         }
 
+        /// M1, the feel: no judder (a fixed-frame-time drive with traffic), the لقطة, the meet at the roundabout,
+        /// the live star bar and the results breakdown, and the scripted first night.
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator M1FirstNight()
+        {
+            if (ReelCapture.On) yield break;
+            Directory.CreateDirectory(OutDir);
+            if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
+            var flow = GameFlow.I;
+            PreviewHooks.Active = false;   // the لقطة and crowd behave as in the game
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f; CarInput.TouchHandbrake = false; CarInput.TouchBrake = 0f;
+            Time.timeScale = 1f;
+            flow.StartDrive("shaheen", false);
+            yield return new WaitForSeconds(2.5f);
+            var car = Object.FindAnyObjectByType<DriftCarController>();
+            Assert.IsNotNull(car, "no car");
+            var rb = car.Body;
+            var cam = flow.driftCam;
+            void Put(Vector3 at, float yaw, float kmh)
+            {
+                rb.linearVelocity = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * kmh / 3.6f; rb.angularVelocity = Vector3.zero;
+                car.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                Physics.SyncTransforms();
+            }
+
+            // ---- 1. Jank: a fixed 60 fps frame time (two physics steps a frame), a drive and a slide past traffic.
+            {
+                Time.captureDeltaTime = 1f / 60f;
+                Put(new Vector3(-3f, 0.6f, -330f), 0f, 40f);
+                yield return null; yield return null;
+                var traffic = new System.Collections.Generic.List<Transform>();
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (t.parent != null && t.parent.name == "DK_Traffic" && t.gameObject.activeInHierarchy) traffic.Add(t);
+                var lastT = new Vector3[traffic.Count];
+                for (int i = 0; i < traffic.Count; i++) lastT[i] = traffic[i].position;
+                int trafficStalls = 0, trafficMoves = 0;
+                var camSteps = new System.Collections.Generic.List<float>();
+                var carSteps = new System.Collections.Generic.List<float>();
+                Vector3 lastCam = cam.transform.position, lastCar = car.transform.position;
+                float worstFrame = 0f;
+                CarInput.TouchThrottle = 1f;
+                for (int f = 0; f < 300; f++)
+                {
+                    if (f == 120) { CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true; }
+                    if (f == 141) { CarInput.TouchHandbrake = false; CarInput.TouchSteer = -0.2f; }
+                    if (f == 230) CarInput.TouchSteer = 0f;
+                    float r0 = Time.realtimeSinceStartup;
+                    yield return null;
+                    worstFrame = Mathf.Max(worstFrame, Time.realtimeSinceStartup - r0);
+                    camSteps.Add((cam.transform.position - lastCam).magnitude); lastCam = cam.transform.position;
+                    carSteps.Add((car.transform.position - lastCar).magnitude); lastCar = car.transform.position;
+                    for (int i = 0; i < traffic.Count; i++)
+                    {
+                        if (traffic[i] == null) continue;
+                        float d = (traffic[i].position - lastT[i]).magnitude; lastT[i] = traffic[i].position;
+                        if (f > 5 && d < 0.0005f && Vector3.Distance(traffic[i].position, car.transform.position) < 400f) { /* parked or waiting: only a stall if it moved the frame before and after */ }
+                        if (d > 0.001f) trafficMoves++;
+                    }
+                    if (f == 180) Capture("90_jank_drive");
+                }
+                // a stall = a car that moved, then 0 for one frame, then moved again (the old judder)
+                // measured as a second pass over a short window
+                for (int i = 0; i < traffic.Count; i++) lastT[i] = traffic[i] != null ? traffic[i].position : Vector3.zero;
+                var prevD = new float[traffic.Count];
+                for (int f = 0; f < 90; f++)
+                {
+                    yield return null;
+                    for (int i = 0; i < traffic.Count; i++)
+                    {
+                        if (traffic[i] == null) continue;
+                        float d = (traffic[i].position - lastT[i]).magnitude; lastT[i] = traffic[i].position;
+                        if (f > 1 && d < 0.0005f && prevD[i] > 0.05f) trafficStalls++;
+                        prevD[i] = d;
+                    }
+                }
+                CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+                // camera smoothness: the biggest frame-to-frame change in the camera's step, against its typical step
+                float maxJump = 0f, mean = 0f;
+                for (int i = 1; i < camSteps.Count; i++) { mean += camSteps[i]; maxJump = Mathf.Max(maxJump, Mathf.Abs(camSteps[i] - camSteps[i - 1])); }
+                mean /= Mathf.Max(1, camSteps.Count - 1);
+                float carJump = 0f; for (int i = 1; i < carSteps.Count; i++) carJump = Mathf.Max(carJump, Mathf.Abs(carSteps[i] - carSteps[i - 1]));
+                bool okJ = maxJump < Mathf.Max(0.12f, mean * 0.6f) && trafficStalls == 0;
+                Debug.Log($"[M1] {(okJ ? "PASS" : "FAIL")} jank: camera step {mean * 100f:F1} cm/frame, worst change {maxJump * 100f:F1} cm, car worst change {carJump * 100f:F1} cm, traffic cars {traffic.Count} moving samples {trafficMoves} stalls {trafficStalls}, fixed dt {Time.fixedDeltaTime * 1000f:F2} ms, slowest CI frame {worstFrame * 1000f:F0} ms");
+                Time.captureDeltaTime = 0f;
+            }
+
+            // ---- 2. The لقطة: a third speed for a second, then back to full speed by itself.
+            {
+                Put(new Vector3(-3f, 0.6f, -300f), 0f, 70f);
+                CarInput.TouchThrottle = 1f;
+                yield return new WaitForSeconds(0.5f);
+                CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
+                yield return new WaitForSeconds(0.3f);
+                CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0f;
+                yield return new WaitForSeconds(0.4f);
+                bool fired = false; DriftCamera.OnLaqta += () => fired = true;
+                cam.Laqta();
+                yield return null; yield return null;
+                float during = Time.timeScale;
+                yield return new WaitForSecondsRealtime(0.45f);
+                Capture("91_laqta");
+                yield return new WaitForSecondsRealtime(1.4f);
+                float after = Time.timeScale;
+                // and the camera hands back a slow motion someone else set (results, pause)
+                Time.timeScale = 0.25f; yield return null; yield return null;
+                float kept = Time.timeScale; Time.timeScale = 1f;
+                bool okL = fired && during < 0.4f && Mathf.Approximately(after, 1f) && kept < 0.3f;
+                Debug.Log($"[M1] {(okL ? "PASS" : "FAIL")} laqta: fired {fired}, time scale during {during:F2}, after {after:F2}, someone else's slow motion kept {kept:F2}");
+                CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            }
+
+            // ---- 3. The meet at the main roundabout, at night: parked cars with hazards, the crowd.
+            {
+                var crowd = Object.FindAnyObjectByType<CrowdSystem>();
+                PreviewHooks.SetNight?.Invoke(true);
+                Put(new Vector3(-4f, 0.6f, -62f), 0f, 0f);
+                yield return new WaitForSeconds(1.5f);
+                Capture("92_meet_night");
+                CrowdSystem.ForceExcite = 1f;
+                yield return new WaitForSeconds(1.2f);
+                Capture("92b_meet_cheer");
+                CrowdSystem.ForceExcite = -1f;
+                int lamps = 0; foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.sharedMaterial != null && r.sharedMaterial.name == "DK_Hazard") lamps++;
+                bool okM = crowd != null && crowd.Parked >= 2;
+                Debug.Log($"[M1] {(okM ? "PASS" : "FAIL")} meet: parked cars {(crowd != null ? crowd.Parked : -1)}, hazard lamps {lamps}");
+                PreviewHooks.SetNight?.Invoke(false);
+            }
+
+            // ---- 4. The star bar in a score event, and the results breakdown.
+            {
+                PreviewHooks.Active = true;   // skip the countdown
+                var ev = Career.Get("salwa_first");
+                var holder = new GameObject("DK_TestEvent");
+                var er = holder.AddComponent<EventRunner>();
+                er.ev = ev; er.car = car; er.scorer = car.GetComponent<DriftScorer>(); er.hud = Object.FindAnyObjectByType<DriveHUD>();
+                er.pursuit = Object.FindAnyObjectByType<Pursuit>(); er.flow = flow;
+                Put(new Vector3(-3f, 0.6f, -390f), 0f, 0f);
+                yield return new WaitForSeconds(0.5f);
+                car.Body.isKinematic = false;
+                CarInput.TouchThrottle = 1f;
+                yield return new WaitForSeconds(2.5f);
+                CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
+                yield return new WaitForSeconds(0.35f);
+                CarInput.TouchHandbrake = false; CarInput.TouchSteer = -0.2f;
+                yield return new WaitForSeconds(2.2f);
+                bool shown = er.hud != null && er.hud.StarsShown;
+                Capture("93_star_bar");
+                CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+                var fin = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                fin.Invoke(er, new object[] { 1450L });
+                yield return new WaitForSecondsRealtime(3f);
+                var res = Object.FindAnyObjectByType<ResultsScreen>();
+                var bd = res != null ? res.transform.GetComponentsInChildren<UnityEngine.UI.Text>(true) : new UnityEngine.UI.Text[0];
+                string bdText = null; foreach (var tx in bd) if (tx.name == "Breakdown") bdText = tx.text;
+                Capture("94_results_breakdown");
+                bool okS = shown && !string.IsNullOrEmpty(bdText);
+                Debug.Log($"[M1] {(okS ? "PASS" : "FAIL")} star bar shown {shown}, results breakdown '{bdText}'");
+                if (res != null) Object.Destroy(res.gameObject);
+                Object.Destroy(holder);
+                PreviewHooks.Active = false;
+                yield return null;
+            }
+
+            // ---- 5. بو صالح on the first night: ahead of you at times, a hair behind at the end; standing still loses.
+            {
+                bool ahead = false; for (float t = 0f; t < 34f; t += 0.5f) ahead |= StreetRivals.FirstNightScore(2000, t, 40f) > 2000;
+                long end = StreetRivals.FirstNightScore(2000, 40f, 40f), idle = StreetRivals.FirstNightScore(0, 40f, 40f);
+                bool okR = ahead && end < 2000 && end > 1800 && idle > 0;
+                Debug.Log($"[M1] {(okR ? "PASS" : "FAIL")} first-night battle: he leads at times {ahead}, his end score vs your 2000: {end}, if you never drift: {idle}");
+            }
+
+            // ---- 6. The first night itself: night, the roundabout, the hint, the لقطة stage, بو صالح pulls up, the police, then the title.
+            {
+                PlayerPrefs.DeleteKey("dk_coldopen");
+                flow.StartColdOpen();
+                yield return new WaitForSeconds(4.5f);
+                var co = Object.FindAnyObjectByType<ColdOpen>();
+                bool night = Atmosphere.IsNight;
+                Capture("95_first_night");
+                bool hint = GameObject.Find("DK_FirstNightHint") != null;
+                Debug.Log($"[M1] first night: running {ColdOpen.Running}, stage {(co != null ? co.stage.ToString() : "none")}, night {night}, hint {hint}");
+                if (co != null) { co.Advance(); yield return new WaitForSeconds(2.5f); co.Advance(); yield return new WaitForSeconds(1f); co.Advance(); }
+                yield return new WaitForSeconds(4f);
+                var sr = Object.FindAnyObjectByType<StreetRivals>();
+                string rstate = sr != null ? sr.state.ToString() : "none";
+                Capture("96_bu_saleh_pulls_up");
+                if (co != null) co.Advance();
+                yield return new WaitForSeconds(2f);
+                string stageP = co != null ? co.stage.ToString() : "none";
+                Capture("97_police");
+                if (co != null) co.Finish();
+                yield return new WaitForSeconds(2.5f);
+                bool done = !ColdOpen.Running && PlayerPrefs.GetInt("dk_coldopen", 0) == 1 && !Atmosphere.IsNight;
+                Capture("98_after_first_night");
+                bool okC = co != null && night && hint && (rstate == "PullUp" || rstate == "Asking") && stageP == "Police" && done;
+                Debug.Log($"[M1] {(okC ? "PASS" : "FAIL")} first night: night {night}, hint {hint}, rival {rstate}, then {stageP}, finished to the title {done}");
+            }
+            PreviewHooks.Active = false;
+        }
+
         static void Capture(string name)
         {
             var cam = Camera.main;

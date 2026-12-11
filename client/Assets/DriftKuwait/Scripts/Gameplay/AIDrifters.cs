@@ -37,7 +37,7 @@ namespace DriftKuwait
                 var go = CarFactory.BuildDisplay(Ids[i % Ids.Length], transform);
                 if (go == null) continue;
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = TrafficSystem.TrafficLayer;
-                var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
+                var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;   // moved every frame
                 var bc = go.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.5f);
                 var d = new Drifter
                 {
@@ -114,7 +114,7 @@ namespace DriftKuwait
                 // Oversteer: the nose tucked into the circle by the drift angle (with a little wobble, like a real driver)
                 float a = (d.angle + Mathf.Sin(Time.time * 1.9f + d.phase) * 5f) * Mathf.Clamp01(v / 6f);
                 Vector3 nose = Quaternion.AngleAxis(-a * d.dir, Vector3.up) * tangent;
-                d.go.GetComponent<Rigidbody>().MovePosition(pos);
+                d.go.transform.position = pos;
                 d.go.transform.rotation = Quaternion.Slerp(d.go.transform.rotation, Quaternion.LookRotation(nose), 1f - Mathf.Exp(-6f * dt));
                 if (d.wheels != null) d.wheels.Roll(v * 1.25f * dt);   // rear tyres spinning faster than the road
                 bool sliding = v > 5f;

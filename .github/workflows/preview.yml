@@ -101,6 +101,8 @@ jobs:
             echo "----- handling -----"
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -o -E "\[(Handling|Damage|Online|Desert|Police|Radio|Hunt|Store|Reel|Guide|Rival|Corniche|Farms|Suburb|Race)\].*" "$f" | head -120; done
             echo "----- stress tests -----"
+            echo "--- M1 (feel, first night) ---"
+            for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -o -E "\[M1\].*" "$f" | head -60; done
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -E "\[StressTest\]|\[StuckGuard\]|\[Crowd\]|\[TyreWear\]|\[IAP\]" "$f" | head -40; done
             echo "----- log tail -----"
             for f in test-artifacts/*.log; do [ -f "$f" ] && tail -n 60 "$f"; done

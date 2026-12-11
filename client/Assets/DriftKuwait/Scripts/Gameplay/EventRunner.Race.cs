@@ -21,6 +21,7 @@ namespace DriftKuwait
 
         void RaceStart()
         {
+            DriftCamera.LaqtaEnabled = false;   // no slow motion in a race
             var baseRoute = RaceRoutes.Get(ev.route);
             if (baseRoute == null || baseRoute.Count < 10) { Debug.LogWarning("[Race] no route " + ev.route); return; }
             lapLen = baseRoute.Count;
@@ -266,6 +267,6 @@ namespace DriftKuwait
 
         static string Clock(float t) { int s = Mathf.Max(0, Mathf.FloorToInt(t)); return (s / 60) + ":" + (s % 60).ToString("00"); }
 
-        void RaceCleanup() { if (raceRoot != null) Destroy(raceRoot); if (raceRoute != null) Guide.Remove("race"); }
+        void RaceCleanup() { DriftCamera.LaqtaEnabled = true; if (raceRoot != null) Destroy(raceRoot); if (raceRoute != null) Guide.Remove("race"); }
     }
 }

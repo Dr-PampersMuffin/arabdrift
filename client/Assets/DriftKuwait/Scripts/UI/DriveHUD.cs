@@ -22,6 +22,13 @@ namespace DriftKuwait
         public string MissionTitle, MissionSub, MissionTime;
         /// During an event: the number the event is judged on (shown big, top right). -1 = free drive (total score).
         public long JudgedValue = -1;
+        // The live star bar (score events): the three targets on a track, your score filling it, the gap to the next star.
+        GameObject starRoot; RectTransform starFill; Image[] starTicks = new Image[3]; RectTransform[] starTickRt = new RectTransform[3];
+        Text starGap; long[] starTargets; long starValue; float starShown;
+        const float StarW = 556f;
+        public void SetStars(long value, long[] targets) { starTargets = targets; starValue = value; }
+        public void ClearStars() { starTargets = null; }
+        public bool StarsShown => starRoot != null && starRoot.activeSelf;
         GameObject shiftUp, shiftDown;
         Text totalTxt, chainTxt, multTxt, calloutTxt, angleTxt, speedTxt, gearTxt, turboTxt, missionTitle, missionSub, missionTime;
         Text[] breakdown = new Text[3];
@@ -61,6 +68,7 @@ namespace DriftKuwait
             h.BuildGauge(safe);
             h.BuildCondition(safe);
             scorer.OnCallout += h.Pop;
+            DriftCamera.OnLaqta += h.LaqtaPop;
             return h;
         }
 
@@ -83,6 +91,23 @@ namespace DriftKuwait
             missionSub = UIKit.Label(mp.transform, "S", "سلوى · قطعة ٥", 40, new Color(1, 1, 1, 0.88f), TextAnchor.MiddleRight, UIKit.Arabic);
             UIKit.Place(missionSub.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -66f), new Vector2(556f, 56f));
             UIKit.Fit(missionSub, 30, 40);
+            var sr = UIKit.Rect(mp.transform, "Stars");
+            UIKit.Place(sr, new Vector2(1f, 1f), new Vector2(-24f, -64f), new Vector2(StarW, 60f));
+            starRoot = sr.gameObject;
+            var track = UIKit.Img(sr, "Track", null, new Color(1f, 1f, 1f, 0.16f));
+            UIKit.Place(track.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -10f), new Vector2(StarW, 12f));
+            var fill = UIKit.Img(sr, "Fill", null, UIKit.Gold);
+            UIKit.Place(fill.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -10f), new Vector2(0f, 12f));
+            starFill = fill.rectTransform;
+            for (int i = 0; i < 3; i++)
+            {
+                var tk = UIKit.Img(sr, "Tick" + i, UIKit.S("hud/ic_star_big"), new Color(1f, 1f, 1f, 0.35f));
+                UIKit.Place(tk.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(34f, 34f));
+                starTicks[i] = tk; starTickRt[i] = tk.rectTransform;
+            }
+            starGap = UIKit.Label(sr, "Gap", "", 28, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleRight, UIKit.Black);
+            UIKit.Place(starGap.rectTransform, new Vector2(1f, 0f), new Vector2(0f, -4f), new Vector2(StarW, 36f));
+            starRoot.SetActive(false);
             missionTime = UIKit.Label(mp.transform, "Time", "", 44, Color.white, TextAnchor.MiddleRight, UIKit.Digital, false);
             UIKit.Place(missionTime.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -122f), new Vector2(556f, 56f));
             UIKit.Fit(missionTime, 34, 44);
@@ -470,8 +495,34 @@ namespace DriftKuwait
                 missionSub.text = UIKit.Ar(MissionSub ?? "سلوى · قطعة ٥");
                 missionTime.text = MissionTime ?? "";
             }
+            UpdateStars();
 
             if (dialogTimer > 0f) { dialogTimer -= Time.deltaTime; if (dialogTimer <= 0f) { dialogRoot.SetActive(false); Sfx.MusicDuck = 1f; } }
+        }
+
+        void LaqtaPop() { Pop("لقطة!", UIKit.Gold); Sfx.Play("ui_whoosh", 0.9f); }
+
+        void UpdateStars()
+        {
+            bool on = starTargets != null && starTargets.Length == 3 && !InPursuit && starRoot != null;
+            if (starRoot != null && starRoot.activeSelf != on) starRoot.SetActive(on);
+            missionSub.enabled = !on;
+            if (!on) return;
+            float max = Mathf.Max(1f, starTargets[2] * 1.1f);
+            starShown = Mathf.Lerp(starShown, starValue, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
+            starFill.sizeDelta = new Vector2(StarW * Mathf.Clamp01(starShown / max), 12f);
+            int got = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                float x = StarW * starTargets[i] / max;
+                starTickRt[i].anchoredPosition = new Vector2(x - 17f, 7f);
+                bool have = starValue >= starTargets[i];
+                if (have) got++;
+                starTicks[i].color = have ? UIKit.Gold : new Color(1f, 1f, 1f, 0.35f);
+            }
+            string[] nth = { "الأولى", "الثانية", "الثالثة" };
+            starGap.text = got >= 3 ? UIKit.Ar("٣ نجوم!") : UIKit.Ar("ناقصك " + UIKit.Num(starTargets[got] - starValue) + " للنجمة " + nth[got]);
+            starGap.color = got >= 3 ? UIKit.Gold : new Color(1f, 1f, 1f, 0.9f);
         }
 
         void LateUpdate()
@@ -580,6 +631,7 @@ namespace DriftKuwait
 
         void OnDestroy()
         {
+            DriftCamera.OnLaqta -= LaqtaPop;
             if (scorer != null) scorer.OnCallout -= Pop;
             if (mapCam != null) Destroy(mapCam.gameObject);
             if (mapRT != null) mapRT.Release();
