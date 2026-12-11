@@ -29,6 +29,7 @@ namespace DriftKuwait
         float pullD = 99f;
         // Time-scale ownership: the camera only puts back the slow motion it set itself (pause and results keep theirs).
         bool ownsScale;
+        float slowFor;   // watchdog: no slow motion (other than pause) outlives 3 real seconds
         // لقطة: a one-second slow-motion moment, low and wide, on a big drift.
         float laqtaT, laqtaCd = 6f, bigDriftT;
         /// Off in races, tests and cutscenes.
@@ -211,6 +212,12 @@ namespace DriftKuwait
             }
             if (wantScale < 1f) { if (Time.timeScale > 0f) { Time.timeScale = wantScale; ownsScale = true; } }
             else if (ownsScale) { if (Time.timeScale > 0f) Time.timeScale = 1f; ownsScale = false; }
+            if (Time.timeScale > 0f && Time.timeScale < 0.999f && laqtaT <= 0f && punch <= 0f)
+            {
+                slowFor += dt;
+                if (slowFor > 3f) { Time.timeScale = 1f; slowFor = 0f; }   // something set slow motion and was gone before putting it back
+            }
+            else slowFor = 0f;
 
             if (Comfort) baseFov = Mathf.Lerp(62f, baseFov, 0.4f);
             fov = Mathf.Lerp(fov, baseFov, 1f - Mathf.Exp(-6f * dt));

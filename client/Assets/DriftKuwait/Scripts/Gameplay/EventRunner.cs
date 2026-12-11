@@ -347,6 +347,7 @@ namespace DriftKuwait
 
         void OnDestroy()
         {
+            if (Time.timeScale > 0f && Time.timeScale < 1f) Time.timeScale = 1f;   // gone mid results slow-down
             if (zoneRing != null) Destroy(zoneRing);
             if (dropBeacon != null) Destroy(dropBeacon);
             if (dropArrow != null) Destroy(dropArrow.gameObject);
