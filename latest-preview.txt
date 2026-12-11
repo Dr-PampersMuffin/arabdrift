@@ -1,4 +1,4 @@
-preview run 106 ref run/preview-ci sha 301619181e57e99d0b69fdf8c025f7daf500930a play=cancelled
+preview run 107 ref run/preview-ci sha 3f8739a8bb20e9bd4eb6f8b0f66a8a644c281bd6 play=cancelled
 01_title.png
 02_garage.png
 03_garage_abusitta.png
@@ -57,224 +57,235 @@ preview run 106 ref run/preview-ci sha 301619181e57e99d0b69fdf8c025f7daf500930a 
 78b_rival_battle.png
 78c_rival_result.png
 79_corniche_highway.png
+79_hunt_flock.png
 79b_corniche_gulfroad.png
+79b_hunt_hit.png
 79c_corniche_harbour.png
 79d_corniche_towers.png
+79f_hunt_ground.png
+79g_hunt_outside.png
 80_farms_road.png
 80b_farms_loop.png
 80c_farms_middle.png
 81_suburb_boulevard.png
 81b_suburb_roundabout.png
 81c_suburb_coop.png
+81d_suburb_backstreet.png
+82_race_farm_smash.png
+82_race_gulf_sprint.png
+82_race_gulf_traps.png
+82_race_rum_circuit.png
+82_race_rum_knockout.png
 store
 ----- test results -----
 ----- [Preview] / errors from the log -----
-4934:Start importing Packages/com.unity.test-framework.performance/ValidationExceptions.json using Guid(a23a55c69f9544b56a85639e7258ea1d) (TextScriptImporter) -> (artifact id: '1024791765b0e8e84823210b022d1eb8') in 0.000727261 seconds
-4937:Start importing Packages/com.unity.purchasing/ValidationExceptions.json using Guid(936a6ba0d359467693cebce7e793e6f3) (TextScriptImporter) -> (artifact id: '6d56f8129bbac523f1d520197881526a') in 0.000633632 seconds
-4940:Start importing Packages/com.unity.burst/ValidationExceptions.json using Guid(f383c015504b380698ba4a8681b1223e) (TextScriptImporter) -> (artifact id: '1832c82ee42321e0f5c680b68fbe37eb') in 0.000661031 seconds
-4990:Start importing Packages/com.unity.services.core/ValidationExceptions.json using Guid(f72d309edb0319e498233c3c2bb07a14) (TextScriptImporter) -> (artifact id: 'ce8485a7b57970eaa8f5924034446444') in 0.000664113 seconds
-5009:Start importing Packages/com.unity.render-pipelines.universal/ValidationExceptions.json using Guid(3afe581e949e3cc489c978bd8e000c4b) (TextScriptImporter) -> (artifact id: '980e22429d5d4161b19132dc7ef780b2') in 0.000672078 seconds
-5041:Start importing Packages/com.unity.mathematics/ValidationExceptions.json using Guid(5ed727127196a4ecc90e24e2cd7af338) (TextScriptImporter) -> (artifact id: '4cc76c19a2de3daa0998756408ae203b') in 0.000723745 seconds
-5053:Start importing Packages/com.unity.collections/pvpExceptions.json using Guid(fee59c2b2318a7e4fa7a2c2af28d9553) (TextScriptImporter) -> (artifact id: 'e7d6d9de6fef388fbd1e6dba877bd237') in 0.000941193 seconds
-5061:Start importing Packages/com.unity.collections/ValidationExceptions.json using Guid(6fe576033d6a2424c888d599967457a2) (TextScriptImporter) -> (artifact id: 'f8ad2fec6095330ee571eda86931f6a4') in 0.000718857 seconds
-5345:Start importing Packages/com.unity.services.core/Editor/Core/UiHelpers/UXML/ExceptionVisual.uxml using Guid(9021ecdbba26e420baa115f09cb56091) (ScriptedImporter) -> (artifact id: 'a0cabdc1b18e9ada5453307d5ab76d06') in 0.003010044 seconds
-5431:UnityEngine.Rendering.RenderPipelineGlobalSettingsUtils:TryEnsure<UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings, UnityEngine.Rendering.Universal.UniversalRenderPipeline> (UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings&,string,bool,System.Exception&) (at ./Library/PackageCache/com.unity.render-pipelines.core@0ff91b144dbd/Runtime/RenderPipeline/RenderPipelineGlobalSettingsUtils.cs:126)
-5621:[Build] Created Assets/Settings/DK_URP.asset
-5642:[Build] SSAO feature added
-5801:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/abusitta/paint.mat
-5826:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/dawriya/paint.mat
-5851:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/faris/paint.mat
-5876:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/ghazal/paint.mat
-5901:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/shaheen/paint.mat
-5926:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_compact/paint.mat
-5951:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_pickup/paint.mat
-5976:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_safari/paint.mat
-6001:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_sedan_big/paint.mat
-6026:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_suv/paint.mat
-6051:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_taxi/paint.mat
-6076:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/wanait/paint.mat
-6121:[Build] PrepareForTests done
-6334:[World] Stone: 82620 verts, 27540 tris
-6349:[World] Trim: 142314 verts, 47438 tris
-6364:[World] WaterTanks: 64260 verts, 21420 tris
-6379:[World] Kerb_Yellow: 61920 verts, 20640 tris
-6394:[World] Kerb_Black: 61104 verts, 20368 tris
-6409:[World] PalmTrunks: 33984 verts, 11328 tris
-6424:[World] PalmFronds: 47200 verts, 23600 tris
-6439:[World] parked cars: 10 of 173 spots
-6486:[World] Dunes: 214272 verts, 71424 tris
-6500:[World] C_PalmTrunks: 32832 verts, 10944 tris
-6514:[World] C_PalmFronds: 45600 verts, 22800 tris
-6538:[World] F_PalmTrunks: 120960 verts, 40320 tris
-6552:[World] F_PalmFronds: 168000 verts, 84000 tris
-6566:[World] F_Dates: 30240 verts, 10080 tris
-6592:[World] S_Trim: 71766 verts, 23922 tris
-6606:[World] S_Glass: 138708 verts, 46236 tris
-6620:[World] S_PalmFronds: 34400 verts, 17200 tris
-6686:[Preview] graphics OpenGLCore llvmpipe (LLVM 15.0.7, 256 bits), out /github/workspace/previews
-6695:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6714:[Preview] saved 01_title  t=26s  fps=60.6
-6725:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6743:[Preview] saved store/01_title  t=28s  fps=60.6
-6754:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6772:[Preview] saved 02_garage  t=35s  fps=0.9
-6783:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6801:[Preview] saved store/02_garage  t=37s  fps=0.9
-6812:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6830:[Preview] saved 03_garage_abusitta  t=44s  fps=0.9
-6841:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6859:[Preview] saved 03_garage_faris  t=619s  fps=0.8
-6870:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6888:[Preview] saved 03_garage_ghazal  t=628s  fps=1.0
-6899:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6917:[Preview] saved 03_garage_wanait  t=636s  fps=0.9
-6928:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6946:[Preview] saved 04_map  t=639s  fps=60.0
-6957:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-6975:[Preview] saved store/04_map  t=641s  fps=60.0
-6986:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7004:[Preview] saved 04b_map_ch2  t=643s  fps=60.1
-7015:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7033:[Preview] saved 04c_map_kuwait  t=646s  fps=60.0
-7044:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7062:[Preview] saved 06_howto  t=647s  fps=60.1
-7073:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7091:[Preview] saved 07_story  t=649s  fps=60.2
-7102:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7120:[Preview] saved store/07_story  t=651s  fps=60.2
-7131:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7149:[Preview] saved 07b_story_ch2  t=653s  fps=60.0
-7160:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7178:[Preview] saved 07c_history  t=655s  fps=59.6
-7189:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7207:[Preview] saved 08_results  t=657s  fps=60.2
-7218:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7236:[Preview] saved 09a_parts  t=662s  fps=1.0
-7247:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7265:[Preview] saved 09b_paint  t=670s  fps=1.0
-7276:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7294:[Preview] saved 09c_dyno  t=677s  fps=0.8
-7305:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7323:[Preview] saved 09d_faris_navy  t=1152s  fps=0.9
-7334:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7352:[Preview] saved 09e_shop  t=1177s  fps=0.1
-7363:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7381:[Preview] saved store/09e_shop  t=1179s  fps=0.1
-7392:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7410:[Preview] saved 09f_shop_fitted  t=1187s  fps=1.0
-7421:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7439:[Preview] saved 09g_shop_paint  t=1196s  fps=1.0
-7450:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7468:[Preview] saved 09h_shop_packs  t=1202s  fps=0.9
-7479:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7497:[Preview] saved 09i_shop_offers  t=1209s  fps=0.9
-7508:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7526:[Preview] saved 09j_shop_season  t=1216s  fps=0.9
-7537:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7555:[Preview] saved 09k_part_detail  t=1224s  fps=0.8
-7566:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7584:[Preview] saved 09l_part_tyres  t=1233s  fps=0.7
-7595:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7613:[Preview] saved 09m_shop_detail  t=1240s  fps=0.8
-7624:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7642:[Preview] starting drive
-7651:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7669:[Drive] building car shaheen
-7684:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7702:[Drive] car ready, building HUD
-7717:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7735:[Drive] HUD ready
-7750:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7779:[Preview] drive frame 0: 770 ms
-7788:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7806:[Preview] drive frame 1: 4725 ms
-7815:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7833:[Preview] drive frame 2: 5 ms
-7842:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7860:[Preview] drive frame 3: 108 ms
-7869:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7887:[Preview] drive frame 4: 11 ms
-7896:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7914:[Preview] drive frame 5: 114 ms
-7923:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7941:[Preview] saved 10_start  t=1258s  fps=9.6
-7952:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7970:[Preview] saved 10b_dialog  t=1261s  fps=9.6
-7981:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-7999:[Preview] saved 11_speed  t=1266s  fps=10.2
-8010:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8028:[Preview] handbrake held 0.35s (physics time)
-8037:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8055:[Preview] drift t=0.45s angle -1 speed 63 yawRate 1.62 steer 36
-8064:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8082:[Preview] drift t=0.55s angle -10 speed 63 yawRate 2.31 steer 6
-8091:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8109:[Preview] drift t=0.65s angle -20 speed 63 yawRate 1.68 steer -21
-8118:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8136:[Preview] drift t=0.75s angle -27 speed 63 yawRate 0.99 steer -25
-8145:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8163:[Preview] drift t=0.85s angle -30 speed 62 yawRate 0.58 steer -27
-8172:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8190:[Preview] drift t=0.95s angle -30 speed 62 yawRate 0.41 steer -27
-8199:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
-8217:[Preview] drift t=1.05s angle -30 speed 62 yawRate 0.39 steer -27
-8226:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+4945:Start importing Packages/com.unity.test-framework.performance/ValidationExceptions.json using Guid(a23a55c69f9544b56a85639e7258ea1d) (TextScriptImporter) -> (artifact id: '1024791765b0e8e84823210b022d1eb8') in 0.0005545 seconds
+4949:Start importing Packages/com.unity.purchasing/ValidationExceptions.json using Guid(936a6ba0d359467693cebce7e793e6f3) (TextScriptImporter) -> (artifact id: '6d56f8129bbac523f1d520197881526a') in 0.000581376 seconds
+4953:Start importing Packages/com.unity.burst/ValidationExceptions.json using Guid(f383c015504b380698ba4a8681b1223e) (TextScriptImporter) -> (artifact id: '1832c82ee42321e0f5c680b68fbe37eb') in 0.000546041 seconds
+4998:Start importing Packages/com.unity.services.core/ValidationExceptions.json using Guid(f72d309edb0319e498233c3c2bb07a14) (TextScriptImporter) -> (artifact id: 'ce8485a7b57970eaa8f5924034446444') in 0.000530696 seconds
+5016:Start importing Packages/com.unity.render-pipelines.universal/ValidationExceptions.json using Guid(3afe581e949e3cc489c978bd8e000c4b) (TextScriptImporter) -> (artifact id: '980e22429d5d4161b19132dc7ef780b2') in 0.000919467 seconds
+5051:Start importing Packages/com.unity.mathematics/ValidationExceptions.json using Guid(5ed727127196a4ecc90e24e2cd7af338) (TextScriptImporter) -> (artifact id: '4cc76c19a2de3daa0998756408ae203b') in 0.000499354 seconds
+5065:Start importing Packages/com.unity.collections/pvpExceptions.json using Guid(fee59c2b2318a7e4fa7a2c2af28d9553) (TextScriptImporter) -> (artifact id: 'e7d6d9de6fef388fbd1e6dba877bd237') in 0.000584516 seconds
+5073:Start importing Packages/com.unity.collections/ValidationExceptions.json using Guid(6fe576033d6a2424c888d599967457a2) (TextScriptImporter) -> (artifact id: 'f8ad2fec6095330ee571eda86931f6a4') in 0.000531418 seconds
+5357:Start importing Packages/com.unity.services.core/Editor/Core/UiHelpers/UXML/ExceptionVisual.uxml using Guid(9021ecdbba26e420baa115f09cb56091) (ScriptedImporter) -> (artifact id: 'a0cabdc1b18e9ada5453307d5ab76d06') in 0.002446252 seconds
+5443:UnityEngine.Rendering.RenderPipelineGlobalSettingsUtils:TryEnsure<UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings, UnityEngine.Rendering.Universal.UniversalRenderPipeline> (UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings&,string,bool,System.Exception&) (at ./Library/PackageCache/com.unity.render-pipelines.core@0ff91b144dbd/Runtime/RenderPipeline/RenderPipelineGlobalSettingsUtils.cs:126)
+5633:[Build] Created Assets/Settings/DK_URP.asset
+5654:[Build] SSAO feature added
+5813:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/abusitta/paint.mat
+5838:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/dawriya/paint.mat
+5863:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/faris/paint.mat
+5888:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/ghazal/paint.mat
+5913:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/shaheen/paint.mat
+5938:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_compact/paint.mat
+5963:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_pickup/paint.mat
+5988:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_safari/paint.mat
+6013:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_sedan_big/paint.mat
+6038:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_suv/paint.mat
+6063:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_taxi/paint.mat
+6088:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/wanait/paint.mat
+6133:[Build] PrepareForTests done
+6346:[World] Stone: 82620 verts, 27540 tris
+6361:[World] Trim: 142314 verts, 47438 tris
+6376:[World] WaterTanks: 64260 verts, 21420 tris
+6391:[World] Kerb_Yellow: 61920 verts, 20640 tris
+6406:[World] Kerb_Black: 61104 verts, 20368 tris
+6421:[World] PalmTrunks: 33984 verts, 11328 tris
+6436:[World] PalmFronds: 47200 verts, 23600 tris
+6451:[World] parked cars: 10 of 173 spots
+6498:[World] Dunes: 214272 verts, 71424 tris
+6512:[World] C_PalmTrunks: 32832 verts, 10944 tris
+6526:[World] C_PalmFronds: 45600 verts, 22800 tris
+6550:[World] F_PalmTrunks: 120960 verts, 40320 tris
+6564:[World] F_PalmFronds: 168000 verts, 84000 tris
+6578:[World] F_Dates: 30240 verts, 10080 tris
+6604:[World] S_Trim: 71766 verts, 23922 tris
+6618:[World] S_Glass: 138708 verts, 46236 tris
+6632:[World] S_PalmFronds: 34400 verts, 17200 tris
+6698:[Preview] graphics OpenGLCore llvmpipe (LLVM 15.0.7, 256 bits), out /github/workspace/previews
+6707:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6725:[Preview] saved 01_title  t=22s  fps=60.2
+6736:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6754:[Preview] saved store/01_title  t=23s  fps=60.2
+6765:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6784:[Preview] saved 02_garage  t=30s  fps=1.1
+6795:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6813:[Preview] saved store/02_garage  t=31s  fps=1.1
+6824:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6842:[Preview] saved 03_garage_abusitta  t=36s  fps=1.2
+6853:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6871:[Preview] saved 03_garage_faris  t=488s  fps=0.9
+6882:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6900:[Preview] saved 03_garage_ghazal  t=507s  fps=1.3
+6911:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6929:[Preview] saved 03_garage_wanait  t=513s  fps=1.1
+6940:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6958:[Preview] saved 04_map  t=516s  fps=59.9
+6969:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6987:[Preview] saved store/04_map  t=518s  fps=59.9
+6998:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7016:[Preview] saved 04b_map_ch2  t=520s  fps=60.5
+7027:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7045:[Preview] saved 04c_map_kuwait  t=522s  fps=60.0
+7056:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7074:[Preview] saved 06_howto  t=523s  fps=60.2
+7085:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7103:[Preview] saved 07_story  t=525s  fps=60.3
+7114:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7132:[Preview] saved store/07_story  t=526s  fps=60.3
+7143:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7161:[Preview] saved 07b_story_ch2  t=528s  fps=59.8
+7172:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7190:[Preview] saved 07c_history  t=530s  fps=59.9
+7201:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7219:[Preview] saved 08_results  t=532s  fps=60.3
+7230:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7248:[Preview] saved 09a_parts  t=540s  fps=0.2
+7259:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7277:[Preview] saved 09b_paint  t=546s  fps=1.3
+7288:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7306:[Preview] saved 09c_dyno  t=552s  fps=1.0
+7317:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7335:[Preview] saved 09d_faris_navy  t=925s  fps=1.2
+7346:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7364:[Preview] saved 09e_shop  t=930s  fps=1.2
+7375:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7393:[Preview] saved store/09e_shop  t=932s  fps=1.2
+7404:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7422:[Preview] saved 09f_shop_fitted  t=939s  fps=1.1
+7433:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7451:[Preview] saved 09g_shop_paint  t=945s  fps=1.2
+7462:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7480:[Preview] saved 09h_shop_packs  t=997s  fps=1.2
+7491:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7509:[Preview] saved 09i_shop_offers  t=1003s  fps=1.2
+7520:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7538:[Preview] saved 09j_shop_season  t=1009s  fps=1.1
+7549:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7567:[Preview] saved 09k_part_detail  t=1015s  fps=0.9
+7578:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7596:[Preview] saved 09l_part_tyres  t=1022s  fps=0.8
+7607:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7625:[Preview] saved 09m_shop_detail  t=1028s  fps=1.0
+7636:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7654:[Preview] starting drive
+7663:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7681:[Drive] building car shaheen
+7696:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7714:[Drive] car ready, building HUD
+7729:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7747:[Drive] HUD ready
+7762:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7791:[Preview] drive frame 0: 576 ms
+7800:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7818:[Preview] drive frame 1: 3657 ms
+7827:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7845:[Preview] drive frame 2: 6 ms
+7854:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7872:[Preview] drive frame 3: 81 ms
+7881:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7899:[Preview] drive frame 4: 14 ms
+7908:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7926:[Preview] drive frame 5: 95 ms
+7935:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7953:[Preview] saved 10_start  t=1040s  fps=11.6
+7964:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7982:[Preview] saved 10b_dialog  t=1041s  fps=11.3
+7993:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8011:[Preview] saved 11_speed  t=1046s  fps=13.3
+8022:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8040:[Preview] handbrake held 0.35s (physics time)
+8049:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8067:[Preview] drift t=0.45s angle -1 speed 62 yawRate 1.56 steer 25
+8076:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8094:[Preview] drift t=0.55s angle -11 speed 62 yawRate 2.24 steer -5
+8103:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8121:[Preview] drift t=0.65s angle -21 speed 63 yawRate 1.62 steer -21
+8130:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8148:[Preview] drift t=0.75s angle -27 speed 62 yawRate 0.96 steer -25
+8157:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8175:[Preview] drift t=0.85s angle -29 speed 61 yawRate 0.58 steer -27
+8184:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8202:[Preview] drift t=0.95s angle -30 speed 62 yawRate 0.44 steer -27
+8211:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8229:[Preview] drift t=1.05s angle -29 speed 63 yawRate 0.42 steer -27
+8238:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
 ----- handling -----
 [Handling] ===== assist 0.6 =====
 [Handling] PASS straight_full_gas: max slip 0.0 deg, drifted sideways 0.00 m, heading change 0.0 deg, speed 96 km/h, drift mode False
-[Handling] hold t=65.40 speed 95 angle -19.3 target -52 drift True side 1 steerIn 0.00 yaw 3.20
-[Handling] hold t=65.70 speed 94 angle -31.8 target -32 drift True side 1 steerIn 0.00 yaw 0.42
-[Handling] hold t=66.00 speed 95 angle -29.7 target -32 drift True side 1 steerIn 0.00 yaw 0.52
-[Handling] hold t=66.30 speed 95 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
-[Handling] hold t=66.60 speed 96 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
-[Handling] hold t=66.89 speed 96 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
-[Handling] hold t=66.90 speed 96 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
-[Handling] hold t=67.20 speed 97 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
-[Handling] hold t=67.50 speed 97 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.56
+[Handling] hold t=64.91 speed 95 angle -20.3 target -42 drift True side 1 steerIn 0.00 yaw 3.11
+[Handling] hold t=65.51 speed 95 angle -29.6 target -32 drift True side 1 steerIn 0.00 yaw 0.52
+[Handling] hold t=65.80 speed 96 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
+[Handling] hold t=65.81 speed 96 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
+[Handling] hold t=66.11 speed 96 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
+[Handling] hold t=66.40 speed 97 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
+[Handling] hold t=66.41 speed 97 angle -29.3 target -32 drift True side 1 steerIn 0.00 yaw 0.57
+[Handling] hold t=67.01 speed 98 angle -29.4 target -32 drift True side 1 steerIn 0.00 yaw 0.56
+[Handling] hold t=67.30 speed 98 angle -29.4 target -32 drift True side 1 steerIn 0.00 yaw 0.56
 [Handling] PASS hold_angle: in drift True side 1, angle -29.3 deg steady to +/-0.0, speed 95 at entry, top 98, now 98 km/h
 [Handling] PASS more_angle: steering into it reached 48.8 deg (held 29.3)
-[Handling] flip t=69.59 speed 94 angle 17.5 target 32 drift True side -1 steerIn 0.00 yaw -1.93
-[Handling] flip t=69.89 speed 95 angle 28.5 target 32 drift True side -1 steerIn 0.00 yaw -0.73
-[Handling] flip t=70.19 speed 95 angle 29.4 target 32 drift True side -1 steerIn 0.00 yaw -0.57
-[Handling] flip t=70.20 speed 95 angle 29.4 target 32 drift True side -1 steerIn 0.00 yaw -0.57
-[Handling] flip t=70.49 speed 96 angle 29.3 target 32 drift True side -1 steerIn 0.00 yaw -0.57
-[Handling] flip t=70.79 speed 96 angle 29.3 target 32 drift True side -1 steerIn 0.00 yaw -0.57
-[Handling] flip t=71.09 speed 97 angle 29.3 target 32 drift True side -1 steerIn 0.00 yaw -0.57
-[Handling] PASS s_transition: side 1 -> -1, swung through in 0.53s, new angle 29.3 deg, speed 97
+[Handling] flip t=68.81 speed 90 angle -26.0 target 52 drift True side -1 steerIn 0.00 yaw -3.28
+[Handling] flip t=69.11 speed 94 angle 17.2 target 32 drift True side -1 steerIn 0.00 yaw -1.95
+[Handling] flip t=69.41 speed 95 angle 28.5 target 32 drift True side -1 steerIn 0.00 yaw -0.73
+[Handling] flip t=69.71 speed 95 angle 29.4 target 32 drift True side -1 steerIn 0.00 yaw -0.57
+[Handling] flip t=70.01 speed 96 angle 29.3 target 32 drift True side -1 steerIn 0.00 yaw -0.57
+[Handling] flip t=70.30 speed 97 angle 29.3 target 32 drift True side -1 steerIn 0.00 yaw -0.57
+[Handling] flip t=70.31 speed 97 angle 29.3 target 32 drift True side -1 steerIn 0.00 yaw -0.57
+[Handling] PASS s_transition: side 1 -> -1, swung through in 0.54s, new angle 29.3 deg, speed 97
 [Handling] PASS second_s_and_exit: second transition True at 101 km/h, back to grip after 0.40s, angle 0.0, speed 65
 [Handling] PASS grip_corner: turned 78 deg in 2 s, max slip 3.3 deg, speed 67, drift mode False
-[Handling] PASS power_over: full lock and gas at 86 km/h -> drift True, angle -48.4
+[Handling] PASS power_over: full lock and gas at 85 km/h -> drift True, angle -48.4
 [Handling] ===== assist 1.0 =====
 [Handling] PASS straight_full_gas: max slip 0.0 deg, drifted sideways 0.00 m, heading change 0.0 deg, speed 96 km/h, drift mode False
-[Handling] hold t=90.50 speed 95 angle -19.3 target -45 drift True side 1 steerIn 0.00 yaw 3.18
-[Handling] hold t=91.10 speed 95 angle -32.1 target -34 drift True side 1 steerIn 0.00 yaw 0.55
-[Handling] hold t=91.39 speed 95 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
-[Handling] hold t=91.40 speed 95 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
-[Handling] hold t=91.70 speed 96 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
-[Handling] hold t=91.99 speed 96 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
-[Handling] hold t=92.00 speed 96 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
-[Handling] hold t=92.60 speed 97 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
-[Handling] hold t=92.89 speed 97 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=90.01 speed 95 angle -19.3 target -45 drift True side 1 steerIn 0.00 yaw 3.18
+[Handling] hold t=90.30 speed 95 angle -33.5 target -34 drift True side 1 steerIn 0.00 yaw 0.52
+[Handling] hold t=90.61 speed 95 angle -32.1 target -34 drift True side 1 steerIn 0.00 yaw 0.55
+[Handling] hold t=90.90 speed 95 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=90.91 speed 95 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=91.50 speed 96 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=91.51 speed 96 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=91.80 speed 97 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=92.11 speed 97 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
+[Handling] hold t=92.40 speed 97 angle -32.0 target -34 drift True side 1 steerIn 0.00 yaw 0.58
 [Handling] PASS hold_angle: in drift True side 1, angle -32.0 deg steady to +/-0.0, speed 95 at entry, top 97, now 97 km/h
 [Handling] PASS more_angle: steering into it reached 51.7 deg (held 32.0)
-[Handling] flip t=94.40 speed 90 angle -26.3 target 54 drift True side -1 steerIn 0.00 yaw -3.29
-[Handling] flip t=94.70 speed 93 angle 20.0 target 34 drift True side -1 steerIn 0.00 yaw -2.24
-[Handling] flip t=95.00 speed 94 angle 32.1 target 34 drift True side -1 steerIn 0.00 yaw -0.68
-[Handling] flip t=95.30 speed 95 angle 32.1 target 34 drift True side -1 steerIn 0.00 yaw -0.56
-[Handling] flip t=95.60 speed 95 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.58
-[Handling] flip t=95.89 speed 96 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.58
-[Handling] flip t=95.90 speed 96 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.58
-[Handling] PASS s_transition: side 1 -> -1, swung through in 0.53s, new angle 32.0 deg, speed 96
+[Handling] flip t=93.91 speed 90 angle -28.0 target 44 drift True side -1 steerIn 0.00 yaw -3.27
+[Handling] flip t=94.51 speed 94 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.69
+[Handling] flip t=94.80 speed 95 angle 32.1 target 34 drift True side -1 steerIn 0.00 yaw -0.56
+[Handling] flip t=94.81 speed 95 angle 32.1 target 34 drift True side -1 steerIn 0.00 yaw -0.56
+[Handling] flip t=95.11 speed 95 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.58
+[Handling] flip t=95.40 speed 95 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.58
+[Handling] flip t=95.41 speed 95 angle 32.0 target 34 drift True side -1 steerIn 0.00 yaw -0.58
+[Handling] PASS s_transition: side 1 -> -1, swung through in 0.54s, new angle 32.0 deg, speed 96
 [Handling] PASS second_s_and_exit: second transition True at 100 km/h, back to grip after 0.38s, angle 0.0, speed 65
-[Handling] PASS grip_corner: turned 76 deg in 2 s, max slip 2.4 deg, speed 67, drift mode False
-[Handling] PASS power_over: full lock and gas at 85 km/h -> drift True, angle -51.7
+[Handling] PASS grip_corner: turned 76 deg in 2 s, max slip 2.4 deg, speed 68, drift mode False
+[Handling] PASS power_over: full lock and gas at 86 km/h -> drift True, angle -51.8
 [Damage] PASS dents: deepest 13.0 cm, front zone 0.09, body 0.77, engine 0.65, readable True
 [Damage] PASS repair: leftover 0.00 mm, body 1.00
 [Damage] PASS tyre stages and refit
-[Damage] PASS workshop: bill opened True, price 1400, paid 1400, body 1.00, car at exit 0.1 m
-[Online] PASS sync: 3 remote cars, host True, biggest step 2.06 m (speed 17.2 m/s)
-[Online] PASS host check: cheater claimed 78258, accepted 13143, rejections 19; honest player flagged False
-[Online] PASS tandem: chaser 3651 vs leader 2921, tandem seen True
+[Damage] PASS workshop: bill opened True, price 1400, paid 1400, body 1.00, car at exit 0.2 m
+[Online] PASS sync: 3 remote cars, host True, biggest step 2.09 m (speed 17.2 m/s)
+[Online] PASS host check: cheater claimed 78258, accepted 13139, rejections 19; honest player flagged False
+[Online] PASS tandem: chaser 3648 vs leader 2919, tandem seen True
 [Online] PASS leave and rejoin: removed True, back with a car True
 [Online] PASS results: 4 in the standings, everyone at results True
 [Online] PASS replay: 22 s recorded, playing True
@@ -284,18 +295,30 @@ store
 [Desert] PASS cone course: started from beacon True, finished True, cones hit 1, paid 1603
 [Desert] PASS convoy: started True, arrived False, fell behind fails True
 [Guide] PASS hunt: pin True, banner True, big arrow True, places 10, road routes from Salwa: hunt 462 m, towers 1617 m, farms 1707 m, co-op 1558 m
-[Rival] PASS pull-up and battle: asked True, battle True, result True (me 0, him 1675, won False)
+[Rival] PASS pull-up and battle: asked True, battle True, result True (me 0, him 1607, won False)
 [Corniche] PASS built: road points 386, car y 0.02
 [Farms] PASS built: loop points 406, car y 0.00
+[Suburb] PASS built: roads 12, car y 0.02
+[Race] PASS routes: gulf_east 194, gulf_full 386, suburb_loop 401, farms_loop 407, desert 226
+[Race] PASS gulf_sprint: arches True, rivals 3, crates 0, hud '0:04     4 ﻦﻣ 3 ﺰﻛﺮﻤﻟا'
+[Race] PASS rum_circuit: arches True, rivals 3, crates 0, hud '0:04     2 ﻦﻣ 1 ﺔﻔﻠﻟا     4 ﻦﻣ 1 ﺰﻛﺮﻤﻟا'
+[Race] PASS gulf_traps: arches True, rivals 0, crates 0, hud '2:25     5   •   0 ﻦﻣ 0 اﺮﻴﻣﺎﻜﻟا'
+[Race] PASS rum_knockout: arches True, rivals 3, crates 0, hud '0:04     3 ﻦﻣ 1 ﺔﻔﻠﻟا     4 ﻦﻣ 1 ﺰﻛﺮﻤﻟا'
+[Race] PASS farm_smash: arches True, rivals 0, crates 129, hud '2:25     129 ﻦﻣ 0 تﺮﺴﻛ'
+[Hunt] PASS start: from beacon True, car parked True, shells 5
+[Hunt] FAIL ground birds: on the sand 26, still down after the car came near 7
+[Hunt] PASS shoot: birds down 2, total 3, shots 2, pump blocks a 2nd shot True
 ----- stress tests -----
 --- M1 (feel, first night) ---
 [IAP] ready, products 10
 [Crowd] groups 13 people 105 tier High
 [StuckGuard] recovered to (49.00, 0.62, -320.00)
 ----- log tail -----
-(Filename: Assets/DriftKuwait/Tests/PreviewCapture.cs Line: 1483)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
 
-[Preview] saved 81b_suburb_roundabout  t=2082s  fps=12.8
+(Filename: Assets/DriftKuwait/Tests/PreviewCapture.cs Line: 692)
+
+[Preview] saved 79b_hunt_hit  t=2902s  fps=0.4
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -304,7 +327,7 @@ UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 DriftKuwait.Preview.PreviewCapture:CaptureWith (UnityEngine.Camera,string,bool,int,int) (at Assets/DriftKuwait/Tests/PreviewCapture.cs:1483)
 DriftKuwait.Preview.PreviewCapture:Capture (string) (at Assets/DriftKuwait/Tests/PreviewCapture.cs:1440)
-DriftKuwait.Preview.PreviewCapture/<CaptureScenes>d__5:MoveNext () (at Assets/DriftKuwait/Tests/PreviewCapture.cs:629)
+DriftKuwait.Preview.PreviewCapture/<CaptureScenes>d__5:MoveNext () (at Assets/DriftKuwait/Tests/PreviewCapture.cs:712)
 UnityEngine.TestTools.TestEnumerator/<Execute>d__7:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44)
 UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
 UnityEngine.TestTools.EnumerableTestMethodCommand:AdvanceEnumerator (System.Collections.IEnumerator) (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:64)
@@ -324,16 +347,14 @@ UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr
 
 (Filename: Assets/DriftKuwait/Tests/PreviewCapture.cs Line: 1483)
 
-[Preview] saved 81c_suburb_coop  t=2085s  fps=62.1
+[Hunt] PASS shoot: birds down 2, total 3, shots 2, pump blocks a 2nd shot True
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-DriftKuwait.Preview.PreviewCapture:CaptureWith (UnityEngine.Camera,string,bool,int,int) (at Assets/DriftKuwait/Tests/PreviewCapture.cs:1483)
-DriftKuwait.Preview.PreviewCapture:Capture (string) (at Assets/DriftKuwait/Tests/PreviewCapture.cs:1440)
-DriftKuwait.Preview.PreviewCapture/<CaptureScenes>d__5:MoveNext () (at Assets/DriftKuwait/Tests/PreviewCapture.cs:632)
+DriftKuwait.Preview.PreviewCapture/<CaptureScenes>d__5:MoveNext () (at Assets/DriftKuwait/Tests/PreviewCapture.cs:719)
 UnityEngine.TestTools.TestEnumerator/<Execute>d__7:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44)
 UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
 UnityEngine.TestTools.EnumerableTestMethodCommand:AdvanceEnumerator (System.Collections.IEnumerator) (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:64)
@@ -351,5 +372,5 @@ UnityEngine.TestTools.StrictCheckCommand/<ExecuteEnumerable>d__2:MoveNext () (at
 UnityEngine.TestTools.Utils.CoroutineRunner/<WrapEnumeratorForChecks>d__8:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/Utils/CoroutineRunner.cs:58)
 UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
 
-(Filename: Assets/DriftKuwait/Tests/PreviewCapture.cs Line: 1483)
+(Filename: Assets/DriftKuwait/Tests/PreviewCapture.cs Line: 719)
 
