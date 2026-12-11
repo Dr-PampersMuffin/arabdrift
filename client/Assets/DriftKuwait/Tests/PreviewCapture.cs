@@ -1415,6 +1415,7 @@ namespace DriftKuwait.Preview
                 flow.StartColdOpen();
                 yield return new WaitForSeconds(4.5f);
                 var co = Object.FindAnyObjectByType<ColdOpen>();
+                bool found = co != null;   // it removes itself at the end
                 bool night = Atmosphere.IsNight;
                 Capture("95_first_night");
                 bool hint = GameObject.Find("DK_FirstNightHint") != null;
@@ -1432,7 +1433,7 @@ namespace DriftKuwait.Preview
                 yield return new WaitForSeconds(2.5f);
                 bool done = !ColdOpen.Running && PlayerPrefs.GetInt("dk_coldopen", 0) == 1 && !Atmosphere.IsNight;
                 Capture("98_after_first_night");
-                bool okC = co != null && night && hint && (rstate == "PullUp" || rstate == "Asking") && stageP == "Police" && done;
+                bool okC = found && night && hint && (rstate == "PullUp" || rstate == "Asking") && stageP == "Police" && done;
                 Debug.Log($"[M1] {(okC ? "PASS" : "FAIL")} first night: night {night}, hint {hint}, rival {rstate}, then {stageP}, finished to the title {done}");
             }
             PreviewHooks.Active = false;
