@@ -1352,7 +1352,7 @@ namespace DriftKuwait.Preview
             {
                 var crowd = Object.FindAnyObjectByType<CrowdSystem>();
                 PreviewHooks.SetNight?.Invoke(true);
-                Put(new Vector3(-4f, 0.6f, -48f), 0f, 0f);   // clear of the event beacons
+                Put(new Vector3(-4f, 0.6f, -42f), 0f, 0f);   // clear of the event beacons
                 yield return new WaitForSeconds(1.5f);
                 Capture("92_meet_night");
                 CrowdSystem.ForceExcite = 1f;

@@ -29,6 +29,8 @@ namespace DriftKuwait
         public void SetStars(long value, long[] targets) { starTargets = targets; starValue = value; }
         public void ClearStars() { starTargets = null; }
         public bool StarsShown => starRoot != null && starRoot.activeSelf;
+        /// The subtitle box is up (the guide button under it steps aside).
+        public bool DialogOpen => dialogRoot != null && dialogRoot.activeSelf;
         GameObject shiftUp, shiftDown;
         Text totalTxt, chainTxt, multTxt, calloutTxt, angleTxt, speedTxt, gearTxt, turboTxt, missionTitle, missionSub, missionTime;
         Text[] breakdown = new Text[3];
@@ -211,7 +213,7 @@ namespace DriftKuwait
             dialogName = UIKit.Label(d.transform, "N", "", 42, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Black);
             UIKit.Place(dialogName.rectTransform, new Vector2(1f, 1f), new Vector2(-138f, -8f), new Vector2(620f, 54f));
             dialogText = UIKit.Label(d.transform, "T", "", 38, UIKit.Cream, TextAnchor.UpperRight, UIKit.Arabic);
-            UIKit.Place(dialogText.rectTransform, new Vector2(1f, 1f), new Vector2(-138f, -64f), new Vector2(660f, 140f));
+            UIKit.Place(dialogText.rectTransform, new Vector2(1f, 1f), new Vector2(-138f, -62f), new Vector2(660f, 148f));
             dialogRoot.SetActive(false);
         }
 
@@ -597,7 +599,10 @@ namespace DriftKuwait
             dialogRoot.SetActive(true);
             dialogPortrait.sprite = UIKit.S(portrait);
             dialogName.text = UIKit.Ar(nameAr);
-            dialogText.text = UIKit.ArWrap(Sfx.Line(voiceKey, textAr), 36);   // two big lines
+            string body = Sfx.Line(voiceKey, textAr) ?? "";
+            bool longLine = body.Length > 96;   // a long line: smaller and wider, so it stays inside the box
+            dialogText.fontSize = longLine ? 30 : 38;
+            dialogText.text = UIKit.ArWrap(body, longLine ? 46 : 36);
             dialogTimer = Mathf.Max(2.5f, len + 0.6f);
             Sfx.MusicDuck = 0.45f;
             return dialogTimer;

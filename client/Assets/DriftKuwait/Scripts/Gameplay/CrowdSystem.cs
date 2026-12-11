@@ -12,7 +12,7 @@ namespace DriftKuwait
         public DriftCarController player;
 
         class Fan { public Spectator s; }
-        class Group { public Vector3 c, outward; public bool hero; public List<Fan> fans = new List<Fan>(); public AudioSource loop, burst; public float excite, cheerCd, hornCd; public List<GameObject> hazards = new List<GameObject>(); public List<AudioSource> horns = new List<AudioSource>(); }
+        class Group { public Vector3 c, outward; public bool hero; public List<Fan> fans = new List<Fan>(); public AudioSource loop, burst; public float excite, cheerCd, hornCd; public List<GameObject> hazards = new List<GameObject>(); public List<AudioSource> horns = new List<AudioSource>(); public List<Light> heads = new List<Light>(); }
 
         readonly List<Group> groups = new List<Group>();
         float share = 1f; bool shadows;
@@ -84,11 +84,21 @@ namespace DriftKuwait
                 float side = i == 0 ? 1f : -1f;
                 Vector3 p = g.c + along * side * (halfWidth + 4.2f) + g.outward * 1.2f;
                 if (OnRoad(p, 1.5f)) continue;
-                if (Physics.CheckBox(p + Vector3.up * 1.1f, new Vector3(1.2f, 0.6f, 2.6f), Quaternion.LookRotation(along), ~((1 << 2) | (1 << TrafficSystem.TrafficLayer)), QueryTriggerInteraction.Ignore)) continue;
+                // nose-in toward the roundabout at an angle, like cars pulled up to watch: their headlights light the slide at night
+                Quaternion rot = Quaternion.LookRotation((-g.outward + along * side * 0.7f).normalized) * Quaternion.Euler(0f, Random.Range(-6f, 6f), 0f);
+                if (Physics.CheckBox(p + Vector3.up * 1.1f, new Vector3(1.2f, 0.6f, 2.6f), rot, ~((1 << 2) | (1 << TrafficSystem.TrafficLayer)), QueryTriggerInteraction.Ignore)) continue;
                 var car = CarFactory.BuildDisplay(ParkedIds[(groups.Count + i) % ParkedIds.Length], transform);
                 if (car == null) continue;
                 p.y = Ground(p) + 0.02f;
-                car.transform.SetPositionAndRotation(p, Quaternion.LookRotation(along * side) * Quaternion.Euler(0f, Random.Range(-8f, 8f), 0f));
+                car.transform.SetPositionAndRotation(p, rot);
+                var head = new GameObject("Headlights").AddComponent<Light>();
+                head.transform.SetParent(car.transform, false);
+                head.transform.localPosition = new Vector3(0f, 0.75f, 2.3f);
+                head.transform.localRotation = Quaternion.Euler(8f, 0f, 0f);
+                head.type = LightType.Spot; head.spotAngle = 62f; head.range = 34f; head.intensity = 5f;
+                head.color = new Color(1f, 0.93f, 0.78f); head.shadows = LightShadows.None;
+                head.enabled = Atmosphere.IsNight;
+                g.heads.Add(head);
                 var bc = car.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.5f);
                 foreach (var (x, z) in new[] { (-0.72f, 2.18f), (0.72f, 2.18f), (-0.72f, -2.2f), (0.72f, -2.2f) })
                 {
@@ -235,6 +245,7 @@ namespace DriftKuwait
                 g.excite = Mathf.MoveTowards(g.excite, show, dt * (show > g.excite ? 3f : 0.6f));
                 g.cheerCd -= dt; g.hornCd -= dt;
                 foreach (var hz in g.hazards) if (hz != null && hz.activeSelf != blink) hz.SetActive(blink);
+                foreach (var hl in g.heads) if (hl != null && hl.enabled != Atmosphere.IsNight) hl.enabled = Atmosphere.IsNight;
                 if (g.horns.Count > 0 && g.excite > 0.9f && g.hornCd <= 0f) { g.hornCd = Random.Range(9f, 14f); StartCoroutine(HornChorus(g)); }
                 if (g.loop.clip != null) g.loop.volume = (0.18f + 0.62f * g.excite) * Sfx.SfxVolume;
                 if (g.excite > 0.55f && g.cheerCd <= 0f && cheer != null)

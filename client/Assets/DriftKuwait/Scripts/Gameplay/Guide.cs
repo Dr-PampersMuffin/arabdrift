@@ -183,7 +183,7 @@ namespace DriftKuwait
         {
             bool hide = Hidden || sheet != null;
             if (canvas == null) return;
-            destBtn.SetActive(!Hidden && !raceMode);
+            destBtn.SetActive(!Hidden && !raceMode && !hud.DialogOpen);
             mapLayer.gameObject.SetActive(!Hidden);
 
             if (bannerT > 0f) { bannerT -= Time.unscaledDeltaTime; if (bannerT <= 0f || Hidden) banner.gameObject.SetActive(false); }
