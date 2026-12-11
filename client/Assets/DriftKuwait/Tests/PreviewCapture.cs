@@ -29,6 +29,7 @@ namespace DriftKuwait.Preview
             if (ReelCapture.On) yield break;   // a reel-only run: the footage test does the work
             Directory.CreateDirectory(OutDir);
             Debug.Log($"[Preview] graphics {SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName}, out {OutDir}");
+            Beat.Start();
             PreviewHooks.Active = true;
 
             // Menu and garage first.
@@ -1433,8 +1434,26 @@ namespace DriftKuwait.Preview
             PreviewHooks.Active = false;
         }
 
+        /// Every 30 real seconds: time scale, frame rate, physics step and the last screenshot (tells a hang from a crawl).
+        class Beat : MonoBehaviour
+        {
+            public static string Last = "";
+            float t0, frames; static Beat me;
+            public static void Start() { if (me != null) return; var go = new GameObject("DK_TestBeat"); Object.DontDestroyOnLoad(go); me = go.AddComponent<Beat>(); me.t0 = Time.realtimeSinceStartup; }
+            void Update()
+            {
+                frames++;
+                float now = Time.realtimeSinceStartup;
+                if (now - t0 < 30f) return;
+                int bodies = 0; foreach (var rb in Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (!rb.isKinematic && !rb.IsSleeping()) bodies++;
+                Debug.Log($"[Beat] t={now:F0}s timeScale {Time.timeScale:F2} fps {frames / (now - t0):F1} fixedDt {Time.fixedDeltaTime * 1000f:F1}ms awake bodies {bodies} last '{Last}'");
+                t0 = now; frames = 0;
+            }
+        }
+
         static void Capture(string name)
         {
+            Beat.Last = name;
             var cam = Camera.main;
             if (cam == null) { Debug.LogWarning("[Preview] no main camera for " + name); return; }
             CaptureWith(cam, name, true);
