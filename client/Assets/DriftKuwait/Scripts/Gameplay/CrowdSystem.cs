@@ -30,6 +30,7 @@ namespace DriftKuwait
             cheer = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_cheer_big");
             whistle = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_whistle");
             var loopClip = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_drift_loop");
+            streetLoop = loopClip;
             share = GfxTier.CrowdShare; shadows = GfxTier.CrowdShadows;
 
             Random.State saved = Random.state; Random.InitState(87);
@@ -62,15 +63,46 @@ namespace DriftKuwait
 
             if (player != null) player.OnImpact += OnCarImpact;
             DriftCamera.OnLaqta += OnLaqta;
+            started = true;
+            foreach (var (z0, z1, edge) in pendingStreets) BuildStreet(z0, z1, edge);
+            pendingStreets.Clear();
         }
 
         void OnDestroy() { if (player != null) player.OnImpact -= OnCarImpact; DriftCamera.OnLaqta -= OnLaqta; }
+
+        // ------------------------------------------------------------------ the street: both kerbs lined for a tafheet night
+        AudioClip streetLoop; bool started;
+        readonly List<(float, float, float)> pendingStreets = new List<(float, float, float)>();
+
+        /// Lines both sides of the north straight (x = 0) from z0 to z1 with the crowd, a few deep, and parked cars nose-in.
+        public void AddStreet(float z0, float z1, float edge)
+        {
+            if (!started) { pendingStreets.Add((z0, z1, edge)); return; }
+            BuildStreet(z0, z1, edge);
+        }
+
+        void BuildStreet(float z0, float z1, float edge)
+        {
+            Random.State saved = Random.state; Random.InitState(1987);
+            int i = 0;
+            for (float z = z0; z < z1; z += 24f, i++)
+                foreach (float sgn in new[] { -1f, 1f })
+                {
+                    var outward = new Vector3(sgn, 0f, 0f);
+                    var c = new Vector3(sgn * (edge + 2.4f), 0f, z + Random.Range(-4f, 4f));
+                    AddGroup(c, Random.Range(8, 12), streetLoop, outward, 8f);
+                    var g = groups[groups.Count - 1]; g.outward = outward;
+                    if ((i + (sgn > 0 ? 1 : 0)) % 3 == 0) { g.hero = true; ParkCars(g, 8f); }
+                }
+            Random.state = saved;
+        }
 
         // ------------------------------------------------------------------ the meet: parked cars, hazards, horns
         static readonly string[] ParkedIds = { "tr_pickup", "tr_suv", "tr_sedan_big", "tr_taxi" };
         AudioClip horn;
         /// Parked cars at the meet (tests read it).
         public int Parked;
+        public int Groups => groups.Count;
 
         /// The crowd came in their cars: parked along the kerb beside the group, hazards blinking, horns ready.
         void ParkCars(Group g, float halfWidth)

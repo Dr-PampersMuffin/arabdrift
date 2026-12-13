@@ -1439,6 +1439,120 @@ namespace DriftKuwait.Preview
             PreviewHooks.Active = false;
         }
 
+        /// Step 2: the tafheet moves. Each move fed through the detector by turning the body while it travels straight,
+        /// a real handbrake spin at speed, and the street event with its crowd and kerbs.
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator M2Street()
+        {
+            if (ReelCapture.On) yield break;
+            Directory.CreateDirectory(OutDir);
+            Beat.Start();
+            if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
+            var flow = GameFlow.I;
+            PreviewHooks.Active = true;
+            Time.timeScale = 1f; Time.captureDeltaTime = 0f;
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f; CarInput.TouchHandbrake = false; CarInput.TouchBrake = 0f;
+            flow.StartDrive("shaheen", false);
+            yield return new WaitForSeconds(2.5f);
+            var car = Object.FindAnyObjectByType<DriftCarController>();
+            var rb = car.Body;
+            var mv = car.gameObject.AddComponent<TafheetMoves>();
+            var landed = new System.Collections.Generic.List<string>();
+            mv.OnMove += (n, p) => landed.Add(n);
+            car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 560f), Quaternion.identity);
+            Physics.SyncTransforms();
+            yield return new WaitForSeconds(0.5f);
+
+            // drive the body: travel straight north at kmh while the nose turns by yawDeg over secs
+            IEnumerator Turn(float yawDeg, float secs, float kmh)
+            {
+                float w = yawDeg / secs;
+                for (float t = 0f; t < secs; t += Time.fixedDeltaTime)
+                {
+                    rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, kmh / 3.6f);
+                    rb.angularVelocity = new Vector3(0f, w * Mathf.Deg2Rad, 0f);
+                    yield return new WaitForFixedUpdate();
+                }
+                rb.angularVelocity = Vector3.zero;
+            }
+            IEnumerator Hold(float secs, float kmh)
+            {
+                for (float t = 0f; t < secs; t += Time.fixedDeltaTime)
+                {
+                    rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, kmh / 3.6f); rb.angularVelocity = Vector3.zero;
+                    yield return new WaitForFixedUpdate();
+                }
+            }
+            void Face(float yaw) { car.transform.rotation = Quaternion.Euler(0f, yaw, 0f); rb.rotation = car.transform.rotation; }
+            void Reset() { car.transform.position = new Vector3(0f, 0.6f, 560f); Face(0f); Physics.SyncTransforms(); }
+
+            Reset(); yield return Hold(0.4f, 110f);
+            yield return Turn(360f, 1.2f, 110f); yield return Hold(0.6f, 110f);      // تعقيد
+            yield return Turn(-360f, 1.2f, 110f); yield return Hold(0.6f, 110f);     // تعقيد the other way -> سفتي
+            Reset(); yield return Hold(0.4f, 110f);
+            yield return Turn(180f, 0.8f, 100f); yield return Turn(-180f, 0.8f, 100f); yield return Hold(0.6f, 100f);   // عكسيات
+            Reset(); yield return Hold(0.4f, 110f);
+            for (int k = 0; k < 4; k++) { yield return Turn(k == 0 ? 25f : (k % 2 == 1 ? -50f : 50f), 0.35f, 110f); }   // تنطيل
+            yield return Turn(25f, 0.35f, 110f); yield return Hold(0.6f, 110f);
+            Reset(); yield return Hold(0.4f, 110f);
+            yield return Turn(35f, 0.3f, 110f); yield return Hold(3.4f, 110f); yield return Turn(-35f, 0.3f, 110f); yield return Hold(0.6f, 110f);   // حركة الموت
+            string got = string.Join("، ", landed);
+            bool all = landed.Contains("تعقيد") && landed.Contains("سفتي") && landed.Contains("عكسيات") && landed.Contains("تنطيل") && landed.Contains("حركة الموت");
+            yield return new WaitForSeconds(TafheetMoves.ComboWindow + 0.5f);
+            Debug.Log($"[M2] {(all ? "PASS" : "FAIL")} moves detected: {got} | banked total {mv.Total}, best combo {mv.BestCombo}");
+            Object.Destroy(mv);
+
+            // a real handbrake spin at speed: can the car actually do it?
+            car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 540f), Quaternion.identity); Physics.SyncTransforms();
+            rb.linearVelocity = new Vector3(0f, 0f, 130f / 3.6f); rb.angularVelocity = Vector3.zero;
+            var mv2 = car.gameObject.AddComponent<TafheetMoves>();
+            var real = new System.Collections.Generic.List<string>(); mv2.OnMove += (n, p) => real.Add(n);
+            float maxSpin = 0f;
+            CarInput.TouchThrottle = 1f;
+            yield return new WaitForSeconds(0.3f);
+            CarInput.TouchHandbrake = true; CarInput.TouchSteer = 1f;
+            for (float t = 0f; t < 2.2f; t += Time.deltaTime) { maxSpin = Mathf.Max(maxSpin, Mathf.Abs(mv2.Spin)); yield return null; }
+            CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
+            Capture("99a_real_spin");
+            yield return new WaitForSeconds(1.5f);
+            Debug.Log($"[M2] real handbrake spin from 130 km/h: most rotation {maxSpin:F0} deg, moves {string.Join("، ", real)}, now {car.SpeedKmh:F0} km/h");
+            Object.Destroy(mv2);
+
+            // the street event: closed street, kerbs, the crowd both sides, the moves HUD
+            var crowd0 = Object.FindAnyObjectByType<CrowdSystem>();
+            flow.StartEvent(Career.Get("salwa_street"));
+            yield return new WaitForSeconds(3f);
+            var er = Object.FindAnyObjectByType<EventRunner>();
+            var crowd = Object.FindAnyObjectByType<CrowdSystem>();
+            car = Object.FindAnyObjectByType<DriftCarController>();
+            int kerbs = 0; foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (tr.name == "Kerb") kerbs++;
+            var hud = Object.FindAnyObjectByType<DriveHUD>();
+            Capture("99b_street_start");
+            CarInput.TouchThrottle = 1f;
+            yield return new WaitForSeconds(3f);
+            CarInput.TouchHandbrake = true; CarInput.TouchSteer = -1f;
+            yield return new WaitForSeconds(0.5f);
+            Capture("99c_street_move");
+            CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0.6f;
+            yield return new WaitForSeconds(1.5f);
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            Capture("99d_street_hud");
+            bool ok = er != null && crowd != null && crowd.Groups >= 40 && kerbs > 300 && hud != null && hud.Moves != null && Atmosphere.IsNight;
+            Debug.Log($"[M2] {(ok ? "PASS" : "FAIL")} street: runner {er != null}, crowd groups {(crowd != null ? crowd.Groups : -1)}, parked {(crowd != null ? crowd.Parked : -1)}, kerbs {kerbs}, moves HUD {hud != null && hud.Moves != null}, night {Atmosphere.IsNight}");
+            if (er != null)
+            {
+                var fin = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                fin.Invoke(er, new object[] { 9000L });
+                yield return new WaitForSecondsRealtime(3f);
+                Capture("99e_street_results");
+                var res = Object.FindAnyObjectByType<ResultsScreen>(); if (res != null) Object.Destroy(res.gameObject);
+            }
+            flow.ShowTitle();
+            yield return new WaitForSeconds(1f);
+            Debug.Log($"[M2] after: scorer enabled {(Object.FindAnyObjectByType<DriftScorer>() == null ? "n/a (title)" : "?")}, night {Atmosphere.IsNight}");
+            PreviewHooks.Active = false;
+        }
+
         /// Every 30 real seconds: time scale, frame rate, physics step and the last screenshot (tells a hang from a crawl).
         class Beat : MonoBehaviour
         {

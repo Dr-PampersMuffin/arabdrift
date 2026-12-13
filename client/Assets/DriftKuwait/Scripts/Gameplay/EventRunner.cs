@@ -75,6 +75,7 @@ namespace DriftKuwait
                 foreach (var r in new[] { r1, r2 }) if (r != null) { r.car.Body.isKinematic = true; rivals.Add(r); }
             }
             if (IsRaceLike) RaceStart();
+            if (ev.kind == Career.Kind.Tafheet) TafheetStart();
             StartCoroutine(Countdown());
         }
 
@@ -162,7 +163,7 @@ namespace DriftKuwait
                 if (to.sqrMagnitude > 0.01f) dropArrow.rotation = Quaternion.Slerp(dropArrow.rotation, Quaternion.LookRotation(to.normalized), 1f - Mathf.Exp(-8f * Time.deltaTime));
                 if (to.magnitude < 9f && car.SpeedKmh < 60f) { pursuit.Cleanup(); hud.InPursuit = false; Finish((long)Mathf.Max(1f, elapsed)); return; }
             }
-            if (ev.kind != Career.Kind.Escape && !IsRaceLike)
+            if (ev.kind != Career.Kind.Escape && !IsRaceLike && ev.kind != Career.Kind.Tafheet)
             {
                 if (!scorer.Drifting)
                 {
@@ -206,7 +207,7 @@ namespace DriftKuwait
             else if (ev.kind == Career.Kind.Escape) hud.MissionTime = clock;
             else if (ev.kind == Career.Kind.Run) hud.MissionTime = clock + "     " + UIKit.Ar("المركز ") + place + "/3";
             else hud.MissionTime = clock + "     " + (next > 0 ? UIKit.Dig(result) + " / " + UIKit.Dig(next) : UIKit.Dig(result));
-            if (ev.stars != null && (ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain))
+            if (ev.stars != null && (ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain || ev.kind == Career.Kind.Tafheet))
             {
                 hud.SetStars(result, ev.stars, clock);
                 // what each 10 seconds earned (results breakdown)
@@ -232,6 +233,7 @@ namespace DriftKuwait
                 case Career.Kind.Chain: return (long)Mathf.Max(scorer.BestRun > startBest ? scorer.BestRun : 0, scorer.Current);
                 case Career.Kind.Escape: return (long)elapsed;
                 case Career.Kind.Run: return 0;
+                case Career.Kind.Tafheet: return moves != null ? moves.Total + (long)(moves.Pending * moves.ComboMult) : 0;
                 default: return (long)(scorer.Total + scorer.Current);
             }
         }
@@ -244,6 +246,7 @@ namespace DriftKuwait
             if (ev.kind == Career.Kind.Escape) return "ابتعد عن الدورية واستخدم الشوارع الضيقة عشان تفقدك";
             if (ev.kind == Career.Kind.Delivery) return timeLeft <= 0f ? "تأخرت على الزبون .. خذ الشارع العام وخل التقحيص لبعدين" : "كل صدمة تنقص من حالة السيارة .. الزبون يبيها سليمة";
             if (IsRace) return racePlace > 1 ? "خذ المنعطفات من الداخل واستخدم النيترو بالخطوط الطويلة .. كل صدمة تخسرك مركز" : "كفو";
+            if (ev.kind == Career.Kind.Tafheet) return TafheetWhy();
             if (ev.kind == Career.Kind.SpeedTrap) return "قبل كل كاميرا خلك على خط سيدة ودوس للآخر .. لا تقحّص عندها";
             if (ev.kind == Career.Kind.Run) return hits >= 3 ? $"صدمت {hits} مرات .. كل صدمة تبطّئك" : "خذ المنعطفات بتقحيصة قصيرة وخلك على الإسفلت .. الرمل يبطّئ";
             float t = Mathf.Max(1f, elapsed);
@@ -269,7 +272,7 @@ namespace DriftKuwait
         /// One line for the results: how far from the next star, the strongest and the weakest 10 seconds.
         string Breakdown(long result)
         {
-            if (ev.stars == null || !(ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain)) return null;
+            if (ev.stars == null || !(ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain || ev.kind == Career.Kind.Tafheet)) return null;
             string[] nth = { "الأولى", "الثانية", "الثالثة" };
             string gap = null;
             for (int i = 0; i < 3; i++) if (result < ev.stars[i]) { gap = "ناقصك " + UIKit.Num(ev.stars[i] - result) + " للنجمة " + nth[i]; break; }
@@ -354,6 +357,7 @@ namespace DriftKuwait
             if (dropArrow != null) Destroy(dropArrow.gameObject);
             foreach (var r in rivals) if (r != null) Destroy(r.gameObject);
             RaceCleanup();
+            TafheetCleanup();
             if (ev.night) Atmosphere.Apply(Atmosphere.Day);
         }
 

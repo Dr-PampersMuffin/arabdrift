@@ -7,7 +7,7 @@ namespace DriftKuwait
     /// (and later districts). Saved locally; the server validates results once online competition arrives.
     public static class Career
     {
-        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap, Smash }
+        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap, Smash, Tafheet }
 
         public class EventDef
         {
@@ -42,6 +42,10 @@ namespace DriftKuwait
             new EventDef { id = "salwa_first", district = "salwa", kind = Kind.Score, titleAr = "أول تقحيص", goalAr = "جمّع نقاط تقحيص خلال دقيقة",
                 howAr = "اسحب الهاندبريك عشان تبدأ التقحيص، وعاكس السكّان مع البانزين عشان تكمل.", seconds = 60f, stars = new long[] { 600, 2000, 4500 },
                 cash = 1500, rep = 20, spawn = new Vector3(-3f, 0.6f, -390f), mapPos = new Vector2(0.5f, 0.92f) },
+            new EventDef { id = "salwa_street", district = "salwa", kind = Kind.Tafheet, titleAr = "ليلة الشارع", goalAr = "فحّط قدام الجمهور: سوّ حركات وكوّن كومبو",
+                howAr = "دوس للآخر، وبالهاندبريك سوّ تنطيل وعكسيات وتعقيد. كل حركة مختلفة تكبّر الكومبو، وكل ما قربت من الجمهور زادت النقاط. صدمة وحدة تضيّع الكومبو.",
+                seconds = 90f, stars = new long[] { 4000, 12000, 25000 }, cash = 2500, rep = 25, spawn = new Vector3(0f, 0.6f, 470f), yaw = 0f, night = true,
+                mapPos = new Vector2(0.5f, 0.5f) },
             new EventDef { id = "salwa_dallah", district = "salwa", kind = Kind.Zone, titleAr = "دوّار الدلّة", goalAr = "قحّص حول دوّار الدلّة",
                 howAr = "النقاط تنحسب بس داخل الدائرة حول الدوّار. لف عليه وخل الزاوية كبيرة.", seconds = 75f, stars = new long[] { 1200, 3500, 7000 },
                 cash = 2500, rep = 35, needStars = 1, spawn = new Vector3(-4f, 0.6f, -70f), zone = new Vector3(0f, 0f, 0f), zoneRadius = 38f, mapPos = new Vector2(0.5f, 0.5f) },

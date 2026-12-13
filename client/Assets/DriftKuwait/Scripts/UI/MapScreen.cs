@@ -32,6 +32,7 @@ namespace DriftKuwait
         static readonly System.Collections.Generic.Dictionary<string, Vector2> Spots = new System.Collections.Generic.Dictionary<string, Vector2>
         {
             { "salwa_first", new Vector2(1010f, 655f) },      // Salwa, south block
+            { "salwa_street", new Vector2(1060f, 560f) },     // the street north of Salwa (the connector)
             { "salwa_dallah", new Vector2(967f, 527f) },      // the big roundabout
             { "salwa_desert_run", new Vector2(875f, 772f) },  // the desert camp
             { "salwa_chain", new Vector2(1078f, 596f) },      // the coast road

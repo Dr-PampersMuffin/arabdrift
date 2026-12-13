@@ -22,6 +22,8 @@ namespace DriftKuwait
         public string MissionTitle, MissionSub, MissionTime;
         /// During an event: the number the event is judged on (shown big, top right). -1 = free drive (total score).
         public long JudgedValue = -1;
+        /// Street tafheet: show the move combo instead of the drift chain.
+        public TafheetMoves Moves;
         // The live star bar (score events): the three targets on a track, your score filling it, the gap to the next star.
         GameObject starRoot; RectTransform starFill; Image[] starTicks = new Image[3]; RectTransform[] starTickRt = new RectTransform[3];
         Text starGap; long[] starTargets; long starValue; float starShown;
@@ -448,17 +450,30 @@ namespace DriftKuwait
             // Score
             shownTotal = Mathf.Lerp(shownTotal, JudgedValue >= 0 ? JudgedValue : scorer.Total, 1f - Mathf.Exp(-8f * Time.deltaTime));
             totalTxt.text = shownTotal < 0.5f ? "" : UIKit.Dig((long)Mathf.Round(shownTotal));
-            bool chain = scorer.Current > 1f;
-            multRoot.SetActive(scorer.Multiplier > 1);
-            multTxt.text = "x" + scorer.Multiplier;
-            chainTxt.text = chain ? "+" + UIKit.Dig((long)scorer.Current) : "";
-            breakdownRoot.SetActive(chain);
-            scorePlate.enabled = shownTotal >= 0.5f || chain;
-            if (chain)
+            if (Moves != null)
             {
-                breakdown[0].text = UIKit.Ar("زاوية +" + UIKit.Num((long)scorer.AnglePts));
-                breakdown[1].text = UIKit.Ar("سرعة +" + UIKit.Num((long)scorer.SpeedPts));
-                breakdown[2].text = UIKit.Ar("اقتراب +" + UIKit.Num((long)scorer.ProxPts));
+                bool combo = Moves.Pending > 1f;
+                multRoot.SetActive(Moves.ComboMoves > 1);
+                multTxt.text = "x" + Moves.ComboMult.ToString("0.#");
+                chainTxt.text = combo ? "+" + UIKit.Dig((long)Moves.Pending) : "";
+                breakdownRoot.SetActive(Moves.Recent.Count > 0);
+                for (int i = 0; i < 3; i++) breakdown[i].text = i < Moves.Recent.Count ? UIKit.Ar(Moves.Recent[i]) : "";
+                scorePlate.enabled = shownTotal >= 0.5f || combo;
+            }
+            else
+            {
+                bool chain = scorer.Current > 1f;
+                multRoot.SetActive(scorer.Multiplier > 1);
+                multTxt.text = "x" + scorer.Multiplier;
+                chainTxt.text = chain ? "+" + UIKit.Dig((long)scorer.Current) : "";
+                breakdownRoot.SetActive(chain);
+                scorePlate.enabled = shownTotal >= 0.5f || chain;
+                if (chain)
+                {
+                    breakdown[0].text = UIKit.Ar("زاوية +" + UIKit.Num((long)scorer.AnglePts));
+                    breakdown[1].text = UIKit.Ar("سرعة +" + UIKit.Num((long)scorer.SpeedPts));
+                    breakdown[2].text = UIKit.Ar("اقتراب +" + UIKit.Num((long)scorer.ProxPts));
+                }
             }
             if (calloutTimer > 0f)
             {
