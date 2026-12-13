@@ -9,6 +9,7 @@ namespace DriftKuwait
     {
         public const float StreetZ0 = 500f, StreetZ1 = 1120f, StreetHalf = 10f;
         TafheetMoves moves;
+        public CrowdSystem crowd;   // this drive's crowd (set by GameFlow)
         GameObject streetRoot;
         readonly HashSet<string> movesSeen = new HashSet<string>();
         int combosLost;
@@ -22,6 +23,7 @@ namespace DriftKuwait
             moves = car.GetComponent<TafheetMoves>();
             if (moves == null) moves = car.gameObject.AddComponent<TafheetMoves>();
             moves.CrowdEdge = StreetEdge;
+            car.TafheetMode = true;
             scorer.enabled = false;                      // the moves are the score here
             hud.Moves = moves;
             moves.OnMove += OnTafheetMove;
@@ -42,7 +44,7 @@ namespace DriftKuwait
                     var r = k.GetComponent<Renderer>(); r.sharedMaterial = ((int)(z / 3f)) % 2 == 0 ? yellow : black;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
-            var crowd = Object.FindAnyObjectByType<CrowdSystem>();
+            if (crowd == null) crowd = Object.FindAnyObjectByType<CrowdSystem>();
             if (crowd != null) crowd.AddStreet(StreetZ0 + 30f, StreetZ1 - 20f, StreetHalf);
         }
 
@@ -85,6 +87,7 @@ namespace DriftKuwait
                 Destroy(moves);
             }
             if (scorer != null) scorer.enabled = true;
+            if (car != null) car.TafheetMode = false;
             if (hud != null) hud.Moves = null;
         }
     }

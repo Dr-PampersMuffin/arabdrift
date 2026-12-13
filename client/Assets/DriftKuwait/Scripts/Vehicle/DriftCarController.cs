@@ -64,6 +64,10 @@ namespace DriftKuwait
         public float ThrottleInput { get; private set; }
         public bool LimiterCut { get; private set; }
         public bool Handbrake { get; private set; }
+        /// Gulf street tafheet: the handbrake spins the car right round at speed, a sideways car glides on in a straight
+        /// line (sand on the asphalt), and sharp steering flicks the tail. Off = the normal drift assists.
+        public bool TafheetMode;
+        bool gliding; Vector3 glideDir; float glideSpeed;
         public float RearSlip { get; private set; }   // 0..1, drives smoke + squeal
         public float RearSpin => rearSpin;
         public int GroundedCount { get; private set; }
@@ -365,7 +369,7 @@ namespace DriftKuwait
 
             // ---------- Drift control: hold the angle, curve the slide, swing through transitions ----------
             float yawNow = Vector3.Dot(rb.angularVelocity, transform.up);
-            if (driftBlend > 0.01f && GroundedCount >= 3 && Gear > 0)
+            if (driftBlend > 0.01f && GroundedCount >= 3 && Gear > 0 && !(TafheetMode && (Handbrake || gliding)))   // tafheet spins are not held to an angle
             {
                 float st = input.Steer;
                 float into = st * driftSide;
@@ -397,10 +401,11 @@ namespace DriftKuwait
             // ---------- Grip: stability control (gas on a straight goes straight; turns follow the wheel) ----------
             if (driftBlend < 0.99f && GroundedCount >= 3 && SpeedKmh > 10f && !Handbrake)
             {
-                float esc = Mathf.Lerp(0.55f, 1f, counterSteerAssist) * (1f - driftBlend);
+                float esc = Mathf.Lerp(0.55f, 1f, counterSteerAssist) * (1f - driftBlend) * (TafheetMode ? 0.4f : 1f);   // tafheet: the tail is allowed to swing
                 float spdF = Mathf.Max(1f, Mathf.Abs(fwdSpeed));
                 float yawDes = fwdSpeed * Mathf.Tan(steer * Mathf.Deg2Rad) / wheelBase;
-                yawDes = Mathf.Clamp(yawDes, -9f / spdF, 9f / spdF);   // no more turn than the tyres could give
+                float yCap = (TafheetMode ? 22f : 9f) / spdF;
+                yawDes = Mathf.Clamp(yawDes, -yCap, yCap);   // no more turn than the tyres could give (tafheet: sharp flicks)
                 rb.AddTorque(transform.up * (yawDes - yawNow) * (1f - Mathf.Exp(-5f * dt)) * esc, ForceMode.VelocityChange);
                 if (Mathf.Abs(DriftAngle) < 20f)
                 {
@@ -413,18 +418,35 @@ namespace DriftKuwait
             // Real e-brake entry: locked rears + steering = the car pivots round the front axle. The tyre model alone
             // made it lazy on a phone (no weight transfer feel), so add the rotation a real flick gives, toward the
             // steering, fading out as the angle builds so it hands over to throttle and counter-steer.
-            if (!InDrift && Handbrake && GroundedCount >= 3 && Gear != -1 && SpeedKmh > 15f && Mathf.Abs(input.Steer) > 0.15f)
+            if ((!InDrift || TafheetMode) && Handbrake && GroundedCount >= 3 && Gear != -1 && SpeedKmh > 15f && Mathf.Abs(input.Steer) > 0.15f)
             {
                 float yawRate = Vector3.Dot(rb.angularVelocity, transform.up);
                 float absA = Mathf.Abs(DriftAngle);
                 float speedK = Mathf.Clamp01((SpeedKmh - 15f) / 35f);
-                float fade = Mathf.Clamp01(1f - absA / 48f);
+                float fade = TafheetMode ? 1f : Mathf.Clamp01(1f - absA / 48f);   // tafheet: keep turning, right round
                 float dir = Mathf.Sign(input.Steer);
-                if (yawRate * dir < 3.2f)   // cap the swing: no instant spins
-                    rb.AddTorque(transform.up * input.Steer * 12f * speedK * fade, ForceMode.Acceleration);
+                if (yawRate * dir < (TafheetMode ? 6.5f : 3.2f))   // cap the swing (tafheet: a full turn in about a second)
+                    rb.AddTorque(transform.up * input.Steer * (TafheetMode ? 18f : 12f) * speedK * fade, ForceMode.Acceleration);
                 // weight goes onto the nose: a touch of extra front bite while the tail swings
                 rb.AddForceAtPosition(-transform.up * rb.mass * 1.5f * speedK, transform.TransformPoint(0f, 0f, 1.2f), ForceMode.Force);
             }
+
+            // ---------- Tafheet glide: sideways or spinning, the car slides on in a straight line and bleeds speed slowly ----------
+            if (TafheetMode && GroundedCount >= 3)
+            {
+                Vector3 gv = rb.linearVelocity; gv.y = 0f;
+                Vector3 gf = transform.forward; gf.y = 0f;
+                float slipA = gv.sqrMagnitude > 1f ? Vector3.Angle(gv, gf) : 0f;
+                if ((Handbrake || slipA > 55f) && gv.magnitude > 8f)
+                {
+                    if (!gliding) { gliding = true; glideDir = gv.normalized; glideSpeed = gv.magnitude; }
+                    glideSpeed = Mathf.Max(0f, glideSpeed - (5.5f + (throttle < 0.1f ? 3f : 0f)) * dt);   // about 20 km/h a second
+                    glideDir = Quaternion.AngleAxis(input.Steer * 8f * dt, Vector3.up) * glideDir;            // a little steering on the slide
+                    rb.AddForce((glideDir * glideSpeed - gv) * (1f - Mathf.Exp(-10f * dt)), ForceMode.VelocityChange);
+                }
+                else gliding = false;
+            }
+            else gliding = false;
 
             // ---------- Nitro ----------
             // Hold the button with the gas down: a hard push for a few seconds, then it refills in about 20 s.

@@ -1505,6 +1505,7 @@ namespace DriftKuwait.Preview
             // a real handbrake spin at speed: can the car actually do it?
             car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 540f), Quaternion.identity); Physics.SyncTransforms();
             rb.linearVelocity = new Vector3(0f, 0f, 130f / 3.6f); rb.angularVelocity = Vector3.zero;
+            car.TafheetMode = true;
             var mv2 = car.gameObject.AddComponent<TafheetMoves>();
             var real = new System.Collections.Generic.List<string>(); mv2.OnMove += (n, p) => real.Add(n);
             float maxSpin = 0f;
@@ -1515,7 +1516,22 @@ namespace DriftKuwait.Preview
             CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
             Capture("99a_real_spin");
             yield return new WaitForSeconds(1.5f);
-            Debug.Log($"[M2] real handbrake spin from 130 km/h: most rotation {maxSpin:F0} deg, moves {string.Join("، ", real)}, now {car.SpeedKmh:F0} km/h");
+            bool spunRound = real.Contains("تعقيد") || maxSpin >= 300f;
+            Debug.Log($"[M2] {(spunRound ? "PASS" : "FAIL")} real handbrake spin from 130 km/h (tafheet mode): most rotation {maxSpin:F0} deg, moves {string.Join("، ", real)}, now {car.SpeedKmh:F0} km/h");
+            // and a flick: steering left-right-left at speed without the handbrake should wag the tail (تنطيل)
+            car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 560f), Quaternion.identity); Physics.SyncTransforms();
+            rb.linearVelocity = new Vector3(0f, 0f, 120f / 3.6f); rb.angularVelocity = Vector3.zero;
+            yield return new WaitForSeconds(0.3f);
+            real.Clear(); float maxSlip = 0f;
+            CarInput.TouchThrottle = 1f;
+            for (int k = 0; k < 6; k++)
+            {
+                CarInput.TouchSteer = k % 2 == 0 ? 1f : -1f;
+                for (float t = 0f; t < 0.45f; t += Time.deltaTime) { maxSlip = Mathf.Max(maxSlip, Mathf.Abs(mv2.Slip)); yield return null; }
+            }
+            CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
+            Debug.Log($"[M2] flicks at 120 km/h (tafheet mode): biggest slip {maxSlip:F0} deg, moves {string.Join("، ", real)}");
+            car.TafheetMode = false;
             Object.Destroy(mv2);
 
             // the street event: closed street, kerbs, the crowd both sides, the moves HUD
@@ -1537,7 +1553,7 @@ namespace DriftKuwait.Preview
             yield return new WaitForSeconds(1.5f);
             CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
             Capture("99d_street_hud");
-            bool ok = er != null && crowd != null && crowd.Groups >= 40 && kerbs > 300 && hud != null && hud.Moves != null && Atmosphere.IsNight;
+            bool ok = er != null && crowd != null && crowd.Groups >= 40 && crowd.Parked >= 8 && kerbs > 300 && hud != null && hud.Moves != null && Atmosphere.IsNight;
             Debug.Log($"[M2] {(ok ? "PASS" : "FAIL")} street: runner {er != null}, crowd groups {(crowd != null ? crowd.Groups : -1)}, parked {(crowd != null ? crowd.Parked : -1)}, kerbs {kerbs}, moves HUD {hud != null && hud.Moves != null}, night {Atmosphere.IsNight}");
             if (er != null)
             {

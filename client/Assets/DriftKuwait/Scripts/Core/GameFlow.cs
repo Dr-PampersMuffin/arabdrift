@@ -212,7 +212,7 @@ namespace DriftKuwait
             {
                 runner = new GameObject("DK_Event").AddComponent<EventRunner>();
                 runner.ev = ev; runner.car = car.GetComponent<DriftCarController>(); runner.scorer = scorer;
-                runner.hud = hud; runner.pursuit = pursuit; runner.flow = this;
+                runner.hud = hud; runner.pursuit = pursuit; runner.flow = this; runner.crowd = crowd;
             }
             if (withFade) yield return Fade(0f, 0.5f);
             if (runner == null)
