@@ -26,7 +26,8 @@ namespace DriftKuwait
         GameObject starRoot; RectTransform starFill; Image[] starTicks = new Image[3]; RectTransform[] starTickRt = new RectTransform[3];
         Text starGap; long[] starTargets; long starValue; float starShown;
         const float StarW = 556f;
-        public void SetStars(long value, long[] targets) { starTargets = targets; starValue = value; }
+        string starClock = "";
+        public void SetStars(long value, long[] targets, string clock = "") { starTargets = targets; starValue = value; starClock = clock ?? ""; }
         public void ClearStars() { starTargets = null; }
         public bool StarsShown => starRoot != null && starRoot.activeSelf;
         /// The subtitle box is up (the guide button under it steps aside).
@@ -69,7 +70,7 @@ namespace DriftKuwait
             h.BuildControls(safe);
             h.BuildGauge(safe);
             h.BuildCondition(safe);
-            scorer.OnCallout += h.Pop;
+            scorer.OnCallout += h.Ticker;   // small, under the score: never over the road
             DriftCamera.OnLaqta += h.LaqtaPop;
             return h;
         }
@@ -94,7 +95,7 @@ namespace DriftKuwait
             UIKit.Place(missionSub.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -66f), new Vector2(556f, 56f));
             UIKit.Fit(missionSub, 30, 40);
             var sr = UIKit.Rect(mp.transform, "Stars");
-            UIKit.Place(sr, new Vector2(1f, 1f), new Vector2(-24f, -64f), new Vector2(StarW, 60f));
+            UIKit.Place(sr, new Vector2(1f, 1f), new Vector2(-24f, -118f), new Vector2(StarW, 60f));   // in the time row: the objective line above stays
             starRoot = sr.gameObject;
             var track = UIKit.Img(sr, "Track", null, new Color(1f, 1f, 1f, 0.16f));
             UIKit.Place(track.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -10f), new Vector2(StarW, 12f));
@@ -508,7 +509,7 @@ namespace DriftKuwait
         {
             bool on = starTargets != null && starTargets.Length == 3 && !InPursuit && starRoot != null;
             if (starRoot != null && starRoot.activeSelf != on) starRoot.SetActive(on);
-            missionSub.enabled = !on;
+            missionTime.enabled = !on;   // the bar shows the clock and the gap; the objective (missionSub) always stays
             if (!on) return;
             float max = Mathf.Max(1f, starTargets[2] * 1.1f);
             starShown = Mathf.Lerp(starShown, starValue, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
@@ -523,7 +524,8 @@ namespace DriftKuwait
                 starTicks[i].color = have ? UIKit.Gold : new Color(1f, 1f, 1f, 0.35f);
             }
             string[] nth = { "الأولى", "الثانية", "الثالثة" };
-            starGap.text = got >= 3 ? UIKit.Ar("٣ نجوم!") : UIKit.Ar("ناقصك " + UIKit.Num(starTargets[got] - starValue) + " للنجمة " + nth[got]);
+            string gapAr = got >= 3 ? UIKit.Ar("٣ نجوم!") : UIKit.Ar("ناقصك " + UIKit.Num(starTargets[got] - starValue) + " للنجمة " + nth[got]);
+            starGap.text = string.IsNullOrEmpty(starClock) ? gapAr : starClock + "    " + gapAr;
             starGap.color = got >= 3 ? UIKit.Gold : new Color(1f, 1f, 1f, 0.9f);
         }
 
@@ -585,8 +587,20 @@ namespace DriftKuwait
             popTxt.text = "";
         }
 
+        /// The scorer's running comments (يلا، حلو، على الشعرة): the small line under the score, short-lived,
+        /// and they wait their turn behind a coaching line. Big mid-screen words (Pop) are kept for rare moments.
+        public void Ticker(string text, Color c)
+        {
+            if (calloutTimer > 0.8f && calloutCoach) return;
+            calloutTxt.text = UIKit.Ar(text);
+            calloutTxt.color = c;
+            calloutTimer = 1.3f; calloutCoach = false;
+        }
+        bool calloutCoach;
+
         public void Callout(string text, Color c)
         {
+            calloutCoach = true;
             calloutTxt.text = UIKit.Ar(text);
             calloutTxt.color = c;
             calloutTimer = 2f;
@@ -637,7 +651,7 @@ namespace DriftKuwait
         void OnDestroy()
         {
             DriftCamera.OnLaqta -= LaqtaPop;
-            if (scorer != null) scorer.OnCallout -= Pop;
+            if (scorer != null) scorer.OnCallout -= Ticker;
             if (mapCam != null) Destroy(mapCam.gameObject);
             if (mapRT != null) mapRT.Release();
             CarInput.TouchThrottle = CarInput.TouchBrake = CarInput.TouchSteer = 0f;

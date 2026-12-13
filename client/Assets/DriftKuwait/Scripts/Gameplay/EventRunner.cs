@@ -96,8 +96,9 @@ namespace DriftKuwait
                 }
                 else
                 {
+                    // The mission card: stays until you tap يلّا (the voice reads it meanwhile)
                     hud.Say("ev_" + ev.id, "por_abu_rashid", "بو نبيل:", ev.howAr);
-                    yield return new WaitForSeconds(Mathf.Clamp(ev.howAr.Length / 15f, 2.5f, 6f));
+                    yield return MissionCard.Show(ev);
                 }
                 foreach (var n in new[] { "٣", "٢", "١" })
                 {
@@ -207,7 +208,7 @@ namespace DriftKuwait
             else hud.MissionTime = clock + "     " + (next > 0 ? UIKit.Dig(result) + " / " + UIKit.Dig(next) : UIKit.Dig(result));
             if (ev.stars != null && (ev.kind == Career.Kind.Score || ev.kind == Career.Kind.Zone || ev.kind == Career.Kind.Chain))
             {
-                hud.SetStars(result, ev.stars);
+                hud.SetStars(result, ev.stars, clock);
                 // what each 10 seconds earned (results breakdown)
                 int b = Mathf.Clamp((int)(elapsed / 10f), 0, sections.Length - 1);
                 sections[b] += result - lastResult; lastResult = result;
