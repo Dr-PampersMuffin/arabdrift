@@ -3,11 +3,12 @@
  "model": "eleven_v3",
  "cast": {
   "abu_rashid": {
-   "name": "AD Abu Rashid",
-   "voice_id": "KylrHp6ZWnFm3rme6tlU",
-   "owner": "584c0cf170af365d9732b4c08e181fea7a06f3e8330e7516ae72f71ad215a49a",
+   "name": "AD Abu Nabil (Raed)",
+   "voice_id": "lBgZD85rJJVmqahd7yzK",
+   "owner": "b154faa88069b25f148c808f7417e7d17ac39e828727e66429d1fb964e27a2ac",
    "stability": 0.45,
-   "style": 0.35
+   "style": 0.35,
+   "model": "eleven_multilingual_v2"
   },
   "mishari": {
    "name": "AD Mishari",
@@ -334,6 +335,16 @@
    "key": "hs_05",
    "who": "bedouin_narrator",
    "text": "وجانا مثيب، بفلوسه ومخططاته، يبي الأرض اللي عليها الكراج... والحين يا وليدي، رجعت انت. وحنا معاك."
+  },
+  {
+   "key": "co_meet",
+   "who": "abu_rashid",
+   "text": "الليلة الكل طالع يشوف... وريهم شغلك عند الدوّار!"
+  },
+  {
+   "key": "co_police",
+   "who": "abu_rashid",
+   "text": "دورية! فك عنهم وتعال الكراج عندي... عندنا شغل."
   }
  ]
 }

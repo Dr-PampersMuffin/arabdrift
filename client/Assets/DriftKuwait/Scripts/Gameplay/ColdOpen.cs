@@ -51,7 +51,7 @@ namespace DriftKuwait
 
             // 0:20 the one instruction
             stage = Stage.FirstDrift;
-            hud.Say(null, "por_abu_rashid", "بو نبيل:", "الليلة الكل طالع يشوف .. وريهم شغلك عند الدوّار!");
+            hud.Say("co_meet", "por_abu_rashid", "بو نبيل:", "الليلة الكل طالع يشوف .. وريهم شغلك عند الدوّار!");
             Hint("دوس بانزين .. وعند الدوّار اسحب الهاندبريك وقحّص");
             long start = scorer.Total;
             float t = 0f;
@@ -107,7 +107,7 @@ namespace DriftKuwait
             var pursuit = Object.FindAnyObjectByType<Pursuit>();
             if (pursuit != null) pursuit.ForceStart();
             hud.Pop("دورية!", new Color(0.4f, 0.85f, 1f));
-            hud.Say(null, "por_abu_rashid", "بو نبيل:", "دورية! .. فك عنهم وتعال الكراج عندي، عندنا شغل");
+            hud.Say("co_police", "por_abu_rashid", "بو نبيل:", "دورية! .. فك عنهم وتعال الكراج عندي، عندنا شغل");
             t = 0f;
             while (!advance && t < 8f) { t += Time.deltaTime; yield return null; }
             advance = false;
