@@ -425,7 +425,7 @@ namespace DriftKuwait
                 float speedK = Mathf.Clamp01((SpeedKmh - 15f) / 35f);
                 float fade = TafheetMode ? 1f : Mathf.Clamp01(1f - absA / 48f);   // tafheet: keep turning, right round
                 float dir = Mathf.Sign(input.Steer);
-                if (yawRate * dir < (TafheetMode ? 6.5f : 3.2f))   // cap the swing (tafheet: a full turn in about a second)
+                if (yawRate * dir < (TafheetMode ? 4.5f : 3.2f))   // cap the swing (tafheet: a full turn in about a second)
                     rb.AddTorque(transform.up * input.Steer * (TafheetMode ? 18f : 12f) * speedK * fade, ForceMode.Acceleration);
                 // weight goes onto the nose: a touch of extra front bite while the tail swings
                 rb.AddForceAtPosition(-transform.up * rb.mass * 1.5f * speedK, transform.TransformPoint(0f, 0f, 1.2f), ForceMode.Force);
