@@ -632,7 +632,7 @@ namespace DriftKuwait
             bool longLine = body.Length > 96;   // a long line: smaller and wider, so it stays inside the box
             dialogText.fontSize = longLine ? 30 : 38;
             dialogText.text = UIKit.ArWrap(body, longLine ? 46 : 36);
-            dialogTimer = Mathf.Max(2.5f, len + 0.6f);
+            dialogTimer = Mathf.Max(3f, len + 0.6f, body.Length / 12f);   // no voice: long enough to read
             Sfx.MusicDuck = 0.45f;
             return dialogTimer;
         }

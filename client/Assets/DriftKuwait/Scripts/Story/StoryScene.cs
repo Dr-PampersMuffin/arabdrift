@@ -80,7 +80,7 @@ namespace DriftKuwait
                 capPlate.SetActive(!string.IsNullOrEmpty(b.caption));
                 cap.text = string.IsNullOrEmpty(b.caption) ? "" : UIKit.Ar(b.caption);
                 line.text = UIKit.ArWrap(Sfx.Line(b.voice, ""), 70);
-                beatLen = PreviewHooks.Active ? 600f : Mathf.Max(3f, Sfx.Voice(b.voice, 1f) + 0.8f);
+                beatLen = PreviewHooks.Active ? 600f : Mathf.Max(3f, Sfx.Voice(b.voice, 1f) + 0.8f, (Sfx.Line(b.voice, "") ?? "").Length / 12f);   // text only: time to read (tap skips)
                 beatTime = 0f; tapped = false;
                 while (beatTime < beatLen && !tapped)
                 {

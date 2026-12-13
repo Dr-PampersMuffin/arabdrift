@@ -437,8 +437,12 @@ namespace DriftKuwait
         }
 
         /// Plays a voice line (Audio/Voice/<key>), interrupting the previous one. Returns its length in seconds.
+        /// No spoken voices in the game (music only): lines are shown as text. Kept switchable.
+        public static bool VoicesOn = false;
+
         public static float Voice(string key, float vol = 1f)
         {
+            if (!VoicesOn) return 0f;
             var clip = Resources.Load<AudioClip>("DriftKuwait/Audio/Voice/" + key);
             if (clip == null) return 0f;
             if (voice == null) { voice = Host().AddComponent<AudioSource>(); voice.spatialBlend = 0f; voice.priority = 0; }
