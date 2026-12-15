@@ -26,7 +26,7 @@ namespace DriftKuwait
             "هاند بريك + سكّان .. لفّة ٣٦٠",       // تعقيد
             "تعقيد .. وبعدها تعقيد بالعكس",        // سفتي
             "تفحيط طويل فوق ٧٥ كم",              // حركة الموت
-            "ميّل السيارة وثبّتها .. نقاط كل ثانية" };   // تفحيط
+            "ميّل السيارة وثبّتها" };   // تفحيط
 
         public long Total { get; private set; }
         public float Pending { get; private set; }          // points in the open combo (before its multiplier)
