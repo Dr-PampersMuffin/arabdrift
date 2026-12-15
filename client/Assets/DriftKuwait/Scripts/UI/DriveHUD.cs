@@ -44,6 +44,8 @@ namespace DriftKuwait
         Text dialogName, dialogText;
         float calloutTimer, dialogTimer, shownTotal;
         RawImage minimap;
+        RectTransform minimapRoot, locRoot;
+        GameObject moveListRoot, moveListBody; Text[] moveNames; int seenLanded; float moveFlash; int flashMove = -1;
         RectTransform mapArrow;
         Camera mapCam;
         public static float MapYaw;   // the minimap's heading (degrees): what is "up" on the map
@@ -223,6 +225,7 @@ namespace DriftKuwait
         void BuildMinimap(RectTransform safe)
         {
             var root = UIKit.Rect(safe, "Minimap");
+            minimapRoot = root;
             UIKit.Place(root, new Vector2(0f, 0f), new Vector2(34f, 300f), new Vector2(300f, 300f));
             var mask = UIKit.Img(root, "Mask", UIKit.S("hud/circle_mask"), Color.white);
             UIKit.Stretch(mask.rectTransform);
@@ -240,6 +243,7 @@ namespace DriftKuwait
             mapArrow.pivot = new Vector2(0.5f, 0.5f);
 
             var loc = UIKit.Panel(safe, "Loc", new Color(0.035f, 0.06f, 0.11f, 0.75f), "hud/panel");
+            locRoot = loc.rectTransform;
             UIKit.Place(loc.rectTransform, new Vector2(0f, 0f), new Vector2(54f, 208f), new Vector2(280f, 110f));
             var l1 = UIKit.Label(loc.transform, "A", "سلوى", 44, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Place(l1.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(280f, 56f));
@@ -410,12 +414,60 @@ namespace DriftKuwait
             Sfx.Play("ui_click", 1f);
         }
 
+        /// The street's move list, bottom left where the minimap sits (a straight street needs no map). Open at the start;
+        /// tap the header to fold it. The move just landed lights up.
+        void UpdateMoveList()
+        {
+            bool on = Moves != null;
+            if (on && moveListRoot == null) BuildMoveList();
+            if (moveListRoot != null && moveListRoot.activeSelf != on)
+            {
+                moveListRoot.SetActive(on);
+                if (minimapRoot != null) minimapRoot.gameObject.SetActive(!on);
+                if (locRoot != null) locRoot.gameObject.SetActive(!on);
+                if (on) { moveListBody.SetActive(true); seenLanded = Moves.Landed; }
+            }
+            if (!on) return;
+            if (Moves.Landed != seenLanded)
+            {
+                seenLanded = Moves.Landed;
+                flashMove = Moves.Recent.Count > 0 ? System.Array.IndexOf(TafheetMoves.NameAr, Moves.Recent[0]) : -1;
+                moveFlash = 1.2f;
+            }
+            moveFlash -= Time.unscaledDeltaTime;
+            for (int i = 0; i < moveNames.Length; i++)
+                if (moveNames[i] != null) moveNames[i].color = i == flashMove && moveFlash > 0f ? Color.white : UIKit.Gold;
+        }
+
+        void BuildMoveList()
+        {
+            var safe = (RectTransform)minimapRoot.parent;
+            var root = UIKit.Rect(safe, "MoveList");
+            moveListRoot = root.gameObject;
+            // buttons layout: just above the steer buttons; wheel layout: above the wheel (rows a little tighter)
+            bool wheelUp = GameSettings.Layout == GameSettings.Controls.Wheel;
+            float rowH = wheelUp ? 54f : 66f;
+            UIKit.Place(root, new Vector2(0f, 0f), new Vector2(34f, wheelUp ? 430f : 236f), new Vector2(640f, 70f + 16f + rowH * 6f));
+            var head = UIKit.Button(root, "Head", new Color(0.035f, 0.06f, 0.11f, 0.8f), () => moveListBody.SetActive(!moveListBody.activeSelf), "hud/panel");
+            UIKit.Place((RectTransform)head.transform, new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(640f, 66f));
+            UIKit.Outline(head.transform, UIKit.Gold);
+            var ht = UIKit.Label(head.transform, "T", "الحركات  (اضغط تخفيها / تطلعها)", 36, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
+            UIKit.Stretch(ht.rectTransform);
+            var body = UIKit.Panel(root, "Body", new Color(0.035f, 0.06f, 0.11f, 0.62f), "hud/panel");
+            moveListBody = body.gameObject;
+            body.raycastTarget = false;
+            UIKit.Place(body.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -70f), new Vector2(640f, 16f + rowH * 6f));
+            moveNames = MoveList.Rows(body.transform, -8f, 610f, rowH, 38, 36);
+            moveListRoot.SetActive(false);   // UpdateMoveList switches it on (and the minimap off)
+        }
+
         void UpdateCondition()
         {
             if (tyreImg == null) return;
             // a character speaking takes this corner; the condition box steps aside until the line ends
             bool talk = dialogRoot != null && dialogRoot.activeSelf;
-            if (condRoot.gameObject.activeSelf == talk) condRoot.gameObject.SetActive(!talk);
+            bool hide = talk || Moves != null;   // the street's move list takes this side
+            if (condRoot.gameObject.activeSelf == hide) condRoot.gameObject.SetActive(!hide);
             var tw = TyreWear.Current; var dmg = VehicleDamage.Current;
             if (tw != null)
                 for (int i = 0; i < 4; i++)
@@ -467,6 +519,7 @@ namespace DriftKuwait
             // Score
             shownTotal = Mathf.Lerp(shownTotal, JudgedValue >= 0 ? JudgedValue : scorer.Total, 1f - Mathf.Exp(-8f * Time.deltaTime));
             totalTxt.text = shownTotal < 0.5f ? "" : UIKit.Dig((long)Mathf.Round(shownTotal));
+            UpdateMoveList();
             if (Moves != null)
             {
                 bool combo = Moves.Pending > 1f;

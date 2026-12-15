@@ -72,7 +72,7 @@ namespace DriftKuwait
 
         string TafheetWhy()
         {
-            if (moves == null || moves.Landed < 3) return "وانت مسرع: نطّل الصدر يمين ويسار بالسكّان، أو اسحب الهاندبريك ولف ٣٦٠ كاملة";
+            if (moves == null || moves.Landed < 3) return "أسهل حركة تفحيط: ميّل السيارة وثبّتها، النقاط تعدّ كل ثانية. قائمة الحركات تحت يسار الشاشة";
             if (combosLost >= 2) return "صدمت " + UIKit.Num(combosLost) + " مرات .. كل صدمة تضيّع الكومبو اللي تجمعه";
             if (movesSeen.Count < 3) return "نوّع الحركات: كل حركة جديدة بالكومبو تزيد المضاعف، ونفس الحركة مرتين ورا بعض بنص النقاط";
             return "قرّب من الجمهور وزد سرعتك: جنب الرصيف النقاط تتضاعف";

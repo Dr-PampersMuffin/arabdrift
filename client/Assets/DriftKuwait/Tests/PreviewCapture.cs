@@ -1555,6 +1555,24 @@ namespace DriftKuwait.Preview
             Capture("99d_street_hud");
             bool ok = er != null && crowd != null && crowd.Groups >= 40 && crowd.Parked >= 8 && kerbs > 300 && hud != null && hud.Moves != null && Atmosphere.IsNight;
             Debug.Log($"[M2] {(ok ? "PASS" : "FAIL")} street: runner {er != null}, crowd groups {(crowd != null ? crowd.Groups : -1)}, parked {(crowd != null ? crowd.Parked : -1)}, kerbs {kerbs}, moves HUD {hud != null && hud.Moves != null}, night {Atmosphere.IsNight}");
+            // a beginner's run: no tricks, just a slide held. It must score (build 36 gave 0 for this), and the move list must be up
+            var mvS = car.GetComponent<TafheetMoves>();
+            long before = mvS != null ? mvS.Total + (long)mvS.Pending : -1;
+            car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 620f), Quaternion.identity); Physics.SyncTransforms();
+            car.Body.linearVelocity = new Vector3(0f, 0f, 80f / 3.6f); car.Body.angularVelocity = Vector3.zero;
+            CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
+            yield return new WaitForSeconds(0.3f);
+            CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0.5f;
+            float maxSlipS = 0f;
+            for (float t = 0f; t < 2.5f; t += Time.deltaTime) { if (mvS != null) maxSlipS = Mathf.Max(maxSlipS, Mathf.Abs(mvS.Slip)); yield return null; }
+            Capture("99e_movelist");
+            long after = mvS != null ? mvS.Total + (long)mvS.Pending : -1;
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            var ml = hud != null ? hud.transform.Find("SafeArea/MoveList") : null;
+            if (ml == null && hud != null) foreach (var tr in hud.GetComponentsInChildren<Transform>(true)) if (tr.name == "MoveList") ml = tr;
+            bool listUp = ml != null && ml.gameObject.activeInHierarchy;
+            bool slideScores = after > before;
+            Debug.Log($"[M2] {(listUp && slideScores ? "PASS" : "FAIL")} beginner: move list on screen {listUp}, a plain slide scores {before} -> {after} (biggest slip {maxSlipS:F0} deg), recent {(mvS != null ? string.Join("، ", mvS.Recent) : "-")}");
             if (er != null)
             {
                 var fin = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);

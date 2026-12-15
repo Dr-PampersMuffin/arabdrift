@@ -18,7 +18,7 @@ namespace DriftKuwait
             var safe = UIKit.SafeArea(c.transform);
 
             var p = UIKit.Panel(safe, "Card", new Color(0.035f, 0.05f, 0.09f, 0.96f), "hud/panel_sharp");
-            UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1240f, 700f));
+            UIKit.Place(p.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1240f, ev.kind == Career.Kind.Tafheet ? 960f : 700f));
             UIKit.Outline(p.transform, UIKit.Gold, "hud/panel_sharp_outline");
             var tr = p.transform;
 
@@ -30,7 +30,14 @@ namespace DriftKuwait
             UIKit.Place(goal.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(1120f, 76f));
             UIKit.Fit(goal, 34, 52);
 
-            if (!string.IsNullOrEmpty(ev.howAr))
+            if (ev.kind == Career.Kind.Tafheet)
+            {
+                // the street: the whole move list, name and how, before the first metre
+                var lt = UIKit.Label(tr, "ListT", "الحركات .. وكيف تسويها", 40, new Color(0.55f, 0.9f, 1f), TextAnchor.MiddleCenter, UIKit.Black);
+                UIKit.Place(lt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -222f), new Vector2(1120f, 56f));
+                MoveList.Rows(tr, -282f, 1080f, 66f, 44, 40);
+            }
+            else if (!string.IsNullOrEmpty(ev.howAr))
             {
                 var how = UIKit.Label(tr, "How", "", 38, new Color(1f, 1f, 1f, 0.92f), TextAnchor.UpperCenter, UIKit.Arabic);
                 how.text = UIKit.ArWrap(ev.howAr, 52);

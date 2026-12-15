@@ -15,9 +15,18 @@ namespace DriftKuwait
     [RequireComponent(typeof(DriftCarController))]
     public class TafheetMoves : MonoBehaviour
     {
-        public enum Move { Tanteel, Axeyat, Tageed, Sefty, Death }
-        public static readonly string[] NameAr = { "تنطيل", "عكسيات", "تعقيد", "سفتي", "حركة الموت" };
-        static readonly int[] BasePts = { 350, 900, 1400, 2600, 300 };   // Death: per second held
+        public enum Move { Tanteel, Axeyat, Tageed, Sefty, Death, Slide }
+        public static readonly string[] NameAr = { "تنطيل", "عكسيات", "تعقيد", "سفتي", "حركة الموت", "تفحيط" };
+        static readonly int[] BasePts = { 350, 900, 1400, 2600, 300, 120 };   // Death, Slide: per second held
+        /// The move list (HUD and mission card): easiest first, each with how to do it on the phone.
+        public static readonly Move[] ListOrder = { Move.Slide, Move.Tanteel, Move.Axeyat, Move.Tageed, Move.Sefty, Move.Death };
+        public static readonly string[] HowAr = {
+            "سكّان يمين يسار يمين بسرعة",          // تنطيل
+            "هاند بريك .. نص لفّة وارجع",          // عكسيات
+            "هاند بريك + سكّان .. لفّة ٣٦٠",       // تعقيد
+            "تعقيد .. وبعدها تعقيد بالعكس",        // سفتي
+            "تفحيط طويل فوق ٧٥ كم",              // حركة الموت
+            "ميّل السيارة وثبّتها .. نقاط كل ثانية" };   // تفحيط
 
         public long Total { get; private set; }
         public float Pending { get; private set; }          // points in the open combo (before its multiplier)
@@ -45,6 +54,8 @@ namespace DriftKuwait
         float lastTageedT = -9f; int lastTageedDir;
         // حركة الموت
         float deathT; bool deathOn;
+        // تفحيط: any slide held
+        float slideT; bool slideOn;
         Move? lastMove;
         readonly HashSet<Move> distinct = new HashSet<Move>();
 
@@ -99,21 +110,31 @@ namespace DriftKuwait
                 if (sign != 0)
                 {
                     flipPeak = Mathf.Max(flipPeak, a);
-                    if (sign != lastSign && lastSign != 0 && kmh > 55f && a < 100f)
+                    if (sign != lastSign && lastSign != 0 && kmh > 45f && a < 100f)
                     {
-                        flips = Time.time - lastFlipT < 1.4f ? flips + 1 : 1;
+                        flips = Time.time - lastFlipT < 1.8f ? flips + 1 : 1;
                         lastFlipT = Time.time;
                         if (flips >= 3) { Land(Move.Tanteel, kmh); flips = 1; }
                     }
                     lastSign = sign;
                 }
 
-                // حركة الموت: a long slide held flat out
-                bool holding = a > 20f && a < 75f && kmh > 90f;
-                if (holding) deathT += dt; else { if (deathOn) EndDeath(); deathT = 0f; }
-                if (deathT > 2.5f)
+                // تفحيط: any slide held, the move every player can do from the first night
+                bool sliding = a > 18f && a < 100f && kmh > 35f;
+                if (sliding) slideT += dt; else { if (slideOn) EndHold(Move.Slide); slideOn = false; slideT = 0f; }
+                if (slideT > 0.8f && !deathOn)
                 {
-                    if (!deathOn) { deathOn = true; Announce(Move.Death, 0); }
+                    if (!slideOn) { slideOn = true; Announce(Move.Slide, 0); }
+                    Pending += BasePts[(int)Move.Slide] * SpeedMult(kmh) * CrowdMult() * dt;
+                    comboTimer = ComboWindow;
+                }
+
+                // حركة الموت: a long slide held flat out
+                bool holding = a > 20f && a < 75f && kmh > 75f;
+                if (holding) deathT += dt; else { if (deathOn) EndHold(Move.Death); deathOn = false; deathT = 0f; }
+                if (deathT > 2f)
+                {
+                    if (!deathOn) { if (slideOn) { EndHold(Move.Slide); slideOn = false; } deathOn = true; Announce(Move.Death, 0); }
                     Pending += BasePts[(int)Move.Death] * SpeedMult(kmh) * CrowdMult() * dt;
                     comboTimer = ComboWindow;
                 }
@@ -125,7 +146,12 @@ namespace DriftKuwait
                     spin = 0f; episodePeak = 0f;
                 }
             }
-            else { hadSlip = false; spin = 0f; episodePeak = 0f; if (deathOn) EndDeath(); deathT = 0f; }
+            else
+            {
+                hadSlip = false; spin = 0f; episodePeak = 0f;
+                if (deathOn) EndHold(Move.Death); if (slideOn) EndHold(Move.Slide);
+                deathOn = slideOn = false; deathT = slideT = 0f;
+            }
 
             if (ComboMoves > 0 || Pending > 0f)
             {
@@ -143,11 +169,11 @@ namespace DriftKuwait
             return d < 3f ? 2f : d < 6f ? 1.5f : 1f;
         }
 
-        void EndDeath()
+        /// A held move (تفحيط, حركة الموت) ends: it counts as one move in the combo.
+        void EndHold(Move m)
         {
-            deathOn = false;
-            distinct.Add(Move.Death); ComboMoves++; Landed++; lastMove = Move.Death;
-            Push(NameAr[(int)Move.Death]);
+            distinct.Add(m); ComboMoves++; Landed++; lastMove = m;
+            Push(NameAr[(int)m]);
         }
 
         void Land(Move m, float kmh)
@@ -192,7 +218,7 @@ namespace DriftKuwait
         {
             if (impulse < 3000f || (Pending <= 0f && ComboMoves == 0)) return;
             Reset();
-            if (deathOn) { deathOn = false; deathT = 0f; }
+            deathOn = slideOn = false; deathT = slideT = 0f;
             OnComboLost?.Invoke();
         }
 
