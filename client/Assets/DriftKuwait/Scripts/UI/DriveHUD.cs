@@ -391,6 +391,23 @@ namespace DriftKuwait
             UIKit.Place(bodyTxt.rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, 20f), new Vector2(150f, 48f));
             var lbl = UIKit.Label(p.transform, "L", "حالة السيارة", 26, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, UIKit.Arabic);
             UIKit.Place(lbl.rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, -28f), new Vector2(170f, 38f));
+            // tap the box: the arrow takes you to the garage lift (free roam); in an event, it says when you can go
+            var btn = p.gameObject.AddComponent<Button>();
+            btn.targetGraphic = p; p.raycastTarget = true;
+            btn.onClick.AddListener(GoGarage);
+        }
+
+        /// The car-condition box was tapped: point the guide at كراج بو نبيل's lift.
+        public void GoGarage()
+        {
+            var place = Guide.Get("garage");
+            if (place != null && place.pos() != null && Object.FindAnyObjectByType<GuideHUD>() != null)
+            {
+                Guide.Set(place);
+                flow?.Toast("السهم يوديك لكراج بو نبيل .. ادخل على مهلك والمكانيكي يصلّحها");
+            }
+            else flow?.Toast("خلّص المرحلة أول .. وبعدها اضغط حالة السيارة يوديك الكراج");
+            Sfx.Play("ui_click", 1f);
         }
 
         void UpdateCondition()
@@ -410,7 +427,7 @@ namespace DriftKuwait
                     if (st > lastStage[i] && st >= 2)
                     {
                         string side = i < 2 ? "الأمامي" : "الخلفي";
-                        flow?.Toast(st == 4 ? "انفجر الكفر " + side + " .. روح الكراج" : st == 3 ? "الكفر " + side + " تالف .. بدّله بالكراج" : "الكفر " + side + " مستهلك");
+                        flow?.Toast(st == 4 ? "انفجر الكفر " + side + " .. اضغط حالة السيارة يوديك الكراج" : st == 3 ? "الكفر " + side + " تالف .. اضغط حالة السيارة يوديك الكراج" : "الكفر " + side + " مستهلك");
                     }
                     lastStage[i] = st;
                 }
@@ -419,7 +436,7 @@ namespace DriftKuwait
                 float b = dmg.Body;
                 bodyImg.color = Color.Lerp(new Color(0.95f, 0.25f, 0.2f, 0.9f), new Color(0.75f, 0.75f, 0.72f, 0.9f), Mathf.Clamp01((b - 0.3f) / 0.7f));
                 bodyTxt.text = Mathf.RoundToInt(b * 100f) + "%";
-                if (b < 0.5f && lastBody >= 0.5f) flow?.Toast("السيارة متضررة .. صلّحها بالكراج");
+                if (b < 0.5f && lastBody >= 0.5f) flow?.Toast("السيارة متضررة .. اضغط حالة السيارة يوديك الكراج");
                 lastBody = b;
             }
         }
