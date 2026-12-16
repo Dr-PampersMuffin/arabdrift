@@ -23,12 +23,12 @@ namespace DriftKuwait
             StoryScene.Beat[] beats = null;
             switch (ev.id)
             {
-                case "kc_towers": beats = new[] { new StoryScene.Beat("story_hist_taghees", "k1_01", "بو نبيل"), new StoryScene.Beat("story_hist_taghees", "k1_02", "مثيب", "مثيب وربعه"), new StoryScene.Beat("story_ch2_phone", "k1_03", "رجّال الكابرس", "الصقّار") }; break;
-                case "salwa_street": beats = new[] { new StoryScene.Beat("story_ch2_phone", "k2_01", "بو نبيل"), new StoryScene.Beat("story_ch1_street", "k2_02", "بو نبيل") }; break;
-                case "gulf_night": beats = new[] { new StoryScene.Beat("story_ch2_betrayal", "k2_03", "دورية ١٢") }; break;
-                case "rum_circuit": beats = new[] { new StoryScene.Beat("story_ch1_mutheeb", "k3_01", "مثيب", "الرميثية") }; break;
-                case "rq_convoy": beats = new[] { new StoryScene.Beat("story_ch2_haifi", "k4_01", "مثيب"), new StoryScene.Beat("story_desert_run", "k4_02", "بو نبيل", "الربع الخالي") }; break;
-                case "rq_finale": beats = new[] { new StoryScene.Beat("story_desert_camp", "k5_01", "الصقّار", "مخيم الصقّار") }; break;
+                case "kc_towers": beats = new[] { new StoryScene.Beat("story_k_towers", "k1_01", "بو نبيل"), new StoryScene.Beat("story_k_towers", "k1_02", "مثيب", "مثيب وربعه"), new StoryScene.Beat("story_k_falconer", "k1_03", "رجّال الكابرس", "الصقّار") }; break;
+                case "salwa_street": beats = new[] { new StoryScene.Beat("story_k_falconer", "k2_01", "بو نبيل"), new StoryScene.Beat("story_ch1_street", "k2_02", "بو نبيل") }; break;
+                case "gulf_night": beats = new[] { new StoryScene.Beat("story_k_police", "k2_03", "دورية ١٢") }; break;
+                case "rum_circuit": beats = new[] { new StoryScene.Beat("story_k_rumaithiya", "k3_01", "مثيب", "الرميثية") }; break;
+                case "rq_convoy": beats = new[] { new StoryScene.Beat("story_k_crew", "k4_01", "مثيب"), new StoryScene.Beat("story_k_dunes", "k4_02", "بو نبيل", "الربع الخالي") }; break;
+                case "rq_finale": beats = new[] { new StoryScene.Beat("story_k_camp", "k5_01", "الصقّار", "مخيم الصقّار") }; break;
             }
             if (beats == null) return null;
             try { if (PlayerPrefs.GetInt(key, 0) == 1) return null; PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save(); } catch { }
@@ -37,8 +37,8 @@ namespace DriftKuwait
 
         public static StoryScene.Beat[] FinaleWin => new[]
         {
-            new StoryScene.Beat("story_desert_camp", "k5_02", "الصقّار"),
-            new StoryScene.Beat("story_ch2_paid", "k5_03", "مثيب", "الدعوة: بيروت"),
+            new StoryScene.Beat("story_k_camp", "k5_02", "الصقّار"),
+            new StoryScene.Beat("story_k_beirut", "k5_03", "مثيب", "الدعوة: بيروت"),
         };
 
         public struct Goal

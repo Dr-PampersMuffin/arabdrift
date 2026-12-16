@@ -1634,6 +1634,17 @@ namespace DriftKuwait.Preview
             // the ladder
             var missing = new System.Collections.Generic.List<string>();
             foreach (var id in Story.Ch1Ladder) { var e = Career.Get(id); if (e == null || e.needStars > 0 || e.chapter > 1) missing.Add(id); }
+            // every story scene of the chapter: its picture loads and its line has text
+            var badArt = new System.Collections.Generic.List<string>();
+            var scenes = new System.Collections.Generic.List<StoryScene.Beat>();
+            foreach (var id in Story.Ch1Ladder) { PlayerPrefs.DeleteKey("dk_stage_" + id); var b = Story.StageIntro(Career.Get(id)); if (b != null) scenes.AddRange(b); PlayerPrefs.DeleteKey("dk_stage_" + id); }
+            scenes.AddRange(Story.FinaleWin);
+            foreach (var b in scenes)
+            {
+                var tex = Resources.Load<Texture2D>("DriftKuwait/Story/" + b.panel);
+                if (tex == null || tex.width < 1000 || string.IsNullOrEmpty(Sfx.Line(b.voice, null))) badArt.Add(b.panel + "/" + b.voice);
+            }
+            Debug.Log($"[M3] {(badArt.Count == 0 && scenes.Count >= 12 ? "PASS" : "FAIL")} story scenes: {scenes.Count} scenes, all pictures and lines load {badArt.Count == 0} {string.Join(",", badArt)}");
             Debug.Log($"[M3] {(missing.Count == 0 ? "PASS" : "FAIL")} chapter 1 ladder: {Story.Ch1Ladder.Length} rounds, all open from the start {missing.Count == 0} {string.Join(",", missing)}");
 
             EventRunner Runner() => Object.FindAnyObjectByType<EventRunner>();
