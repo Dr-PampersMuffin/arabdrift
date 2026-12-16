@@ -99,6 +99,7 @@ namespace DriftKuwait
 
             r.StartCoroutine(r.StarsIn(starImgs, stars));
             Sfx.Play("ui_reward", 0.9f);
+            Offers.AfterResults(flow, ev, result, stars, () => { if (c != null) Destroy(c.gameObject); });
         }
 
         IEnumerator StarsIn(Image[] imgs, int n)

@@ -86,7 +86,7 @@ namespace DriftKuwait
             int price = choice == 0 ? body + tyres : choice == 1 ? tyres : 0;
             if (choice < 2 && price > 0)
             {
-                if (Wallet.Cash < price) { flow.Toast("ما عندك فلوس كافية"); choice = 2; }
+                if (Wallet.Cash < price) { flow.Toast("ما عندك فلوس كافية"); Offers.ShortOfCash(flow, price); choice = 2; }
                 else Wallet.Add(-price, 0);
             }
             if (choice < 2 && price > 0)

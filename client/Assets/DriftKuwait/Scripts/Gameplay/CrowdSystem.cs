@@ -121,6 +121,7 @@ namespace DriftKuwait
         // ------------------------------------------------------------------ the meet: parked cars, hazards, horns
         static readonly string[] ParkedIds = { "tr_pickup", "tr_suv", "tr_sedan_big", "tr_taxi" };
         AudioClip horn;
+        float flashy = -1f;
         /// Parked cars at the meet (tests read it).
         public int Parked;
         public int Groups => groups.Count;
@@ -292,10 +293,17 @@ namespace DriftKuwait
             flashT -= dt; flash.intensity = flashT > 0f ? 6f : 0f;
             bool blink = Mathf.Repeat(Time.time, 0.9f) < 0.45f;
 
+            if (flashy < 0f)
+            {
+                // a car dressed to show off: every premium piece fitted turns heads from further away, and louder
+                flashy = 0f;
+                foreach (var cat in new[] { Customs.Cat.Wing, Customs.Cat.Neon, Customs.Cat.Smoke, Customs.Cat.Stickers, Customs.Cat.Exhaust, Customs.Cat.Fenders })
+                    if (Customs.Fitted(CarCatalog.SelectedId, cat) >= 0) flashy += 1f;
+            }
             foreach (var g in groups)
             {
                 float d = Vector3.Distance(new Vector3(pp.x, 0f, pp.z), g.c);
-                float show = Mathf.Clamp01((55f - d) / 40f) * Mathf.Clamp01((drift - 12f) / 25f) * Mathf.Clamp01(player.SpeedKmh / 30f);
+                float show = Mathf.Clamp01((55f + flashy * 8f - d) / 40f) * Mathf.Clamp01((drift - 12f) / 25f) * Mathf.Clamp01(player.SpeedKmh / 30f) * (1f + flashy * 0.12f);
                 if (ForceExcite >= 0f) show = ForceExcite;
                 g.excite = Mathf.MoveTowards(g.excite, show, dt * (show > g.excite ? 3f : 0.6f));
                 g.cheerCd -= dt; g.hornCd -= dt;

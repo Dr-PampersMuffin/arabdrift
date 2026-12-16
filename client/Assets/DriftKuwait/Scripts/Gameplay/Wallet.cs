@@ -7,7 +7,8 @@ namespace DriftKuwait
     /// the server will validate these when multiplayer arrives.
     public static class Wallet
     {
-        public static long Cash { get => Get("dk_cash", 25000); private set => Set("dk_cash", value); }
+        // a new player starts lean (5,000): the first upgrades are earned
+        public static long Cash { get => Get("dk_cash", 5000); private set => Set("dk_cash", value); }
         public static long Rep { get => Get("dk_rep", 0); private set => Set("dk_rep", value); }
         public static long Best { get => Get("dk_best", 0); set => Set("dk_best", value); }
 

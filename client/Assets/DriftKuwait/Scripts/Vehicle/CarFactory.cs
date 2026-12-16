@@ -146,6 +146,8 @@ namespace DriftKuwait
             car.frontGrip = spec.frontGrip;
             car.rearGrip = spec.rearGrip;
             car.handbrakeGripFactor = spec.handbrakeGrip;
+            car.latC = spec.slideHold;          // Drift DNA: each car slides its own way
+            car.maxDriftSteer = spec.driftLock;
             car.springRate = 42000f * spec.mass / 1150f * spec.springMul;
             car.damperRate = 3800f * spec.mass / 1150f * Mathf.Sqrt(spec.springMul);
             car.antiRoll *= spec.antiRollMul;

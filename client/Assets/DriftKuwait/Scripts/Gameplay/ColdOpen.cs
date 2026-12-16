@@ -129,6 +129,7 @@ namespace DriftKuwait
             HideHint();
             yield return flow.Fade(1f, 0.7f);
             Running = false; StreetRivals.Hold = false; StreetRivals.FirstNight = false;
+            Offers.FirstNightGift(GameFlow.I);   // the first night over: 100 pearls and a pointer to the paints
             Atmosphere.Apply(Atmosphere.Day);
             flow.ShowTitle();
             yield return flow.Fade(0f, 0.6f);

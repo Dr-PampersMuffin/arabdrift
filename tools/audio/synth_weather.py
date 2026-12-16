@@ -176,7 +176,7 @@ def main(out):
     sounds = {
         "wx_rain": rain(), "wx_storm": rain(heavy=True), "wx_thunder_a": thunder(), "wx_thunder_b": thunder(8.5, close=False),
         "wx_sandstorm": sandstorm(), "wx_tyre_water": tyre_water(), "wx_splash_a": splash(), "wx_splash_b": splash(0.9, False),
-        "slowmo_in": slowmo_in(), "slowmo_out": slowmo_out(),
+        # slowmo_in / slowmo_out: the game uses the bullet-time effect Dr Z supplied (not written from here)
     }
     for k, v in sounds.items():
         wavfile.write(os.path.join(out, k + ".wav"), SR, (v * 32767).astype(np.int16))

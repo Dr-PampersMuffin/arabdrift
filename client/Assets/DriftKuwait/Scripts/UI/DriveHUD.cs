@@ -46,6 +46,7 @@ namespace DriftKuwait
         RawImage minimap;
         RectTransform minimapRoot, locRoot;
         GameObject moveListRoot; int seenLanded; float moveFlash;
+        Text locName, locSub; float placeT; (string name, string sub) placeNow = ("سلوى", "قطعة ٥");
         RectTransform mapArrow;
         Camera mapCam;
         public static float MapYaw;   // the minimap's heading (degrees): what is "up" on the map
@@ -246,8 +247,10 @@ namespace DriftKuwait
             locRoot = loc.rectTransform;
             UIKit.Place(loc.rectTransform, new Vector2(0f, 0f), new Vector2(54f, 208f), new Vector2(280f, 110f));
             var l1 = UIKit.Label(loc.transform, "A", "سلوى", 44, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black);
+            locName = l1;
             UIKit.Place(l1.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(280f, 56f));
             var l2 = UIKit.Label(loc.transform, "B", "قطعة ٥", 38, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter, UIKit.Arabic);
+            locSub = l2;
             UIKit.Place(l2.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(280f, 48f));
 
             var camGo = new GameObject("DK_MinimapCam");
@@ -539,6 +542,15 @@ namespace DriftKuwait
             shownTotal = Mathf.Lerp(shownTotal, JudgedValue >= 0 ? JudgedValue : scorer.Total, 1f - Mathf.Exp(-8f * Time.deltaTime));
             totalTxt.text = shownTotal < 0.5f ? "" : UIKit.Dig((long)Mathf.Round(shownTotal));
             UpdateMoveList();
+            // where you are (the corner label): twice a second
+            placeT -= Time.unscaledDeltaTime;
+            if (placeT <= 0f && car != null)
+            {
+                placeT = 0.5f;
+                placeNow = Places.At(car.transform.position);
+                if (locName != null) locName.text = UIKit.Ar(placeNow.name);
+                if (locSub != null) locSub.text = UIKit.Ar(placeNow.sub);
+            }
             if (Moves != null)
             {
                 bool combo = Moves.Pending > 1f;
@@ -599,7 +611,7 @@ namespace DriftKuwait
             else
             {
                 missionTitle.text = UIKit.Ar(MissionTitle ?? "تقحيص حر");
-                missionSub.text = UIKit.Ar(MissionSub ?? "سلوى · قطعة ٥");
+                missionSub.text = UIKit.Ar(MissionSub ?? (placeNow.name + " · " + placeNow.sub));
                 missionTime.text = MissionTime ?? "";
             }
             UpdateStars();

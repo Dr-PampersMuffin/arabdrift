@@ -84,7 +84,7 @@ namespace DriftKuwait
         {
             if (Comfort || laqtaT > 0f) return;
             shot = which >= 0 ? (Shot)which : (Shot)(nextShot++ % 4);
-            laqtaLen = shot == Shot.Orbit ? 2.0f : shot == Shot.Drone ? 1.8f : shot == Shot.Wheel ? 1.5f : 1.15f;
+            laqtaLen = shot == Shot.Orbit ? 2.2f : shot == Shot.Drone ? 1.9f : shot == Shot.Wheel ? 1.7f : 1.5f;
             laqtaT = laqtaLen; laqtaCd = 18f;
             orbitSide = -Mathf.Sign(car != null && car.DriftAngle != 0f ? car.DriftAngle : 1f);
             orbitFrom = target != null ? Mathf.Atan2(-travelDir.x, -travelDir.z) * Mathf.Rad2Deg : 0f;
@@ -270,7 +270,7 @@ namespace DriftKuwait
                 laqtaT -= dt;
                 float s = SlowFor(shot);
                 wantScale = laqtaT > 0.3f ? s : Mathf.Lerp(1f, s, laqtaT / 0.3f);
-                if (was > 0.3f && laqtaT <= 0.3f) Sfx.Play("slowmo_out", 0.8f);
+                if (was > 1.25f && laqtaT <= 1.25f) Sfx.Play("slowmo_out", 0.85f);   // its rise peaks as the world snaps back
                 baseFov = Mathf.Lerp(baseFov, shot == Shot.Wheel ? 70f : shot == Shot.Drone ? 50f : 54f, 0.7f);
                 if (laqtaT <= 0f) initialised = false;   // cut straight back behind the car
             }

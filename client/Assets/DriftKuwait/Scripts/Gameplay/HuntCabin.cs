@@ -69,8 +69,8 @@ namespace DriftKuwait
 
             // daylight through the glass: a soft fill inside the cabin so the cab is not a black box
             var fill = new GameObject("CabinFill").AddComponent<Light>();
-            fill.transform.SetParent(root, false); fill.transform.localPosition = new Vector3(0f, 1.8f, 0.3f);
-            fill.type = LightType.Point; fill.range = 3.2f; fill.intensity = 1.6f; fill.color = new Color(1f, 0.95f, 0.86f); fill.shadows = LightShadows.None;
+            fill.transform.SetParent(root, false); fill.transform.localPosition = new Vector3(0f, 1.05f, 0.9f);   // low, at the dash: no hot spot on the roof
+            fill.type = LightType.Point; fill.range = 2.4f; fill.intensity = 0.55f; fill.color = new Color(1f, 0.95f, 0.86f); fill.shadows = LightShadows.None;
 
             // the two men
             driver = Seat(car, new PersonKit.Look { key = "driver_bn", head = PersonKit.Headwear.Ghutra, cloth = new Color(0.94f, 0.93f, 0.9f), cloth2 = new Color(0.9f, 0.89f, 0.86f) }, -SeatX);

@@ -24,7 +24,7 @@ namespace DriftKuwait
         /// The hunting 4x4: سفاري, the 2007-style desert SUV (no real badges).
         public const string HuntCar = "tr_safari";
         /// Inside the cabin (driver and shooter in view) or behind the car; the player switches, and it is remembered.
-        public static bool CabinView { get { try { return PlayerPrefs.GetInt("dk_hunt_cabin", 1) == 1; } catch { return true; } } set { try { PlayerPrefs.SetInt("dk_hunt_cabin", value ? 1 : 0); } catch { } } }
+        public static bool CabinView { get { try { return PlayerPrefs.GetInt("dk_hunt_cabin2", 0) == 1; } catch { return false; } } set { try { PlayerPrefs.SetInt("dk_hunt_cabin2", value ? 1 : 0); } catch { } } }
 
         // ---- state (public for the tests)
         public bool running, finished;
