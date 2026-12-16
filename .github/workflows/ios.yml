@@ -105,6 +105,14 @@ jobs:
       - name: Fetch CC0 photo materials and HDR sky (Poly Haven)
         run: python3 tools/art/fetch_cc0.py
 
+      - name: Unity image (Docker Hub, or Google's Docker Hub mirror when Hub refuses)
+        run: |
+          IMG="unityci/editor:ubuntu-6000.0.62f1-ios-3"
+          for i in 1 2 3; do docker pull "$IMG" && exit 0; sleep 20; done
+          echo "Docker Hub refused: pulling the same image from mirror.gcr.io"
+          for i in 1 2 3; do docker pull "mirror.gcr.io/$IMG" && docker tag "mirror.gcr.io/$IMG" "$IMG" && exit 0; sleep 20; done
+          exit 1
+
       - name: Build with Unity
         id: unity1
         continue-on-error: true
