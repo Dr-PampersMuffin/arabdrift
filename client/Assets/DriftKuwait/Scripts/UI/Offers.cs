@@ -24,7 +24,7 @@ namespace DriftKuwait
             PlayerPrefs.SetInt(GiftGiven, 1); PlayerPrefs.Save();
             Customs.AddPearls(100);
             if (flow != null && !PreviewHooks.Active) flow.StartCoroutine(Card(flow, "هدية أول ليلة", "١٠٠ لؤلؤة لك .. جرّب صبغ مميز أو جنوط بالكراج، وخل الربع يشوفون سيارتك",
-                "روح الكراج", () => flow.ShowGarage(), null, 0.2f));
+                "روح الكراج", () => flow.ShowGarage(), null, 0.2f, true));
         }
 
         /// After the results of a round: at most one offer, if one fits.
@@ -78,11 +78,14 @@ namespace DriftKuwait
         static bool open;
 
         /// A small card over everything: a title, a line, the one thing to do, and لاحقاً.
-        static IEnumerator Card(GameFlow flow, string title, string body, string action, Action act, Action closeResults, float delay)
+        static IEnumerator Card(GameFlow flow, string title, string body, string action, Action act, Action closeResults, float delay, bool menuOnly = false)
         {
             if (open) yield break;
             open = true;
             yield return new WaitForSecondsRealtime(delay);
+            // never over the road: a menu-only offer waits until you're off the street (title, garage)
+            while (menuOnly && UnityEngine.Object.FindAnyObjectByType<DriveHUD>() != null) yield return new WaitForSecondsRealtime(0.5f);
+            if (PreviewHooks.Active) { open = false; yield break; }
             bool done = false;
             var c = UIKit.MakeCanvas("DK_Offer", 80);
             var dim = UIKit.Img(c.transform, "Dim", null, new Color(0f, 0f, 0f, 0.45f), true); UIKit.Stretch(dim.rectTransform);

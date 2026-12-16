@@ -340,14 +340,15 @@ namespace DriftKuwait
             bool night = Atmosphere.IsNight;
             float dim = 1f - cloud * 0.72f - dust * 0.35f;
             sun.intensity = baseSun * dim * (1f + flashT * 6f);
-            Color grey = night ? new Color(0.09f, 0.095f, 0.11f) : new Color(0.56f, 0.58f, 0.61f);
+            Color grey = night ? new Color(0.14f, 0.13f, 0.13f) : new Color(0.56f, 0.58f, 0.61f);
             Color sand = night ? new Color(0.2f, 0.14f, 0.08f) : new Color(0.80f, 0.60f, 0.38f);
             Color snowFog = night ? new Color(0.18f, 0.2f, 0.25f) : new Color(0.86f, 0.88f, 0.92f);
             Color fc = Color.Lerp(baseFogCol, grey, cloud * 0.85f);
             fc = Color.Lerp(fc, sand, dust); fc = Color.Lerp(fc, snowFog, snow * 0.8f);
             RenderSettings.fogColor = fc;
-            RenderSettings.fogDensity = baseFog + cloud * 0.0035f + rain * 0.004f + dust * 0.018f + snow * 0.008f;
-            float amb = 1f - cloud * 0.3f;
+            // at night the street lamps carry the scene: clouds take little away and the rain haze stays light
+            RenderSettings.fogDensity = baseFog + cloud * (night ? 0.0008f : 0.0035f) + rain * (night ? 0.0012f : 0.004f) + dust * 0.018f + snow * 0.008f;
+            float amb = 1f - cloud * (night ? 0.06f : 0.3f);
             Color flash = new Color(0.7f, 0.75f, 0.9f) * flashT * 2.5f;
             RenderSettings.ambientSkyColor = Color.Lerp(baseSky * amb, sand * 0.9f, dust * 0.5f) + flash;
             RenderSettings.ambientEquatorColor = Color.Lerp(baseEq * amb, sand * 0.8f, dust * 0.5f) + flash;
@@ -355,7 +356,7 @@ namespace DriftKuwait
             if (ca != null)
             {
                 ca.saturation.Override(baseSat - cloud * 18f - dust * 10f);
-                ca.postExposure.Override(baseExposure + flashT * 1.5f);
+                ca.postExposure.Override(baseExposure + flashT * 1.5f + (night ? wet * 0.3f : 0f));   // a wet night glistens
             }
             if (!night && overcastSky != null)
                 RenderSettings.skybox = cloud > 0.5f ? overcastSky : baseSkybox;
