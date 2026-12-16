@@ -137,7 +137,8 @@ namespace DriftKuwait
             {
                 var l = Object.FindAnyObjectByType<AudioListener>();
                 if (l == null) return;
-                muffle = l.GetComponent<AudioLowPassFilter>() ?? l.gameObject.AddComponent<AudioLowPassFilter>();
+                muffle = l.GetComponent<AudioLowPassFilter>();
+                if (muffle == null) muffle = l.gameObject.AddComponent<AudioLowPassFilter>();   // not ??: Unity's missing component is not a real null
                 muffle.lowpassResonanceQ = 1.2f;
             }
             muffle.cutoffFrequency = Mathf.Lerp(22000f, 700f, slow);

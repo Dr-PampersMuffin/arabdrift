@@ -488,7 +488,8 @@ namespace DriftKuwait
             var to = music[musicIdx];
             to.clip = clip;
             if (clip != null) to.Play();
-            var fader = host.GetComponent<MusicFader>() ?? host.AddComponent<MusicFader>();
+            var fader = host.GetComponent<MusicFader>();
+            if (fader == null) fader = host.AddComponent<MusicFader>();
             fader.Fade(from, to, fade);
         }
 
