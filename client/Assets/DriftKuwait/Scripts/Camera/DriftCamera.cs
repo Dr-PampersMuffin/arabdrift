@@ -67,11 +67,80 @@ namespace DriftKuwait
         public void Snap() { initialised = false; pullD = 99f; }
 
         /// Starts a لقطة: one real second at a third speed, the camera low and swung wide on the slide.
-        public void Laqta()
+        public void Laqta() => Laqta(-1);
+
+        /// The director's shots for a لقطة (like the slow-motion moments in street-racing films and The Matrix):
+        ///  Wheel: down at the rear tyre, the road rushing past, smoke or spray filling the frame.
+        ///  Orbit: bullet time, the camera swings a third of the way round the car at a sixth of the speed.
+        ///  Drone: straight up above the slide, looking down on the arc of the car and its marks.
+        ///  Swing: low on the outside of the slide, swinging round (the original لقطة).
+        /// -1 picks the next in turn. Each comes with its sound: a deep whoosh in, the world muffled, a rising whoosh out.
+        public enum Shot { Wheel, Orbit, Drone, Swing }
+        static int nextShot;
+        Shot shot;
+        float laqtaLen, orbitFrom, orbitSide;
+
+        public void Laqta(int which)
         {
             if (Comfort || laqtaT > 0f) return;
-            laqtaT = 1.15f; laqtaCd = 22f;
+            shot = which >= 0 ? (Shot)which : (Shot)(nextShot++ % 4);
+            laqtaLen = shot == Shot.Orbit ? 2.0f : shot == Shot.Drone ? 1.8f : shot == Shot.Wheel ? 1.5f : 1.15f;
+            laqtaT = laqtaLen; laqtaCd = 18f;
+            orbitSide = -Mathf.Sign(car != null && car.DriftAngle != 0f ? car.DriftAngle : 1f);
+            orbitFrom = target != null ? Mathf.Atan2(-travelDir.x, -travelDir.z) * Mathf.Rad2Deg : 0f;
+            Sfx.Play("slowmo_in", 0.9f);
             OnLaqta?.Invoke();
+        }
+        public Shot CurrentShot => shot;
+        float SlowFor(Shot s) => s == Shot.Orbit ? 0.16f : s == Shot.Wheel ? 0.25f : s == Shot.Drone ? 0.35f : 0.33f;
+
+        /// Where the camera stands and what it looks at during a لقطة shot (u: 0 at the start, 1 at the end).
+        void ShotPose(Transform t, float u, out Vector3 at, out Vector3 look)
+        {
+            Vector3 up = Vector3.up, rgt = Vector3.Cross(up, travelDir).normalized;
+            switch (shot)
+            {
+                case Shot.Wheel:
+                {
+                    // at the outside rear tyre, a hand above the road, sliding back along the car
+                    Vector3 wheel = t.position - travelDir * 1.3f + rgt * orbitSide * 1.0f;
+                    at = wheel + rgt * orbitSide * 1.6f - travelDir * Mathf.Lerp(0.6f, 2.2f, u) + up * 0.32f;
+                    look = wheel + travelDir * 1.2f + up * 0.35f;
+                    break;
+                }
+                case Shot.Orbit:
+                {
+                    float a = (orbitFrom + orbitSide * Mathf.Lerp(-20f, 120f, Mathf.SmoothStep(0f, 1f, u))) * Mathf.Deg2Rad;
+                    at = t.position + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 5.2f + up * 1.25f;
+                    look = t.position + up * 0.6f;
+                    break;
+                }
+                case Shot.Drone:
+                {
+                    float a = (orbitFrom + 30f * u) * Mathf.Deg2Rad;
+                    at = t.position + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 3.5f + up * Mathf.Lerp(14f, 19f, u);
+                    look = t.position + travelDir * 2f;
+                    break;
+                }
+                default:
+                    at = t.position - travelDir * 3.2f + rgt * orbitSide * 4.2f + up * 0.55f;
+                    look = t.position + up * 0.6f + Vector3.ProjectOnPlane(t.forward, up).normalized * 0.4f;
+                    break;
+            }
+        }
+
+        AudioLowPassFilter muffle;
+        /// The world goes underwater-muffled in slow motion and opens back up after (the listener hears everything through it).
+        void Muffle(float slow)
+        {
+            if (muffle == null)
+            {
+                var l = Object.FindAnyObjectByType<AudioListener>();
+                if (l == null) return;
+                muffle = l.GetComponent<AudioLowPassFilter>() ?? l.gameObject.AddComponent<AudioLowPassFilter>();
+                muffle.lowpassResonanceQ = 1.2f;
+            }
+            muffle.cutoffFrequency = Mathf.Lerp(22000f, 700f, slow);
         }
 
         /// The camera's allowed distance from the car's roof: pulled in at once when something is in the way,
@@ -122,17 +191,13 @@ namespace DriftKuwait
                 float height = far ? 2.4f : 1.6f;
                 Vector3 desired = t.position - lookDir * dist + up * height;
 
-                if (laqtaT > 0f)
-                {
-                    // لقطة: down low on the outside of the slide, swinging round
-                    float side = -Mathf.Sign(car.DriftAngle == 0f ? 1f : car.DriftAngle);
-                    Vector3 rgt = Vector3.Cross(up, travelDir).normalized;
-                    desired = t.position - travelDir * 3.2f + rgt * side * 4.2f + up * 0.55f;
-                }
+                Vector3 shotLook = Vector3.zero;
+                if (laqtaT > 0f) ShotPose(t, 1f - laqtaT / laqtaLen, out desired, out shotLook);
                 if (!initialised) { pos = desired; pullD = 99f; }
-                pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-(laqtaT > 0f ? 4f : 9f) * dt));
-                // Never sink below the road.
-                if (pos.y < t.position.y + 0.45f) pos.y = t.position.y + 0.45f;
+                pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-(laqtaT > 0f ? (shot == Shot.Swing ? 4f : 12f) : 9f) * dt));
+                // Never sink below the road (the wheel shot sits lower).
+                float floor = laqtaT > 0f && shot == Shot.Wheel ? 0.22f : 0.45f;
+                if (pos.y < t.position.y + floor) pos.y = t.position.y + floor;
 
                 // Don't go through walls: pull in along the line from the car's roof to the camera, smoothly.
                 Vector3 pivot = t.position + up * 1.2f;
@@ -140,9 +205,10 @@ namespace DriftKuwait
                 Vector3 shown = pivot + toCam.normalized * Clear(pivot, toCam, 0.8f, dt);
                 initialised = true;
 
+                if (laqtaT > 0f && shot == Shot.Drone) shown = pos;   // the drone is above everything
                 transform.position = shown;
-                Vector3 look = t.position + up * (laqtaT > 0f ? 0.6f : 0.9f) + fwd * (laqtaT > 0f ? 0.4f : 1.2f);
-                transform.rotation = Quaternion.LookRotation(look - shown, up);
+                Vector3 look = laqtaT > 0f ? shotLook : t.position + up * 0.9f + fwd * 1.2f;
+                transform.rotation = Quaternion.LookRotation(look - shown, Mathf.Abs(Vector3.Dot((look - shown).normalized, up)) > 0.95f ? travelDir : up);
                 baseFov = far ? Mathf.Lerp(58f, 72f, speedT) : Mathf.Lerp(62f, 78f, speedT);
             }
             else if (mode == Mode.Low)
@@ -200,9 +266,13 @@ namespace DriftKuwait
             float wantScale = 1f;
             if (laqtaT > 0f)
             {
+                float was = laqtaT;
                 laqtaT -= dt;
-                wantScale = laqtaT > 0.25f ? 0.33f : Mathf.Lerp(1f, 0.33f, laqtaT / 0.25f);
-                baseFov = Mathf.Lerp(baseFov, 54f, 0.7f);
+                float s = SlowFor(shot);
+                wantScale = laqtaT > 0.3f ? s : Mathf.Lerp(1f, s, laqtaT / 0.3f);
+                if (was > 0.3f && laqtaT <= 0.3f) Sfx.Play("slowmo_out", 0.8f);
+                baseFov = Mathf.Lerp(baseFov, shot == Shot.Wheel ? 70f : shot == Shot.Drone ? 50f : 54f, 0.7f);
+                if (laqtaT <= 0f) initialised = false;   // cut straight back behind the car
             }
             else if (punch > 0f)
             {
@@ -210,6 +280,7 @@ namespace DriftKuwait
                 baseFov = Mathf.Lerp(baseFov, 50f, 0.75f);
                 wantScale = 0.85f;
             }
+            Muffle(laqtaT > 0f ? Mathf.Clamp01(Mathf.Min(laqtaLen - laqtaT, laqtaT) / 0.25f) : 0f);
             if (wantScale < 1f) { if (Time.timeScale > 0f) { Time.timeScale = wantScale; ownsScale = true; } }
             else if (ownsScale) { if (Time.timeScale > 0f) Time.timeScale = 1f; ownsScale = false; }
             if (Time.timeScale > 0f && Time.timeScale < 0.999f && laqtaT <= 0f && punch <= 0f)

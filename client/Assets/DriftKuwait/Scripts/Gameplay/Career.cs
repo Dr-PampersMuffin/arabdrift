@@ -34,6 +34,7 @@ namespace DriftKuwait
             public bool knockout;              // circuits: last place is out at the end of each lap
             public bool night;                 // played at night
             public int sky = -1;               // an Atmosphere.Preset for this round (-1: day, or night above)
+            public int weather = -1;           // a WeatherSystem.State for this round; -1: usually clear, sometimes not
             public int arena;                  // tafheet: 0 the Salwa street, 1 a ring (zone = centre, zoneRadius = radius)
             public string activity;            // Activity rounds: "convoy" or "hunt" (the desert activities, played as a round)
             public string stageAr;             // the story destination this round belongs to (مدينة الكويت، سلوى، ...)
@@ -52,7 +53,7 @@ namespace DriftKuwait
                 howAr = "ساحة أبراج الكويت بالليل، والسيارات مصفوفة حولها. لف داخل الدائرة وسوّ حركات. كل ما قربت من الجمهور زادت النقاط.",
                 seconds = 90f, stars = new long[] { 1500, 6000, 15000 }, cash = 2500, rep = 25, night = true,
                 zone = new Vector3(240f, 0f, 1392f), zoneRadius = 36f, spawn = new Vector3(240f, 0.6f, 1368f), yaw = 0f, mapPos = new Vector2(0.62f, 0.12f) },
-            new EventDef { id = "salwa_street", district = "salwa", kind = Kind.Tafheet, stageAr = "سلوى", titleAr = "ليلة الشارع", goalAr = "فحّط قدام الجمهور: سوّ حركات وكوّن كومبو",
+            new EventDef { id = "salwa_street", district = "salwa", kind = Kind.Tafheet, weather = 2, stageAr = "سلوى", titleAr = "ليلة الشارع", goalAr = "فحّط قدام الجمهور: سوّ حركات وكوّن كومبو",
                 howAr = "دوس للآخر، وبالهاندبريك سوّ تنطيل وعكسيات وتعقيد. كل حركة مختلفة تكبّر الكومبو، وكل ما قربت من الجمهور زادت النقاط. صدمة وحدة تضيّع الكومبو.",
                 seconds = 90f, stars = new long[] { 1500, 6000, 15000 }, cash = 2500, rep = 25, spawn = new Vector3(0f, 0.6f, 470f), yaw = 0f, night = true,
                 mapPos = new Vector2(0.5f, 0.5f) },
@@ -95,10 +96,10 @@ namespace DriftKuwait
                 seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 9000, rep = 110, route = "farms_loop", laps = 1, width = 11f,
                 rivalCars = new[] { "wanait", "faris", "shaheen" }, spawn = new Vector3(-1370f, 0.6f, -60f), yaw = 0f, mapPos = new Vector2(0.3f, 0.55f) },
 
-            new EventDef { id = "gulf_night", district = "salwa", kind = Kind.Escape, police = 0, difficulty = 1, startHeat = 2, night = true, stageAr = "سلوى", titleAr = "ليل الخليج",
+            new EventDef { id = "gulf_night", district = "salwa", kind = Kind.Escape, police = 0, difficulty = 1, startHeat = 2, night = true, weather = 3, stageAr = "سلوى", titleAr = "ليل الخليج",
                 goalAr = "الدورية شافتك على شارع الخليج بالليل .. اهرب", howAr = "الساعة ٢ الفجر، والشارع فاضي إلا منك والدورية. الشارع طويل وسريع .. استغل الخطوط الطويلة وضيّعهم.",
                 seconds = 150f, stars = new long[] { 130, 90, 60 }, cash = 7500, rep = 100, needStars = 0, spawn = new Vector3(-700f, 0.6f, 1170f), yaw = 90f, mapPos = new Vector2(0.62f, 0.38f) },
-            new EventDef { id = "rum_knockout", district = "salwa", kind = Kind.Circuit, knockout = true, stageAr = "الرميثية", titleAr = "الإقصاء", goalAr = "ثلاث لفّات .. الأخير بكل لفّة يطلع",
+            new EventDef { id = "rum_knockout", district = "salwa", kind = Kind.Circuit, knockout = true, weather = 2, stageAr = "الرميثية", titleAr = "الإقصاء", goalAr = "ثلاث لفّات .. الأخير بكل لفّة يطلع",
                 howAr = "كل ما تخلص لفّة، اللي بالمركز الأخير يطلع من السباق. آخر لفّة: إنت وواحد بس. لا تكون الأخير ولا مرّة.",
                 seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 10000, rep = 120, route = "suburb_loop", laps = 3, width = 9f, difficulty = 2,
                 rivalCars = new[] { "abusitta", "shaheen", "faris" }, spawn = new Vector3(1262f, 0.6f, 20f), yaw = 0f, mapPos = new Vector2(0.71f, 0.49f) },

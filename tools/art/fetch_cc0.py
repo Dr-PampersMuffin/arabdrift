@@ -88,6 +88,22 @@ def main():
             save(u, "sky_hdri.jpg")
             credits.append(aid)
             break
+    # a real overcast sky for rain and storms (tone-mapped photo)
+    cands = ["kloofendal_overcast_puresky", "overcast_soil_puresky", "kloofendal_overcast"]
+    more = [i for i in search("hdris", "skies") if "overcast" in i or "cloudy" in i or "storm" in i]
+    try:
+        d = json.loads(get(f"{API}/assets?t=hdris&s=overcast"))
+        more += [i for i in d if "overcast" in i or "cloud" in i]
+    except Exception:
+        pass
+    for aid in cands + more:
+        f = files(aid)
+        u = f and ((f.get("tonemapped") or {}).get("url"))
+        if u:
+            print("sky_overcast <-", aid, "(tonemapped)")
+            save(u, "sky_overcast.jpg")
+            credits.append(aid)
+            break
     open(os.path.join(OUT, "cc0_credits.txt"), "w").write("Poly Haven (CC0): " + ", ".join(credits) + "\n")
 
 

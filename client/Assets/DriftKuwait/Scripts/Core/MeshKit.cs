@@ -257,6 +257,9 @@ namespace DriftKuwait
             return m;
         }
 
+        /// A material already made under this key (null if none): the weather wets the shared road materials.
+        public static Material Get(string key) => cache.TryGetValue(key, out var m) ? m : null;
+
         public static Material Glow(string key, Color c, float intensity)
         {
             if (cache.TryGetValue(key, out var m)) return m;

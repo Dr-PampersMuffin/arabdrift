@@ -23,6 +23,7 @@ namespace DriftKuwait
         DesertActivities desert;
         AIDrifters drifters;
         CrowdSystem crowd;
+        WeatherSystem weather;
         EventRunner runner;
         Image fade;
 
@@ -206,6 +207,18 @@ namespace DriftKuwait
             traffic.patrol = ev == null || ev.kind == Career.Kind.FreeRoam;
             crowd = new GameObject("DK_Crowd").AddComponent<CrowdSystem>();   // spectators at the roundabouts and along the avenue
             crowd.player = car.GetComponent<DriftCarController>();
+            // the weather: set per round (or now and then a surprise), drifting by itself in free roam
+            weather = new GameObject("DK_Weather").AddComponent<WeatherSystem>();
+            weather.car = car.GetComponent<DriftCarController>(); weather.cam = driftCam.GetComponent<Camera>();
+            weather.autoChange = ev == null || ev.kind == Career.Kind.FreeRoam;
+            {
+                var ws = WeatherSystem.State.Clear;
+                if (ev != null && ev.weather >= 0) ws = (WeatherSystem.State)ev.weather;
+                else if (!PreviewHooks.Active && !ColdOpen.Running && Random.value < 0.25f)
+                    ws = Random.value < 0.6f ? WeatherSystem.State.Rain : Random.value < 0.5f ? WeatherSystem.State.Storm : WeatherSystem.State.Dust;
+                weather.Set(ws, true);
+            }
+            if (car.GetComponent<CarGlint>() == null) car.AddComponent<CarGlint>().cam = driftCam;   // the sun's diamond on the paint
             Sfx.Music(Sfx.MusicFor(ev));
             Sfx.Play("shaheen_start", 0.8f);
             if (ev != null && ev.kind != Career.Kind.FreeRoam)
@@ -257,6 +270,7 @@ namespace DriftKuwait
             if (desert != null) Destroy(desert.gameObject);
             if (drifters != null) Destroy(drifters.gameObject);
             if (crowd != null) Destroy(crowd.gameObject);
+            if (weather != null) Destroy(weather.gameObject);
             if (car != null) Destroy(car);
             hud = null; pursuit = null; car = null;
             Time.timeScale = 1f;

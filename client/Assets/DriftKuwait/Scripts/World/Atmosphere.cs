@@ -28,6 +28,17 @@ namespace DriftKuwait
         static ReflectionProbe probe;
         static Bloom bloomFx;
         public static bool IsNight { get; private set; }
+        /// Bumped on every Apply: the weather re-reads the time of day's light as its base.
+        public static int Version { get; private set; }
+        public static void Reapply() => Apply(Current);
+        /// The slow-motion glow: bloom swells while the sun glints off the paint (0 normal .. 1 full).
+        public static void SlowGlow(float t)
+        {
+            if (bloomFx == null) return;
+            float baseI = IsNight ? 0.9f : 0.35f, baseT = IsNight ? 0.8f : 1.0f;
+            bloomFx.intensity.Override(Mathf.Lerp(baseI, baseI + 1.1f, t));
+            bloomFx.threshold.Override(Mathf.Lerp(baseT, 0.75f, t));
+        }
         public static Preset Current { get; private set; }
 
         public static void Build(Transform parent)
@@ -121,6 +132,7 @@ namespace DriftKuwait
         public static void Apply(Preset p)
         {
             Current = p;
+            Version++;
             IsNight = p == Preset.Night;
             CarLights.NightMode = IsNight;
             var ca = volume != null && volume.sharedProfile.TryGet(out ColorAdjustments c) ? c : null;

@@ -221,7 +221,7 @@ namespace DriftKuwait
             if (!PreviewHooks.Active) TapBalloons();
 
             // the patrol half way
-            if (!finCops && finIdx > finRoute.Count * 0.5f) { finCops = true; pursuit.ForceStart(); hud.Pop("دورية!", new Color(0.4f, 0.85f, 1f)); }
+            if (!finCops && finIdx > finRoute.Count * 0.5f) { finCops = true; pursuit.ForceStart(); hud.Pop("دورية!", new Color(0.4f, 0.85f, 1f)); if (WeatherSystem.I != null) WeatherSystem.I.Set(WeatherSystem.State.Dust); }   // and a غبار rolls in over the desert
 
             int sl = Mathf.Max(0, Mathf.CeilToInt(elapsed));
             hud.JudgedValue = -1;

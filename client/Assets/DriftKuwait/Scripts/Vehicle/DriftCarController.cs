@@ -313,6 +313,7 @@ namespace DriftKuwait
 
                 float grip = (w.front ? frontGrip : rearGrip) * SurfaceGrip(w.surface);
                 grip *= w.gripMul;
+                grip *= WeatherSystem.GripFor(this, w.surface);   // wet roads, puddles, snow (the player's car)
                 // Handbrake locks the rears: they lose most of their side grip so the tail steps out right away
                 if (!w.front && Handbrake) grip *= handbrakeGripFactor * 0.68f;
                 float fMax = grip * w.load;
