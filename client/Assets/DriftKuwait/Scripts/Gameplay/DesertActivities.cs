@@ -25,6 +25,7 @@ namespace DriftKuwait
         // where things are (dunes are kept off these spots)
         public static readonly Vector3 CoursePad = new Vector3(-150f, 0f, -800f);
         public static readonly Vector3 BalloonField = new Vector3(330f, 0f, -1150f);
+        public static readonly Vector3 SandRing = new Vector3(-80f, 0f, -1610f);
         public static readonly (string id, string ar, Vector3 pos)[] Spots =
         {
             ("well", "البير القديم", new Vector3(-380f, 0f, -1050f)),
@@ -38,6 +39,7 @@ namespace DriftKuwait
         {
             if ((p - CoursePad).magnitude < r + 80f) return true;
             foreach (var s in Spots) if ((p - s.pos).magnitude < r + 22f) return true;
+            if ((p - SandRing).magnitude < r + 50f) return true;   // دوّاسة البر: the crew's sand circle stays flat
             return false;
         }
 

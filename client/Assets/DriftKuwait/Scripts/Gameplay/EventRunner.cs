@@ -34,6 +34,7 @@ namespace DriftKuwait
         void Start()
         {
             if (ev.night) Atmosphere.Apply(Atmosphere.Preset.Night);
+            else if (ev.sky >= 0) Atmosphere.Apply((Atmosphere.Preset)ev.sky);
             pursuit.allowHeat = false;
             if (ev.kind == Career.Kind.Escape) { pursuit.difficulty = ev.difficulty; pursuit.startHeat = ev.startHeat; pursuit.roadblocks = ev.police == 1 || ev.police == 2; }
             if (ev.kind == Career.Kind.Zone) zoneRing = ZoneRing(ev.zone, ev.zoneRadius);
@@ -76,6 +77,8 @@ namespace DriftKuwait
             }
             if (IsRaceLike) RaceStart();
             if (ev.kind == Career.Kind.Tafheet) TafheetStart();
+            if (ev.kind == Career.Kind.Activity) ActivityStart();
+            if (ev.kind == Career.Kind.Finale) FinaleStart();
             StartCoroutine(Countdown());
         }
 
@@ -97,6 +100,14 @@ namespace DriftKuwait
                 }
                 else
                 {
+                    // a new place in the story: its scene first (الصقّار, مثيب, بو نبيل), once
+                    var intro = Story.StageIntro(ev);
+                    if (intro != null)
+                    {
+                        bool seen = false;
+                        StoryScene.Play(intro, () => seen = true);
+                        while (!seen) yield return null;
+                    }
                     // The mission card: stays until you tap يلّا (the voice reads it meanwhile)
                     hud.Say("ev_" + ev.id, "por_abu_rashid", "بو نبيل:", ev.howAr);
                     yield return MissionCard.Show(ev);
@@ -116,6 +127,7 @@ namespace DriftKuwait
             startBest = scorer.BestRun;
             running = true;
             if (ev.kind == Career.Kind.Escape) pursuit.ForceStart();
+            if (ev.kind == Career.Kind.Activity) ActivityGo();
         }
 
         void Update()
@@ -154,6 +166,8 @@ namespace DriftKuwait
                 if (timeLeft <= 0f) Finish(0);
                 return;
             }
+            if (ev.kind == Career.Kind.Activity) { ActivityUpdate(); return; }
+            if (ev.kind == Career.Kind.Finale) { FinaleUpdate(); return; }
             if (ev.police == 3 && dropArrow != null)
             {
                 // delivery under chase: the green arrow and the drop; arriving is the escape
@@ -247,6 +261,8 @@ namespace DriftKuwait
             if (ev.kind == Career.Kind.Delivery) return timeLeft <= 0f ? "تأخرت على الزبون .. خذ الشارع العام وخل التقحيص لبعدين" : "كل صدمة تنقص من حالة السيارة .. الزبون يبيها سليمة";
             if (IsRace) return racePlace > 1 ? "خذ المنعطفات من الداخل واستخدم النيترو بالخطوط الطويلة .. كل صدمة تخسرك مركز" : "كفو";
             if (ev.kind == Career.Kind.Tafheet) return TafheetWhy();
+            if (ev.kind == Career.Kind.Finale) return FinaleWhy();
+            if (ev.kind == Career.Kind.Activity) return ev.activity == "hunt" ? "خل النيشان قدّام السرب شوي وارفع إصبعك .. والطيور اللي قريبة أسهل" : "لا تبعد عن الربع .. لو تأخرت دوس، ولو سبقتهم خفّف";
             if (ev.kind == Career.Kind.SpeedTrap) return "قبل كل كاميرا خلك على خط سيدة ودوس للآخر .. لا تقحّص عندها";
             if (ev.kind == Career.Kind.Run) return hits >= 3 ? $"صدمت {hits} مرات .. كل صدمة تبطّئك" : "خذ المنعطفات بتقحيصة قصيرة وخلك على الإسفلت .. الرمل يبطّئ";
             float t = Mathf.Max(1f, elapsed);
@@ -260,7 +276,7 @@ namespace DriftKuwait
 
         long NextTarget(long result)
         {
-            if (ev.stars == null || ev.kind == Career.Kind.Escape || ev.kind == Career.Kind.Run || IsRace) return 0;
+            if (ev.stars == null || ev.kind == Career.Kind.Escape || ev.kind == Career.Kind.Run || ev.kind == Career.Kind.Finale || ev.kind == Career.Kind.Activity || IsRace) return 0;
             foreach (var t in ev.stars) if (result < t) return t;
             return 0;
         }
@@ -335,6 +351,13 @@ namespace DriftKuwait
             yield return new WaitForSecondsRealtime(0.6f);
             Time.timeScale = 1f;
             car.Body.isKinematic = true;
+            if (ev.kind == Career.Kind.Finale && result >= 3 && !PreviewHooks.Active)
+            {
+                // first to the camp: الصقّار hands over the invitation
+                bool done = false;
+                StoryScene.Play(Story.FinaleWin, () => done = true);
+                while (!done) yield return null;
+            }
             if (ev.kind == Career.Kind.Run && result > 0 && !PreviewHooks.Active)
             {
                 // Chill at the camp: the crew round the fire, then the results
@@ -358,7 +381,9 @@ namespace DriftKuwait
             foreach (var r in rivals) if (r != null) Destroy(r.gameObject);
             RaceCleanup();
             TafheetCleanup();
-            if (ev.night) Atmosphere.Apply(Atmosphere.Day);
+            ActivityCleanup();
+            FinaleCleanup();
+            if (ev.night || ev.sky >= 0) Atmosphere.Apply(Atmosphere.Day);
         }
 
         static GameObject ZoneRing(Vector3 c, float r)

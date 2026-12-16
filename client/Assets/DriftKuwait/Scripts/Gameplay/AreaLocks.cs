@@ -16,7 +16,7 @@ namespace DriftKuwait
 
         public static readonly Area[] Areas =
         {
-            new Area { id = "corniche", nameAr = "شارع الخليج", stage = "gulf_sprint", opensAr = "ينفتح مع «سباق شارع الخليج»", gate = new Vector3(0f, 0f, 440f), yaw = 0f, width = 70f },
+            new Area { id = "corniche", nameAr = "شارع الخليج", stage = "kc_towers", opensAr = "ينفتح مع «ليلة الأبراج»", gate = new Vector3(0f, 0f, 440f), yaw = 0f, width = 70f },
             new Area { id = "suburb", nameAr = "الرميثية", stage = "rum_circuit", opensAr = "ينفتح بالفصل الثاني", gate = new Vector3(440f, 0f, 0f), yaw = 90f, width = 60f },
             new Area { id = "farms", nameAr = "المزارع", stage = "farm_rally", opensAr = "ينفتح بالفصل الثاني", gate = new Vector3(-440f, 0f, 0f), yaw = 90f, width = 60f },
         };

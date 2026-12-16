@@ -11,8 +11,35 @@ namespace DriftKuwait
         // The levels of each chapter, in order: earn one star in each, then pay. The HUD, the title screen and the
         // results screen always show the next one, and an arrow in the street points to it.
         // Every stage takes you somewhere new: Salwa, then the corniche, the desert, the suburb, the farms.
-        public static readonly string[] Ch1Ladder = { "salwa_first", "salwa_street", "salwa_dallah", "gulf_sprint", "gulf_night"   /* كاميرات الخليج removed: it repeated the sprint */, "salwa_desert_run" };
-        public static readonly string[] Ch2Ladder = { "salwa_job_taxi", "rum_circuit", "rum_sail", "rum_knockout", "salwa_job_sedan", "farm_rally", "farm_smash" };
+        // Chapter 1, الكويت (الصقّار): Kuwait City, Salwa, Rumaithiya, the Empty Quarter, then the finale to الصقّار's camp.
+        public static readonly string[] Ch1Ladder = { "kc_towers", "salwa_street", "salwa_dallah", "gulf_night", "rum_circuit", "rum_sail", "rum_knockout", "rq_convoy", "rq_ring", "rq_hunt", "rq_finale" };
+        public static readonly string[] Ch2Ladder = { "salwa_job_taxi", "salwa_job_sedan", "farm_rally", "farm_smash" };
+
+        /// The scene that opens each place of the chapter, played once (the first round there).
+        public static StoryScene.Beat[] StageIntro(Career.EventDef ev)
+        {
+            if (ev == null || string.IsNullOrEmpty(ev.stageAr)) return null;
+            string key = "dk_stage_" + ev.id;
+            StoryScene.Beat[] beats = null;
+            switch (ev.id)
+            {
+                case "kc_towers": beats = new[] { new StoryScene.Beat("story_hist_taghees", "k1_01", "بو نبيل"), new StoryScene.Beat("story_hist_taghees", "k1_02", "مثيب", "مثيب وربعه"), new StoryScene.Beat("story_ch2_phone", "k1_03", "رجّال الكابرس", "الصقّار") }; break;
+                case "salwa_street": beats = new[] { new StoryScene.Beat("story_ch2_phone", "k2_01", "بو نبيل"), new StoryScene.Beat("story_ch1_street", "k2_02", "بو نبيل") }; break;
+                case "gulf_night": beats = new[] { new StoryScene.Beat("story_ch2_betrayal", "k2_03", "دورية ١٢") }; break;
+                case "rum_circuit": beats = new[] { new StoryScene.Beat("story_ch1_mutheeb", "k3_01", "مثيب", "الرميثية") }; break;
+                case "rq_convoy": beats = new[] { new StoryScene.Beat("story_ch2_haifi", "k4_01", "مثيب"), new StoryScene.Beat("story_desert_run", "k4_02", "بو نبيل", "الربع الخالي") }; break;
+                case "rq_finale": beats = new[] { new StoryScene.Beat("story_desert_camp", "k5_01", "الصقّار", "مخيم الصقّار") }; break;
+            }
+            if (beats == null) return null;
+            try { if (PlayerPrefs.GetInt(key, 0) == 1) return null; PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save(); } catch { }
+            return beats;
+        }
+
+        public static StoryScene.Beat[] FinaleWin => new[]
+        {
+            new StoryScene.Beat("story_desert_camp", "k5_02", "الصقّار"),
+            new StoryScene.Beat("story_ch2_paid", "k5_03", "مثيب", "الدعوة: بيروت"),
+        };
 
         public struct Goal
         {
@@ -33,7 +60,7 @@ namespace DriftKuwait
                 var ev = Career.Get(ladder[i]);
                 if (ev == null || Career.Stars(ev.id) >= 1) continue;
                 g.step = i + 1; g.ev = ev;
-                g.title = "المرحلة " + UIKit.Num(g.step) + " من " + UIKit.Num(g.steps);
+                g.title = (string.IsNullOrEmpty(ev.stageAr) ? "المرحلة" : ev.stageAr) + " · " + UIKit.Num(g.step) + " من " + UIKit.Num(g.steps);
                 g.sub = ev.titleAr + " .. خذ نجمة وحدة";
                 return g;
             }

@@ -66,6 +66,8 @@ namespace DriftKuwait
             started = true;
             foreach (var (z0, z1, edge) in pendingStreets) BuildStreet(z0, z1, edge);
             pendingStreets.Clear();
+            foreach (var (c, r, d) in pendingRings) { started = true; AddRing(c, r, d); }
+            pendingRings.Clear();
         }
 
         void OnDestroy() { if (player != null) player.OnImpact -= OnCarImpact; DriftCamera.OnLaqta -= OnLaqta; }
@@ -80,6 +82,25 @@ namespace DriftKuwait
             if (!started) { pendingStreets.Add((z0, z1, edge)); return; }
             BuildStreet(z0, z1, edge);
         }
+
+        /// A ring of onlookers round a circle (the Towers car park, a sand circle in the dunes); parked cars between them,
+        /// every other group in the dunes (they all came in their cars), every third in town.
+        public void AddRing(Vector3 c, float radius, bool desert)
+        {
+            if (!started) { pendingRings.Add((c, radius, desert)); return; }
+            Random.State saved = Random.state; Random.InitState(1990);
+            int n = Mathf.Max(8, Mathf.RoundToInt(2f * Mathf.PI * radius / 15f));
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n + Random.Range(-0.05f, 0.05f);
+                var outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                AddGroup(c + outward * (radius + 2.4f), Random.Range(7, 11), streetLoop, outward, 7f);
+                var g = groups[groups.Count - 1]; g.outward = outward;
+                if (i % (desert ? 2 : 3) == 0) { g.hero = true; ParkCars(g, 7f); }
+            }
+            Random.state = saved;
+        }
+        readonly List<(Vector3, float, bool)> pendingRings = new List<(Vector3, float, bool)>();
 
         void BuildStreet(float z0, float z1, float edge)
         {

@@ -49,6 +49,11 @@ namespace DriftKuwait
             { "gulf_night", new Vector2(1085f, 590f) },
             { "rum_knockout", new Vector2(1025f, 455f) },
             { "farm_smash", new Vector2(805f, 662f) },
+            { "kc_towers", new Vector2(1120f, 545f) },        // the Towers car park
+            { "rq_convoy", new Vector2(900f, 690f) },         // out along the desert highway
+            { "rq_ring", new Vector2(850f, 760f) },           // the sand circle by the camp
+            { "rq_hunt", new Vector2(925f, 650f) },
+            { "rq_finale", new Vector2(890f, 790f) },         // the camp
         };
 
         static Vector2 UV(Vector2 px) => new Vector2(px.x / PaintW, 1f - px.y / PaintH);

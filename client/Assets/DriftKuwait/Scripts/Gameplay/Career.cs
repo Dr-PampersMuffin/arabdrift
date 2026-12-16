@@ -7,7 +7,7 @@ namespace DriftKuwait
     /// (and later districts). Saved locally; the server validates results once online competition arrives.
     public static class Career
     {
-        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap, Smash, Tafheet }
+        public enum Kind { FreeRoam, Score, Zone, Chain, Escape, Run, Delivery, Sprint, Circuit, SpeedTrap, Smash, Tafheet, Activity, Finale }
 
         public class EventDef
         {
@@ -33,6 +33,10 @@ namespace DriftKuwait
             public float width = 14f;          // races: road width (arch size, lanes)
             public bool knockout;              // circuits: last place is out at the end of each lap
             public bool night;                 // played at night
+            public int sky = -1;               // an Atmosphere.Preset for this round (-1: day, or night above)
+            public int arena;                  // tafheet: 0 the Salwa street, 1 a ring (zone = centre, zoneRadius = radius)
+            public string activity;            // Activity rounds: "convoy" or "hunt" (the desert activities, played as a round)
+            public string stageAr;             // the story destination this round belongs to (مدينة الكويت، سلوى، ...)
         }
 
         public static readonly List<EventDef> Events = new List<EventDef>
@@ -42,13 +46,19 @@ namespace DriftKuwait
             new EventDef { id = "salwa_first", district = "salwa", kind = Kind.Score, titleAr = "أول تقحيص", goalAr = "جمّع نقاط تقحيص خلال دقيقة",
                 howAr = "اسحب الهاندبريك عشان تبدأ التقحيص، وعاكس السكّان مع البانزين عشان تكمل.", seconds = 60f, stars = new long[] { 600, 2000, 4500 },
                 cash = 1500, rep = 20, spawn = new Vector3(-3f, 0.6f, -390f), mapPos = new Vector2(0.5f, 0.92f) },
-            new EventDef { id = "salwa_street", district = "salwa", kind = Kind.Tafheet, titleAr = "ليلة الشارع", goalAr = "فحّط قدام الجمهور: سوّ حركات وكوّن كومبو",
+            // ===== Chapter 1, الكويت: الصقّار's first nights. Kuwait City, Salwa, Rumaithiya, the Empty Quarter, then the finale.
+            new EventDef { id = "kc_towers", district = "salwa", kind = Kind.Tafheet, arena = 1, stageAr = "مدينة الكويت", titleAr = "ليلة الأبراج",
+                goalAr = "فحّط بساحة الأبراج قدام الربع .. والصقّار يطالع",
+                howAr = "ساحة أبراج الكويت بالليل، والسيارات مصفوفة حولها. لف داخل الدائرة وسوّ حركات. كل ما قربت من الجمهور زادت النقاط.",
+                seconds = 90f, stars = new long[] { 1500, 6000, 15000 }, cash = 2500, rep = 25, night = true,
+                zone = new Vector3(240f, 0f, 1392f), zoneRadius = 30f, spawn = new Vector3(240f, 0.6f, 1372f), yaw = 90f, mapPos = new Vector2(0.62f, 0.12f) },
+            new EventDef { id = "salwa_street", district = "salwa", kind = Kind.Tafheet, stageAr = "سلوى", titleAr = "ليلة الشارع", goalAr = "فحّط قدام الجمهور: سوّ حركات وكوّن كومبو",
                 howAr = "دوس للآخر، وبالهاندبريك سوّ تنطيل وعكسيات وتعقيد. كل حركة مختلفة تكبّر الكومبو، وكل ما قربت من الجمهور زادت النقاط. صدمة وحدة تضيّع الكومبو.",
                 seconds = 90f, stars = new long[] { 1500, 6000, 15000 }, cash = 2500, rep = 25, spawn = new Vector3(0f, 0.6f, 470f), yaw = 0f, night = true,
                 mapPos = new Vector2(0.5f, 0.5f) },
-            new EventDef { id = "salwa_dallah", district = "salwa", kind = Kind.Zone, titleAr = "دوّار الدلّة", goalAr = "قحّص حول دوّار الدلّة",
+            new EventDef { id = "salwa_dallah", district = "salwa", kind = Kind.Zone, stageAr = "سلوى", titleAr = "دوّار الدلّة", goalAr = "قحّص حول دوّار الدلّة",
                 howAr = "النقاط تنحسب بس داخل الدائرة حول الدوّار. لف عليه وخل الزاوية كبيرة.", seconds = 75f, stars = new long[] { 1200, 3500, 7000 },
-                cash = 2500, rep = 35, needStars = 1, spawn = new Vector3(-4f, 0.6f, -70f), zone = new Vector3(0f, 0f, 0f), zoneRadius = 38f, mapPos = new Vector2(0.5f, 0.5f) },
+                cash = 2500, rep = 35, needStars = 0, spawn = new Vector3(-4f, 0.6f, -70f), zone = new Vector3(0f, 0f, 0f), zoneRadius = 38f, mapPos = new Vector2(0.5f, 0.5f) },
             new EventDef { id = "salwa_chain", district = "salwa", kind = Kind.Chain, titleAr = "السلسلة الطويلة", goalAr = "أطول سلسلة تقحيص بدون ما توقف",
                 howAr = "تنحسب أكبر سلسلة وحدة. لا تخلي السيارة تعتدل ولا تصدم.", seconds = 90f, stars = new long[] { 1200, 3500, 7000 },
                 cash = 3000, rep = 45, needStars = 3, spawn = new Vector3(3f, 0.6f, 380f), yaw = 180f, mapPos = new Vector2(0.5f, 0.1f) },
@@ -72,11 +82,11 @@ namespace DriftKuwait
                 howAr = "الشرطة حطت كاميرات على شارع الخليج. كل كاميرا تصوّر سرعتك .. مجموع السرعات هو نتيجتك. دوس!",
                 seconds = 150f, stars = new long[] { 650, 800, 900 }, cash = 6500, rep = 80, needStars = 3, route = "gulf_full", width = 19f, traps = 5,
                 spawn = new Vector3(-1140f, 0.6f, 1108f), yaw = 80f, mapPos = new Vector2(0.62f, 0.42f) },
-            new EventDef { id = "rum_circuit", district = "salwa", kind = Kind.Circuit, chapter = 2, titleAr = "حلبة الرميثية", goalAr = "لفّتين على شوارع الرميثية .. وخلك الأول",
+            new EventDef { id = "rum_circuit", district = "salwa", kind = Kind.Circuit, stageAr = "الرميثية", titleAr = "حلبة الرميثية", goalAr = "لفّتين على شوارع الرميثية .. وخلك الأول",
                 howAr = "الرميثية: شوارع ضيقة وزوايا قايمة. لفّتين حول الديرة ضد ثلاث سيارات. قحّص بالزوايا بس لا تصدم الجدران.",
                 seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 8000, rep = 100, route = "suburb_loop", laps = 2, width = 9f,
                 rivalCars = new[] { "shaheen", "faris", "ghazal" }, spawn = new Vector3(1262f, 0.6f, 20f), yaw = 0f, mapPos = new Vector2(0.7f, 0.5f) },
-            new EventDef { id = "rum_sail", district = "salwa", kind = Kind.Zone, chapter = 2, titleAr = "دوّار الشراع", goalAr = "قحّص حول دوّار الشراع بالرميثية",
+            new EventDef { id = "rum_sail", district = "salwa", kind = Kind.Zone, stageAr = "الرميثية", titleAr = "دوّار الشراع", goalAr = "قحّص حول دوّار الشراع بالرميثية",
                 howAr = "أكبر دوّار بالمنطقة، والنصب بنصّه مثل أشرعة البوم. النقاط تنحسب بس داخل الدائرة.",
                 seconds = 75f, stars = new long[] { 1600, 4200, 8000 }, cash = 7000, rep = 90, zone = new Vector3(1560f, 0f, 0f), zoneRadius = 38f,
                 spawn = new Vector3(1556f, 0.6f, -72f), yaw = 0f, mapPos = new Vector2(0.7f, 0.52f) },
@@ -85,13 +95,29 @@ namespace DriftKuwait
                 seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 9000, rep = 110, route = "farms_loop", laps = 1, width = 11f,
                 rivalCars = new[] { "wanait", "faris", "shaheen" }, spawn = new Vector3(-1370f, 0.6f, -60f), yaw = 0f, mapPos = new Vector2(0.3f, 0.55f) },
 
-            new EventDef { id = "gulf_night", district = "salwa", kind = Kind.Escape, police = 0, difficulty = 1, startHeat = 2, night = true, titleAr = "ليل الخليج",
+            new EventDef { id = "gulf_night", district = "salwa", kind = Kind.Escape, police = 0, difficulty = 1, startHeat = 2, night = true, stageAr = "سلوى", titleAr = "ليل الخليج",
                 goalAr = "الدورية شافتك على شارع الخليج بالليل .. اهرب", howAr = "الساعة ٢ الفجر، والشارع فاضي إلا منك والدورية. الشارع طويل وسريع .. استغل الخطوط الطويلة وضيّعهم.",
-                seconds = 150f, stars = new long[] { 130, 90, 60 }, cash = 7500, rep = 100, needStars = 4, spawn = new Vector3(-700f, 0.6f, 1170f), yaw = 90f, mapPos = new Vector2(0.62f, 0.38f) },
-            new EventDef { id = "rum_knockout", district = "salwa", kind = Kind.Circuit, knockout = true, chapter = 2, titleAr = "الإقصاء", goalAr = "ثلاث لفّات .. الأخير بكل لفّة يطلع",
+                seconds = 150f, stars = new long[] { 130, 90, 60 }, cash = 7500, rep = 100, needStars = 0, spawn = new Vector3(-700f, 0.6f, 1170f), yaw = 90f, mapPos = new Vector2(0.62f, 0.38f) },
+            new EventDef { id = "rum_knockout", district = "salwa", kind = Kind.Circuit, knockout = true, stageAr = "الرميثية", titleAr = "الإقصاء", goalAr = "ثلاث لفّات .. الأخير بكل لفّة يطلع",
                 howAr = "كل ما تخلص لفّة، اللي بالمركز الأخير يطلع من السباق. آخر لفّة: إنت وواحد بس. لا تكون الأخير ولا مرّة.",
                 seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 10000, rep = 120, route = "suburb_loop", laps = 3, width = 9f, difficulty = 2,
                 rivalCars = new[] { "abusitta", "shaheen", "faris" }, spawn = new Vector3(1262f, 0.6f, 20f), yaw = 0f, mapPos = new Vector2(0.71f, 0.49f) },
+
+            // The Empty Quarter: out to the dunes with the crew, the sand circle, the hunt; then the finale to الصقّار's camp
+            new EventDef { id = "rq_convoy", district = "salwa", kind = Kind.Activity, activity = "convoy", stageAr = "الربع الخالي", titleAr = "القافلة",
+                goalAr = "اطلع مع الربع للبر .. خلك وراهم لين المخيم", howAr = "الربع طالعين البر بسياراتهم. خلّك قريب منهم طول الطريق، ولو بعدت عنهم ثمان ثواني ضاعت القافلة.",
+                stars = new long[] { 1, 2, 3 }, cash = 4000, rep = 40, spawn = new Vector3(3f, 0.6f, -392f), yaw = 180f, mapPos = new Vector2(0.5f, 0.9f) },
+            new EventDef { id = "rq_ring", district = "salwa", kind = Kind.Tafheet, arena = 1, sky = 1, stageAr = "الربع الخالي", titleAr = "دوّاسة البر",
+                goalAr = "تفحيط بالرمل وسط الربع .. سوّ حركات وكوّن كومبو", howAr = "الربع صفّوا سياراتهم دايرة بالرمل وقت الغروب. الرمل يزلّق أكثر من الإسفلت .. التعقيد أسهل والتنطيل أصعب.",
+                seconds = 90f, stars = new long[] { 2000, 7000, 16000 }, cash = 4500, rep = 45, zone = new Vector3(-80f, 0f, -1610f), zoneRadius = 32f,
+                spawn = new Vector3(-80f, 0.6f, -1632f), yaw = 90f, mapPos = new Vector2(0.45f, 0.95f) },
+            new EventDef { id = "rq_hunt", district = "salwa", kind = Kind.Activity, activity = "hunt", stageAr = "الربع الخالي", titleAr = "المقناص",
+                goalAr = "صيد الطيور من ورا السفاري", howAr = "بو نبيل يسوق السفاري على طريق البر وإنت ورا بالشوزن. اسحب عشان تحرّك النيشان وارفع إصبعك عشان ترمي. خمس طلقات.",
+                stars = new long[] { 5, 10, 16 }, cash = 4500, rep = 45, spawn = new Vector3(3f, 0.6f, -392f), yaw = 180f, mapPos = new Vector2(0.52f, 0.93f) },
+            new EventDef { id = "rq_finale", district = "salwa", kind = Kind.Finale, night = true, stageAr = "الخاتمة", titleAr = "الطريق لمخيم الصقّار",
+                goalAr = "من دوّار سلوى لمخيم الصقّار بالبر .. أول واحد يوصل ياخذ الدعوة",
+                howAr = "سباق ضد الربع من سلوى للمخيم. على الطريق: بوابات تفحيط وتعقيد، بالونات تفقعها بإصبعك، والدورية بالنص. كل بوابة تملي النيترو، وكل بالونة تنقص من وقتك.",
+                seconds = 0f, stars = new long[] { 1, 2, 3 }, cash = 15000, rep = 200, spawn = new Vector3(2f, 0.6f, -60f), yaw = 180f, mapPos = new Vector2(0.5f, 0.99f) },
             new EventDef { id = "farm_smash", district = "salwa", kind = Kind.Smash, chapter = 2, titleAr = "تكسير بالمزارع", goalAr = "كسّر صناديق التمر على طريق الحصى قبل لا يخلص الوقت",
                 howAr = "المزارع حطوا صناديق تمر وبراميل على الطريق. كل وحدة تكسرها نقطة .. وتقدر تقحّص فيها. لفّة كاملة قبل الوقت.",
                 seconds = 150f, stars = new long[] { 25, 45, 65 }, cash = 8500, rep = 100, route = "farms_loop", width = 11f,

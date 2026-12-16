@@ -416,12 +416,33 @@ namespace DriftKuwait
 
         /// The street's move hint: no list over the road. A small card under the mission panel shows the next move to try
         /// as pictures (handbrake + circle = تعقيد), with its name; the full list is a tap away (i), with the game paused.
+        /// Any round can show a hint in pictures here (the finale's gates): glyphs plus a short label; null clears it.
+        public void ExternalHint(GestureIcons.G[] glyphs, string label)
+        {
+            string key = glyphs == null ? null : string.Join(",", glyphs);
+            if (key != extKey) { extKey = key; extGlyphs = glyphs; extDirty = true; }
+            extLabel = label;
+        }
+        GestureIcons.G[] extGlyphs; string extKey, extLabel; bool extDirty;
+
         void UpdateMoveList()
         {
-            bool on = Moves != null;
+            bool on = Moves != null || extGlyphs != null;
             if (on && moveListRoot == null) BuildMoveList();
-            if (moveListRoot != null && moveListRoot.activeSelf != on) { moveListRoot.SetActive(on); if (on) { seenLanded = Moves.Landed; hintMove = -2; } }
+            if (moveListRoot != null && moveListRoot.activeSelf != on) { moveListRoot.SetActive(on); if (on) { seenLanded = Moves != null ? Moves.Landed : 0; hintMove = -2; extDirty = true; } }
             if (!on) return;
+            if (Moves == null)
+            {
+                if (extDirty)
+                {
+                    extDirty = false; hintMove = -3;
+                    foreach (Transform c in hintGlyphs) Destroy(c.gameObject);
+                    GestureIcons.Row(hintGlyphs, extGlyphs, 92f, 6f);
+                }
+                hintName.text = UIKit.Ar(extLabel ?? "");
+                hintPanel.color = new Color(0.035f, 0.06f, 0.11f, 0.7f);
+                return;
+            }
             // the next move: the first in the list not yet in this combo
             int want = (int)TafheetMoves.Move.Slide;
             foreach (var m in TafheetMoves.ListOrder)
@@ -446,11 +467,11 @@ namespace DriftKuwait
             var p = UIKit.Panel(safe, "MoveHint", new Color(0.035f, 0.06f, 0.11f, 0.7f), "hud/panel");
             hintPanel = p;
             moveListRoot = p.gameObject;
-            UIKit.Place(p.rectTransform, new Vector2(0f, 1f), new Vector2(156f, -226f), new Vector2(560f, 128f));   // the condition box's spot
+            UIKit.Place(p.rectTransform, new Vector2(0f, 1f), new Vector2(156f, -226f), new Vector2(660f, 128f));   // the condition box's spot
             hintGlyphs = UIKit.Rect(p.transform, "Glyphs");
             UIKit.Place(hintGlyphs, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(270f, 100f));
             hintName = UIKit.Label(p.transform, "Name", "", 40, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Black);
-            UIKit.Place(hintName.rectTransform, new Vector2(1f, 0.5f), new Vector2(-86f, 0f), new Vector2(200f, 100f));
+            UIKit.Place(hintName.rectTransform, new Vector2(1f, 0.5f), new Vector2(-86f, 0f), new Vector2(270f, 100f));
             UIKit.Fit(hintName, 36, 40);
             var info = UIKit.Button(p.transform, "Info", new Color(1f, 1f, 1f, 0.14f), () => StartCoroutine(MoveList.Popup()), "hud/panel");
             UIKit.Place((RectTransform)info.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(66f, 66f));
@@ -464,7 +485,7 @@ namespace DriftKuwait
             if (tyreImg == null) return;
             // a character speaking takes this corner; the condition box steps aside until the line ends
             bool talk = dialogRoot != null && dialogRoot.activeSelf;
-            bool hide = talk || Moves != null;   // the street's move list takes this side
+            bool hide = talk || Moves != null || extGlyphs != null;   // the move hint takes this corner
             if (condRoot.gameObject.activeSelf == hide) condRoot.gameObject.SetActive(!hide);
             var tw = TyreWear.Current; var dmg = VehicleDamage.Current;
             if (tw != null)

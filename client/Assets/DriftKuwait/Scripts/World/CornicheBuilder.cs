@@ -152,13 +152,13 @@ namespace DriftKuwait
             var st = go.AddComponent<SurfaceType>(); st.id = "sand"; st.grip = 0.62f;
             // a road out to the towers and a car park at their feet
             Road(root, new Vector3(240f, 0f, 1280f), new Vector3(12f, 0.1f, 220f), Quaternion.identity, "C_TowersRoad");
-            Road(root, TowersPark, new Vector3(70f, 0.1f, 36f), Quaternion.identity, "C_TowersPark");
+            Road(root, new Vector3(240f, 0f, 1392f), new Vector3(100f, 0.1f, 92f), Quaternion.identity, "C_TowersPark");   // big enough for ليلة الأبراج
             for (float x = 212f; x <= 268f; x += 4f) PaintBox(new Vector3(x, 0.03f, TowersPark.z - 10f), new Vector3(0.12f, 0.01f, 5f));
             // sea wall round the headland
             coll.Box(new Vector3(89f, 1f, 1400f), new Vector3(2f, 2f, 330f));
             coll.Box(new Vector3(391f, 1f, 1400f), new Vector3(2f, 2f, 330f));
             coll.Box(new Vector3(240f, 1f, 1566f), new Vector3(300f, 2f, 2f));
-            for (int i = 0; i < 10; i++) SalwaBlockBuilder.PalmInto(trunk, frond, coll, dates, new Vector3(i % 2 == 0 ? 226f : 254f, 0f, 1185f + 20f + i * 20f), Random.Range(7f, 9f));
+            for (int i = 0; i < 7; i++) SalwaBlockBuilder.PalmInto(trunk, frond, coll, dates, new Vector3(i % 2 == 0 ? 226f : 254f, 0f, 1185f + 20f + i * 20f), Random.Range(7f, 9f));   // stop short of the car park ring
         }
 
         // ------------------------------------------------------------------ the beach
