@@ -1,0 +1,288 @@
+preview run 117 ref run/preview-ci sha 5b0ab1e240a50350e6c799d06e036fc21129f86f play=failure
+90_jank_drive.png
+91_laqta.png
+92_meet_night.png
+92b_meet_cheer.png
+93_star_bar.png
+94_results_breakdown.png
+95_first_night.png
+96_bu_saleh_pulls_up.png
+97_police.png
+98_after_first_night.png
+99a_real_spin.png
+99b_street_start.png
+99c_street_move.png
+99d_street_hud.png
+99e_movelist.png
+99e_street_results.png
+99f_movelist_popup.png
+99g_gulf_night.png
+m3a_towers_start.png
+m3b_towers_drift.png
+m3c_sand_ring.png
+m3d_convoy.png
+m3e_hunt.png
+m3f_finale_start.png
+m3g_finale_gate.png
+m3h_finale_balloon.png
+m3i_finale_results.png
+----- test results -----
+<test-case id="1002" name="CaptureCine" fullname="DriftKuwait.Preview.CineCapture.CaptureCine" methodname="CaptureCine" classname="DriftKuwait.Preview.CineCapture" runstate="Runnable" seed="756009583" result="Passed" start-time="2026-12-16 07:59:30Z" end-time="2026-12-16 07:59:30Z" duration="0.039556" asserts="0"
+<test-case id="1004" name="CaptureScenes" fullname="DriftKuwait.Preview.PreviewCapture.CaptureScenes" methodname="CaptureScenes" classname="DriftKuwait.Preview.PreviewCapture" runstate="Runnable" seed="1969229178" result="Passed" start-time="2026-12-16 07:59:30Z" end-time="2026-12-16 07:59:30Z" duration="0.058392" asserts="0"
+<test-case id="1005" name="M1FirstNight" fullname="DriftKuwait.Preview.PreviewCapture.M1FirstNight" methodname="M1FirstNight" classname="DriftKuwait.Preview.PreviewCapture" runstate="Runnable" seed="1385632610" result="Passed" start-time="2026-12-16 07:59:30Z" end-time="2026-12-16 08:04:30Z" duration="300.035613" asserts="0"
+<test-case id="1006" name="M2Street" fullname="DriftKuwait.Preview.PreviewCapture.M2Street" methodname="M2Street" classname="DriftKuwait.Preview.PreviewCapture" runstate="Runnable" seed="1460344233" result="Passed" start-time="2026-12-16 08:04:30Z" end-time="2026-12-16 08:07:45Z" duration="194.829860" asserts="0"
+<test-case id="1007" name="M3Chapter" fullname="DriftKuwait.Preview.PreviewCapture.M3Chapter" methodname="M3Chapter" classname="DriftKuwait.Preview.PreviewCapture" runstate="Runnable" seed="284248996" result="Passed" start-time="2026-12-16 08:07:45Z" end-time="2026-12-16 08:10:42Z" duration="177.229227" asserts="0"
+<test-case id="1009" name="CaptureReel" fullname="DriftKuwait.Preview.ReelCapture.CaptureReel" methodname="CaptureReel" classname="DriftKuwait.Preview.ReelCapture" runstate="Runnable" seed="1086960215" result="Passed" start-time="2026-12-16 08:10:42Z" end-time="2026-12-16 08:10:42Z" duration="0.036612" asserts="0"
+----- [Preview] / errors from the log -----
+4931:Start importing Packages/com.unity.test-framework.performance/ValidationExceptions.json using Guid(a23a55c69f9544b56a85639e7258ea1d) (TextScriptImporter) -> (artifact id: '1024791765b0e8e84823210b022d1eb8') in 0.000834452 seconds
+4935:Start importing Packages/com.unity.purchasing/ValidationExceptions.json using Guid(936a6ba0d359467693cebce7e793e6f3) (TextScriptImporter) -> (artifact id: '6d56f8129bbac523f1d520197881526a') in 0.000834002 seconds
+4938:Start importing Packages/com.unity.burst/ValidationExceptions.json using Guid(f383c015504b380698ba4a8681b1223e) (TextScriptImporter) -> (artifact id: '1832c82ee42321e0f5c680b68fbe37eb') in 0.000790126 seconds
+4988:Start importing Packages/com.unity.services.core/ValidationExceptions.json using Guid(f72d309edb0319e498233c3c2bb07a14) (TextScriptImporter) -> (artifact id: 'ce8485a7b57970eaa8f5924034446444') in 0.000825489 seconds
+5007:Start importing Packages/com.unity.render-pipelines.universal/ValidationExceptions.json using Guid(3afe581e949e3cc489c978bd8e000c4b) (TextScriptImporter) -> (artifact id: '980e22429d5d4161b19132dc7ef780b2') in 0.000830225 seconds
+5041:Start importing Packages/com.unity.mathematics/ValidationExceptions.json using Guid(5ed727127196a4ecc90e24e2cd7af338) (TextScriptImporter) -> (artifact id: '4cc76c19a2de3daa0998756408ae203b') in 0.000824948 seconds
+5051:Start importing Packages/com.unity.collections/pvpExceptions.json using Guid(fee59c2b2318a7e4fa7a2c2af28d9553) (TextScriptImporter) -> (artifact id: 'e7d6d9de6fef388fbd1e6dba877bd237') in 0.001083793 seconds
+5059:Start importing Packages/com.unity.collections/ValidationExceptions.json using Guid(6fe576033d6a2424c888d599967457a2) (TextScriptImporter) -> (artifact id: 'f8ad2fec6095330ee571eda86931f6a4') in 0.000931536 seconds
+5347:Start importing Packages/com.unity.services.core/Editor/Core/UiHelpers/UXML/ExceptionVisual.uxml using Guid(9021ecdbba26e420baa115f09cb56091) (ScriptedImporter) -> (artifact id: 'a0cabdc1b18e9ada5453307d5ab76d06') in 0.003564666 seconds
+5433:UnityEngine.Rendering.RenderPipelineGlobalSettingsUtils:TryEnsure<UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings, UnityEngine.Rendering.Universal.UniversalRenderPipeline> (UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings&,string,bool,System.Exception&) (at ./Library/PackageCache/com.unity.render-pipelines.core@0ff91b144dbd/Runtime/RenderPipeline/RenderPipelineGlobalSettingsUtils.cs:126)
+5623:[Build] Created Assets/Settings/DK_URP.asset
+5644:[Build] SSAO feature added
+5803:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/abusitta/paint.mat
+5828:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/dawriya/paint.mat
+5853:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/faris/paint.mat
+5878:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/ghazal/paint.mat
+5903:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/shaheen/paint.mat
+5928:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_compact/paint.mat
+5953:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_pickup/paint.mat
+5978:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_safari/paint.mat
+6003:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_sedan_big/paint.mat
+6028:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_suv/paint.mat
+6053:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_taxi/paint.mat
+6078:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/wanait/paint.mat
+6123:[Build] PrepareForTests done
+6336:[World] Stone: 82620 verts, 27540 tris
+6351:[World] Trim: 142314 verts, 47438 tris
+6366:[World] WaterTanks: 64260 verts, 21420 tris
+6381:[World] Kerb_Yellow: 61920 verts, 20640 tris
+6396:[World] Kerb_Black: 61104 verts, 20368 tris
+6411:[World] PalmTrunks: 33984 verts, 11328 tris
+6426:[World] PalmFronds: 47200 verts, 23600 tris
+6441:[World] parked cars: 10 of 173 spots
+6488:[World] Dunes: 212544 verts, 70848 tris
+6502:[World] C_PalmTrunks: 31968 verts, 10656 tris
+6516:[World] C_PalmFronds: 44400 verts, 22200 tris
+6540:[World] F_PalmTrunks: 120960 verts, 40320 tris
+6554:[World] F_PalmFronds: 168000 verts, 84000 tris
+6568:[World] F_Dates: 30240 verts, 10080 tris
+6594:[World] S_Trim: 71766 verts, 23922 tris
+6608:[World] S_Glass: 138708 verts, 46236 tris
+6622:[World] S_PalmFronds: 34400 verts, 17200 tris
+6700:[Preview] saved 90_jank_drive  t=52s  fps=61.3
+6711:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6738:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6756:[Preview] saved 91_laqta  t=75s  fps=6.3
+6767:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6794:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6812:[Preview] saved 92_meet_night  t=82s  fps=61.4
+6823:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6841:[Preview] saved 92b_meet_cheer  t=85s  fps=5.8
+6852:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6879:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6897:[Drive] building car shaheen
+6909:[Drive] car ready, building HUD
+6921:[Drive] HUD ready
+6944:[Preview] saved 93_star_bar  t=276s  fps=11.0
+6955:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+6973:[Preview] saved 94_results_breakdown  t=292s  fps=8.3
+6984:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7011:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7038:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7067:[Preview] saved 95_first_night  t=299s  fps=8.8
+7078:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7105:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7123:[Preview] saved 96_bu_saleh_pulls_up  t=309s  fps=7.2
+7134:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7152:[Preview] saved 97_police  t=313s  fps=7.2
+7163:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7181:[Preview] saved 98_after_first_night  t=317s  fps=60.3
+7192:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7219:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7237:[Drive] building car shaheen
+7251:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7269:[Drive] car ready, building HUD
+7283:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7301:[Drive] HUD ready
+7315:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7353:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7371:[Preview] saved 99a_real_spin  t=386s  fps=21.2
+7382:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7420:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7447:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7465:[Drive] building car shaheen
+7477:[Drive] car ready, building HUD
+7489:[Drive] HUD ready
+7512:[Preview] saved 99b_street_start  t=408s  fps=12.7
+7523:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7541:[Preview] saved 99c_street_move  t=414s  fps=50.9
+7552:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7570:[Preview] saved 99d_street_hud  t=428s  fps=61.6
+7581:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7608:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7637:[Preview] saved 99e_movelist  t=436s  fps=120.0
+7648:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7666:[Preview] saved 99f_movelist_popup  t=442s  fps=9.1
+7677:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7704:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7731:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7749:[Preview] saved 99e_street_results  t=459s  fps=6.0
+7760:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7798:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7816:[Drive] building car shaheen
+7828:[Drive] car ready, building HUD
+7840:[Drive] HUD ready
+7863:[Preview] saved 99g_gulf_night  t=508s  fps=22.6
+7874:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7901:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7939:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+7957:[Drive] building car shaheen
+7969:[Drive] car ready, building HUD
+7981:[Drive] HUD ready
+8004:[Preview] saved m3a_towers_start  t=575s  fps=9.0
+8015:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8044:[Preview] saved m3b_towers_drift  t=607s  fps=8.4
+8055:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8082:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8111:[Drive] building car shaheen
+8123:[Drive] car ready, building HUD
+8135:[Drive] HUD ready
+8158:[Preview] saved m3c_sand_ring  t=628s  fps=6.8
+8169:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8196:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8214:[Drive] building car shaheen
+8226:[Drive] car ready, building HUD
+8238:[Drive] HUD ready
+8272:[Preview] saved m3d_convoy  t=650s  fps=22.2
+8283:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8310:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8328:[Drive] building car shaheen
+8340:[Drive] car ready, building HUD
+8352:[Drive] HUD ready
+8375:[Preview] saved m3e_hunt  t=664s  fps=23.3
+8386:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8413:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8442:[Drive] building car shaheen
+8454:[Drive] car ready, building HUD
+8466:[Drive] HUD ready
+8489:[Preview] saved m3f_finale_start  t=676s  fps=61.4
+8500:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8518:[Preview] saved m3g_finale_gate  t=681s  fps=6.2
+8529:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8547:[Preview] saved m3h_finale_balloon  t=683s  fps=54.3
+8558:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8576:[Preview] saved m3i_finale_results  t=688s  fps=61.2
+8587:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+8614:UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:79)
+----- handling -----
+----- stress tests -----
+--- M1 (feel, first night) ---
+[Beat] t=386s timeScale 1.00 fps 9.9 fixedDt 8.3ms awake bodies 1 last '99a_real_spin'
+[Beat] t=428s timeScale 1.00 fps 6.9 fixedDt 8.3ms awake bodies 1 last '99d_street_hud'
+[Beat] t=460s timeScale 1.00 fps 2.2 fixedDt 8.3ms awake bodies 0 last '99e_street_results'
+[Beat] t=508s timeScale 1.00 fps 11.4 fixedDt 8.3ms awake bodies 2 last '99g_gulf_night'
+[Beat] t=575s timeScale 1.00 fps 2.6 fixedDt 8.3ms awake bodies 1 last 'm3a_towers_start'
+[Beat] t=607s timeScale 1.00 fps 1.8 fixedDt 8.3ms awake bodies 1 last 'm3b_towers_drift'
+[Beat] t=637s timeScale 1.00 fps 13.1 fixedDt 8.3ms awake bodies 1 last 'm3c_sand_ring'
+[Beat] t=667s timeScale 1.00 fps 16.6 fixedDt 8.3ms awake bodies 0 last 'm3e_hunt'
+[M1] PASS jank: camera step 13.1 cm/frame, worst change 8.6 cm, car worst change 0.1 cm, traffic cars 22 moving samples 6168 stalls 0, fixed dt 8.33 ms, slowest CI frame 211 ms
+[M1] PASS laqta: fired True, time scale during 0.33, after 1.00, someone else's slow motion kept 0.25
+[M1] PASS meet: parked cars 8, hazard lamps 0
+[M1] PASS star bar shown True, results breakdown '(0+) ث10–20 ﻊﻄﻘﻣ ﻒﻌﺿأ   ·   (169+) ث0–10 ﻊﻄﻘﻣ ىﻮﻗأ   ·   ﺔﻴﻧﺎﺜﻟا ﺔﻤﺠﻨﻠﻟ 550 ﻚﺼﻗﺎﻧ'
+[M1] PASS first-night battle: he leads at times True, his end score vs your 2000: 1909, if you never drift: 300
+[M1] first night: running True, stage FirstDrift, night True, hint True
+[M1] PASS first night: night True, hint True, rival PullUp, then Police, finished to the title True
+[M2] FAIL moves detected: عكسيات، عكسيات، تنطيل، تفحيط، حركة الموت | banked total 6361, best combo 6361
+[M2] PASS real handbrake spin from 130 km/h (tafheet mode): most rotation 331 deg, moves تعقيد، تعقيد, now 61 km/h
+[M2] flicks at 120 km/h (tafheet mode): biggest slip 27 deg, moves تنطيل
+[M2] PASS street: runner True, crowd groups 61, parked 28, kerbs 414, moves HUD True, night True
+[M2] PASS move list pop-up: paused True, closed True, time scale after 1
+[M2] PASS beginner: move hint on screen True, a plain slide scores 0 -> 80 (biggest slip 141 deg), recent 
+[M2] after: scorer enabled n/a (title), night False
+[M2] PASS gulf night chase lasts: still running after 12 s True, a patrol on your tail True, patrols 1
+[M3] PASS chapter 1 ladder: 11 rounds, all open from the start True 
+[M3] FAIL towers ring: night True, kerbs 64, crowd groups 26, parked 17, points 0, car 27 m from centre
+[M3] FAIL sand ring: crowd groups 26, parked 21, points 0, car y 0.0
+[M3] PASS convoy round: activity True, convoy on the road True, running True, away 7.7s
+[M3] PASS hunt round: hunt running True, leaving it ends the round True, car back True
+[M3] FAIL finale: gates 3, balloons 10, drift gate landed False, balloon popped by a tap False (popped 0), finish at the camp False, place 3
+[IAP] ready, products 10
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+[Crowd] groups 13 people 105 tier High
+----- log tail -----
+    Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_taxi/paint.mat
+    Assets/DriftKuwait/Resources/DK_ShaderRefs/keep_lit_transparent.mat
+    Assets/DriftKuwait/Resources/DK_ShaderRefs/keep_lit_emission.mat
+    Assets/DriftKuwait/Resources/DK_ShaderRefs/keep_pu_transparent.mat
+    Assets/DriftKuwait/Resources/DK_ShaderRefs/Skybox_Procedural.mat
+    Assets/DriftKuwait/Resources/DriftKuwait/Cars/wanait/paint.mat
+    Assets/DriftKuwait/Resources/DriftKuwait/Cars/dawriya/paint.mat
+    Assets/Settings/DK_URP.asset
+    Assets/DriftKuwait/Resources/DriftKuwait/Cars/ghazal/paint.mat
+    Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_compact/paint.mat
+    Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_suv/paint.mat
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEditor.TestTools.TestRunner.TestRun.Tasks.CleanupVerificationTask:LogWarningForFilesIfAny (string[],bool) (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/TestRun/Tasks/CleanupVerificationTask.cs:55)
+UnityEditor.TestTools.TestRunner.TestRun.Tasks.CleanupVerificationTask/<Execute>d__3:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/TestRun/Tasks/CleanupVerificationTask.cs:27)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:ExecuteStep () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:173)
+UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:ExecuteCallback () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:108)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:384)
+
+(Filename: ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/TestRun/Tasks/CleanupVerificationTask.cs Line: 55)
+
+Test run completed. Exiting with code 0 (Ok). Run completed.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:ExitApplication (UnityEditor.TestTools.TestRunner.CommandLineTest.Executer/ReturnCodes,string) (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/CommandLineTest/Executer.cs:81)
+UnityEditor.TestTools.TestRunner.CommandLineTest.Executer:ExitIfRunIsCompleted () (at ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/CommandLineTest/Executer.cs:74)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:384)
+
+(Filename: ./Library/PackageCache/com.unity.test-framework@d74e8e2cf45a/UnityEditor.TestRunner/CommandLineTest/Executer.cs Line: 81)
+
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '4bbe7e412b2d115dc6f1ae5364b59989') in 0.006985467 seconds
+Refreshing native plugins compatible for Editor in 0.79 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=346e0abf15b323c49928955360cb818b): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
+Cleanup mono
+debugger-agent: Unable to listen on 36
+[Package Manager] Server process was shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797408644940,"processId":129,"allocatedMemory":16907721,"memoryLabels":[{"Default":13965},{"Permanent":16080},{"Thread":1084616},{"Manager":805473},{"VertexData":8},{"Geometry":408},{"VFX":-104},{"Texture":296},{"Shader":118107},{"Material":24},{"GfxDevice":37048},{"Animation":456},{"Audio":4032},{"Font":4513712},{"FreeType":166474},{"FontEngine":320},{"Physics":2081},{"Serialization":272},{"Input":26752},{"JobScheduler":33024},{"TextLib":160},{"Mono":32},{"MonoCode":96},{"ScriptingNativeRuntime":155096},{"BaseObject":1666072},{"Resource":1032},{"Renderer":2928},{"Transform":4678},{"File":15453},{"WebCam":80},{"Culling":32},{"Terrain":11298},{"Wind":24},{"String":11406},{"DynamicArray":104141},{"HashMap":88831},{"Utility":2658704},{"PoolAlloc":1760},{"AI":72},{"TypeTree":5005},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7448},{"Director":8208},{"WebRequest":808},{"VR":45689},{"SceneManager":528},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":10073},{"Image":278528},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":256},{"Hierarchy":832},{"Gui":80},{"EditorUtility":133348},{"VersionControl":4},{"Undo":979},{"AssetDatabase":4481240},{"EditorGi":328},{"UnityConnect":24816},{"Upm":1852},{"DrivenProperties":72},{"LocalIPC":196},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2337},{"Licensing":1232},{"AssetReference":32},{"IPCStream":32}]}
