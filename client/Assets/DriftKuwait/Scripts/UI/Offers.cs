@@ -106,7 +106,8 @@ namespace DriftKuwait
             var later = UIKit.Button(p.transform, "Later", new Color(1f, 1f, 1f, 0.1f), () => done = true, "hud/panel_sharp");
             UIKit.Place((RectTransform)later.transform, new Vector2(0.5f, 0f), new Vector2(-260f, 40f), new Vector2(300f, 110f));
             var lt = UIKit.Label(later.transform, "T", "لاحقاً", 42, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Black); UIKit.Stretch(lt.rectTransform);
-            while (!done) yield return null;
+            // a menu-only card never floats over the road: if driving starts, it closes
+            while (!done && !(menuOnly && UnityEngine.Object.FindAnyObjectByType<DriveHUD>() != null)) yield return null;
             Sfx.Play("ui_click");
             UnityEngine.Object.Destroy(c.gameObject);
             open = false;
