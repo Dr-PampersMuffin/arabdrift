@@ -51,7 +51,7 @@ namespace DriftKuwait
                 goalAr = "فحّط بساحة الأبراج قدام الربع .. والصقّار يطالع",
                 howAr = "ساحة أبراج الكويت بالليل، والسيارات مصفوفة حولها. لف داخل الدائرة وسوّ حركات. كل ما قربت من الجمهور زادت النقاط.",
                 seconds = 90f, stars = new long[] { 1500, 6000, 15000 }, cash = 2500, rep = 25, night = true,
-                zone = new Vector3(240f, 0f, 1392f), zoneRadius = 36f, spawn = new Vector3(226f, 0.6f, 1392f), yaw = 90f, mapPos = new Vector2(0.62f, 0.12f) },
+                zone = new Vector3(240f, 0f, 1392f), zoneRadius = 36f, spawn = new Vector3(240f, 0.6f, 1368f), yaw = 0f, mapPos = new Vector2(0.62f, 0.12f) },
             new EventDef { id = "salwa_street", district = "salwa", kind = Kind.Tafheet, stageAr = "سلوى", titleAr = "ليلة الشارع", goalAr = "فحّط قدام الجمهور: سوّ حركات وكوّن كومبو",
                 howAr = "دوس للآخر، وبالهاندبريك سوّ تنطيل وعكسيات وتعقيد. كل حركة مختلفة تكبّر الكومبو، وكل ما قربت من الجمهور زادت النقاط. صدمة وحدة تضيّع الكومبو.",
                 seconds = 90f, stars = new long[] { 1500, 6000, 15000 }, cash = 2500, rep = 25, spawn = new Vector3(0f, 0.6f, 470f), yaw = 0f, night = true,

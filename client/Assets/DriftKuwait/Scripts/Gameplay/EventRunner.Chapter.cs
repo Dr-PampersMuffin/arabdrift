@@ -185,7 +185,7 @@ namespace DriftKuwait
                 Vector3 gp = finRoute[next.idx];
                 float d = Vector3.Distance(new Vector3(cp.x, 0f, cp.z), new Vector3(gp.x, 0f, gp.z));
                 hud.ExternalHint(next.kind == GateKind.Spin ? GestureIcons.ForMove(TafheetMoves.Move.Tageed) : next.kind == GateKind.Hold ? GestureIcons.ForMove(TafheetMoves.Move.Death) : GestureIcons.ForMove(TafheetMoves.Move.Slide),
-                    GateName(next.kind) + " · " + UIKit.Num((long)d) + " م");
+                    GateName(next.kind));
                 car.TafheetMode = next.kind == GateKind.Spin && d < next.radius + 25f;   // let it spin round at the circle
                 if (d < next.radius)
                 {
