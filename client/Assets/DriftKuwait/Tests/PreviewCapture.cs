@@ -1466,11 +1466,14 @@ namespace DriftKuwait.Preview
             // drive the body: travel straight north at kmh while the nose turns by yawDeg over secs
             IEnumerator Turn(float yawDeg, float secs, float kmh)
             {
-                float w = yawDeg / secs;
+                // the rotation is set outright each step: an angular velocity would be fought by the car's own yaw limiter
+                float w = yawDeg / secs, yaw = rb.rotation.eulerAngles.y;
                 for (float t = 0f; t < secs; t += Time.fixedDeltaTime)
                 {
+                    yaw += w * Time.fixedDeltaTime;
                     rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, kmh / 3.6f);
-                    rb.angularVelocity = new Vector3(0f, w * Mathf.Deg2Rad, 0f);
+                    rb.angularVelocity = Vector3.zero;
+                    rb.rotation = Quaternion.Euler(0f, yaw, 0f);
                     yield return new WaitForFixedUpdate();
                 }
                 rb.angularVelocity = Vector3.zero;
