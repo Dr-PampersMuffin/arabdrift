@@ -1568,11 +1568,18 @@ namespace DriftKuwait.Preview
             Capture("99e_movelist");
             long after = mvS != null ? mvS.Total + (long)mvS.Pending : -1;
             CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
-            var ml = hud != null ? hud.transform.Find("SafeArea/MoveList") : null;
-            if (ml == null && hud != null) foreach (var tr in hud.GetComponentsInChildren<Transform>(true)) if (tr.name == "MoveList") ml = tr;
+            Transform ml = null;
+            if (hud != null) foreach (var tr in hud.GetComponentsInChildren<Transform>(true)) if (tr.name == "MoveHint") ml = tr;
+            // the full list, paused, from the (i) button
+            hud.StartCoroutine(MoveList.Popup());
+            yield return null; yield return null;
+            Capture("99f_movelist_popup");
+            bool paused = Time.timeScale == 0f;
+            for (int f = 0; f < 120 && MoveList.Open; f++) yield return null;
+            Debug.Log($"[M2] {(paused && !MoveList.Open && Time.timeScale == 1f ? "PASS" : "FAIL")} move list pop-up: paused {paused}, closed {!MoveList.Open}, time scale after {Time.timeScale}");
             bool listUp = ml != null && ml.gameObject.activeInHierarchy;
             bool slideScores = after > before;
-            Debug.Log($"[M2] {(listUp && slideScores ? "PASS" : "FAIL")} beginner: move list on screen {listUp}, a plain slide scores {before} -> {after} (biggest slip {maxSlipS:F0} deg), recent {(mvS != null ? string.Join("، ", mvS.Recent) : "-")}");
+            Debug.Log($"[M2] {(listUp && slideScores ? "PASS" : "FAIL")} beginner: move hint on screen {listUp}, a plain slide scores {before} -> {after} (biggest slip {maxSlipS:F0} deg), recent {(mvS != null ? string.Join("، ", mvS.Recent) : "-")}");
             if (er != null)
             {
                 var fin = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
@@ -1584,6 +1591,21 @@ namespace DriftKuwait.Preview
             flow.ShowTitle();
             yield return new WaitForSeconds(1f);
             Debug.Log($"[M2] after: scorer enabled {(Object.FindAnyObjectByType<DriftScorer>() == null ? "n/a (title)" : "?")}, night {Atmosphere.IsNight}");
+
+            // ليل الخليج: build 36 ended this chase in ~3 s (the patrol spawned far off, so "nobody near" counted as escaped)
+            flow.StartEvent(Career.Get("gulf_night"));
+            yield return new WaitForSeconds(4f);
+            var erN = Object.FindAnyObjectByType<EventRunner>();
+            CarInput.TouchThrottle = 1f;
+            yield return new WaitForSeconds(12f);
+            CarInput.TouchThrottle = 0f;
+            var pu = Object.FindAnyObjectByType<Pursuit>();
+            bool stillOn = erN != null && pu != null && pu.Active;
+            Capture("99g_gulf_night");
+            Debug.Log($"[M2] {(stillOn && pu.Engaged ? "PASS" : "FAIL")} gulf night chase lasts: still running after 12 s {stillOn}, a patrol on your tail {(pu != null && pu.Engaged)}, patrols {(pu != null ? pu.PatrolCount : -1)}");
+            if (erN != null) { var finN = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); finN.Invoke(erN, new object[] { 0L }); yield return new WaitForSecondsRealtime(2f); var resN = Object.FindAnyObjectByType<ResultsScreen>(); if (resN != null) Object.Destroy(resN.gameObject); }
+            flow.ShowTitle();
+            yield return new WaitForSeconds(1f);
             PreviewHooks.Active = false;
         }
 

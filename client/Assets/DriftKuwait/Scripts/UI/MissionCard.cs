@@ -35,7 +35,7 @@ namespace DriftKuwait
                 // the street: the whole move list, name and how, before the first metre
                 var lt = UIKit.Label(tr, "ListT", "الحركات .. وكيف تسويها", 40, new Color(0.55f, 0.9f, 1f), TextAnchor.MiddleCenter, UIKit.Black);
                 UIKit.Place(lt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -222f), new Vector2(1120f, 56f));
-                MoveList.Rows(tr, -282f, 1080f, 66f, 44, 40);
+                MoveList.Rows(tr, -282f, 1160f, 70f, 44, 40);
             }
             else if (!string.IsNullOrEmpty(ev.howAr))
             {

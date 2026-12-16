@@ -45,7 +45,7 @@ namespace DriftKuwait
         float calloutTimer, dialogTimer, shownTotal;
         RawImage minimap;
         RectTransform minimapRoot, locRoot;
-        GameObject moveListRoot, moveListBody; Text[] moveNames; int seenLanded; float moveFlash; int flashMove = -1;
+        GameObject moveListRoot; int seenLanded; float moveFlash;
         RectTransform mapArrow;
         Camera mapCam;
         public static float MapYaw;   // the minimap's heading (degrees): what is "up" on the map
@@ -414,51 +414,49 @@ namespace DriftKuwait
             Sfx.Play("ui_click", 1f);
         }
 
-        /// The street's move list, bottom left where the minimap sits (a straight street needs no map). Open at the start;
-        /// tap the header to fold it. The move just landed lights up.
+        /// The street's move hint: no list over the road. A small card under the mission panel shows the next move to try
+        /// as pictures (handbrake + circle = تعقيد), with its name; the full list is a tap away (i), with the game paused.
         void UpdateMoveList()
         {
             bool on = Moves != null;
             if (on && moveListRoot == null) BuildMoveList();
-            if (moveListRoot != null && moveListRoot.activeSelf != on)
-            {
-                moveListRoot.SetActive(on);
-                if (minimapRoot != null) minimapRoot.gameObject.SetActive(!on);
-                if (locRoot != null) locRoot.gameObject.SetActive(!on);
-                if (on) { moveListBody.SetActive(true); seenLanded = Moves.Landed; }
-            }
+            if (moveListRoot != null && moveListRoot.activeSelf != on) { moveListRoot.SetActive(on); if (on) { seenLanded = Moves.Landed; hintMove = -2; } }
             if (!on) return;
-            if (Moves.Landed != seenLanded)
+            // the next move: the first in the list not yet in this combo
+            int want = (int)TafheetMoves.Move.Slide;
+            foreach (var m in TafheetMoves.ListOrder)
+                if (!Moves.Recent.Contains(TafheetMoves.NameAr[(int)m])) { want = (int)m; break; }
+            if (Moves.Landed != seenLanded) { seenLanded = Moves.Landed; moveFlash = 0.9f; }
+            if (want != hintMove)
             {
-                seenLanded = Moves.Landed;
-                flashMove = Moves.Recent.Count > 0 ? System.Array.IndexOf(TafheetMoves.NameAr, Moves.Recent[0]) : -1;
-                moveFlash = 1.2f;
+                hintMove = want;
+                foreach (Transform c in hintGlyphs) Destroy(c.gameObject);
+                GestureIcons.Row(hintGlyphs, GestureIcons.ForMove((TafheetMoves.Move)want), 92f, 6f);
+                hintName.text = UIKit.Ar("جرّب: " + TafheetMoves.NameAr[want]);
             }
             moveFlash -= Time.unscaledDeltaTime;
-            for (int i = 0; i < moveNames.Length; i++)
-                if (moveNames[i] != null) moveNames[i].color = i == flashMove && moveFlash > 0f ? Color.white : UIKit.Gold;
+            hintPanel.color = moveFlash > 0f ? new Color(0.85f, 0.62f, 0.12f, 0.85f) : new Color(0.035f, 0.06f, 0.11f, 0.7f);
         }
+
+        int hintMove = -2; RectTransform hintGlyphs; Text hintName; Image hintPanel;
 
         void BuildMoveList()
         {
             var safe = (RectTransform)minimapRoot.parent;
-            var root = UIKit.Rect(safe, "MoveList");
-            moveListRoot = root.gameObject;
-            // buttons layout: just above the steer buttons; wheel layout: above the wheel (rows a little tighter)
-            bool wheelUp = GameSettings.Layout == GameSettings.Controls.Wheel;
-            float rowH = wheelUp ? 54f : 66f;
-            UIKit.Place(root, new Vector2(0f, 0f), new Vector2(34f, wheelUp ? 430f : 236f), new Vector2(640f, 70f + 16f + rowH * 6f));
-            var head = UIKit.Button(root, "Head", new Color(0.035f, 0.06f, 0.11f, 0.8f), () => moveListBody.SetActive(!moveListBody.activeSelf), "hud/panel");
-            UIKit.Place((RectTransform)head.transform, new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(640f, 66f));
-            UIKit.Outline(head.transform, UIKit.Gold);
-            var ht = UIKit.Label(head.transform, "T", "الحركات  (اضغط تخفيها / تطلعها)", 36, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Black);
-            UIKit.Stretch(ht.rectTransform);
-            var body = UIKit.Panel(root, "Body", new Color(0.035f, 0.06f, 0.11f, 0.62f), "hud/panel");
-            moveListBody = body.gameObject;
-            body.raycastTarget = false;
-            UIKit.Place(body.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -70f), new Vector2(640f, 16f + rowH * 6f));
-            moveNames = MoveList.Rows(body.transform, -8f, 610f, rowH, 38, 36);
-            moveListRoot.SetActive(false);   // UpdateMoveList switches it on (and the minimap off)
+            var p = UIKit.Panel(safe, "MoveHint", new Color(0.035f, 0.06f, 0.11f, 0.7f), "hud/panel");
+            hintPanel = p;
+            moveListRoot = p.gameObject;
+            UIKit.Place(p.rectTransform, new Vector2(0f, 1f), new Vector2(156f, -226f), new Vector2(560f, 128f));   // the condition box's spot
+            hintGlyphs = UIKit.Rect(p.transform, "Glyphs");
+            UIKit.Place(hintGlyphs, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(270f, 100f));
+            hintName = UIKit.Label(p.transform, "Name", "", 40, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Black);
+            UIKit.Place(hintName.rectTransform, new Vector2(1f, 0.5f), new Vector2(-86f, 0f), new Vector2(200f, 100f));
+            UIKit.Fit(hintName, 36, 40);
+            var info = UIKit.Button(p.transform, "Info", new Color(1f, 1f, 1f, 0.14f), () => StartCoroutine(MoveList.Popup()), "hud/panel");
+            UIKit.Place((RectTransform)info.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(66f, 66f));
+            var it = UIKit.Label(info.transform, "T", "i", 44, Color.white, TextAnchor.MiddleCenter, UIKit.Black, false);
+            UIKit.Stretch(it.rectTransform);
+            moveListRoot.SetActive(false);
         }
 
         void UpdateCondition()

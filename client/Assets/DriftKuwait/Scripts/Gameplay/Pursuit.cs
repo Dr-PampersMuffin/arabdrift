@@ -22,6 +22,10 @@ namespace DriftKuwait
         public void ForceStart() { if (!active) { cooldown = 0f; StartCoroutine(Begin()); } }
         float heatPoints, escapeTimer, bustTimer, cooldown = 25f, radioCooldown, roadblockT;
         bool active;
+        /// A patrol has actually been on your tail this chase. Until then there is nothing to escape from
+        /// (build 36: on the Gulf road the patrol spawned far off and the chase 'ended' after 5 seconds).
+        bool engaged; float lonely;
+        public bool Engaged => engaged;
 
         // ---- Police missions: difficulty, escalation and roadblocks
         /// 0 easy, 1 normal, 2 hard: how many patrols can join, how hard they drive, how quickly a stop is a bust,
@@ -109,7 +113,16 @@ namespace DriftKuwait
             }
 
             int d = Mathf.Clamp(difficulty, 0, 2);
-            if (nearest > LoseDistBy[d]) escapeTimer += dt; else escapeTimer = Mathf.Max(0f, escapeTimer - dt * 0.5f);
+            if (nearest < LoseDistBy[d] * 0.7f) engaged = true;
+            if (!engaged)
+            {
+                // no patrol near yet: bring one in behind you on this road rather than calling it an escape
+                lonely += dt;
+                if (lonely > 3f) { lonely = 0f; foreach (var p in patrols) if (p.go != null) Destroy(p.go); patrols.Clear(); Spawn(-1); }
+                escapeTimer = 0f;
+            }
+            else if (nearest > LoseDistBy[d] && hud.PursuitTime > 20f) escapeTimer += dt;
+            else escapeTimer = Mathf.Max(0f, escapeTimer - dt * 0.5f);
             if (nearest < 7f && player.SpeedKmh < 12f) bustTimer += dt; else bustTimer = 0f;
 
             if (radioCooldown <= 0f && nearest < 40f)
@@ -126,6 +139,7 @@ namespace DriftKuwait
         IEnumerator Begin()
         {
             active = true;
+            engaged = false; lonely = 0f; escapeTimer = 0f;
             heatPoints = 0f;
             hud.PursuitTime = 0f;
             Sfx.Music("mus_pursuit", 1f);
@@ -139,7 +153,11 @@ namespace DriftKuwait
         void Spawn(int side)
         {
             // Behind the player, on the ground, facing the player.
-            Vector3 pos = RoadPointBehind(55f + patrols.Count * 15f) + Vector3.up * 3f;
+            float back = 55f + patrols.Count * 15f;
+            Vector3 pos = RoadPointBehind(back);
+            // the grid's road can be a Salwa street far from here (Gulf road, desert): then just behind the car
+            if (Vector3.Distance(pos, player.transform.position) > back + 30f) pos = player.transform.position - player.transform.forward * back;
+            pos += Vector3.up * 3f;
             if (Physics.Raycast(pos + Vector3.up * 20f, Vector3.down, out var hit, 60f, ~(1 << 2))) pos = hit.point + Vector3.up * 0.6f;
             var rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(player.transform.position - pos, Vector3.up));
             var go = CarFactory.Build("dawriya", pos, rot);
