@@ -1780,6 +1780,114 @@ namespace DriftKuwait.Preview
             PreviewHooks.Active = false;
         }
 
+        /// Weather and the director: rain (wet roads, grip, streaks, lens drops, spray), a storm's lightning, a dust storm,
+        /// snow; the four slow-motion shots with the world muffled; the sun's glint on the paint.
+        [UnityTest, Timeout(4500000)]
+        public IEnumerator M4Weather()
+        {
+            if (ReelCapture.On) yield break;
+            Directory.CreateDirectory(OutDir);
+            Beat.Start();
+            if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
+            var flow = GameFlow.I;
+            PreviewHooks.Active = true;
+            Time.timeScale = 1f; Time.captureDeltaTime = 0f;
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f; CarInput.TouchHandbrake = false;
+
+            // the street in the rain (its round is set to rain)
+            flow.StartEvent(Career.Get("salwa_street"));
+            yield return new WaitForSeconds(4f);
+            var er = Object.FindAnyObjectByType<EventRunner>();
+            var car = er.car;
+            var wx = WeatherSystem.I;
+            float grip = WeatherSystem.GripFor(car, null);
+            CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 0.6f;
+            yield return new WaitForSeconds(2.5f);
+            Capture("m4a_rain_night");
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            bool rainOk = wx != null && WeatherSystem.Now == WeatherSystem.State.Rain && WeatherSystem.Wetness > 0.7f && grip < 0.7f && wx.RainParticles > 200 && wx.LensDrops > 0 && wx.PuddleCount > 20;
+            Debug.Log($"[M4] {(rainOk ? "PASS" : "FAIL")} rain: state {WeatherSystem.Now}, wet {WeatherSystem.Wetness:F2}, player grip x{grip:F2}, rain particles {(wx != null ? wx.RainParticles : -1)}, lens drops {(wx != null ? wx.LensDrops : -1)}, puddles {(wx != null ? wx.PuddleCount : -1)}");
+
+            // the director's four shots, each in slow motion with the world muffled
+            var dc = Camera.main != null ? Camera.main.GetComponent<DriftCamera>() : null;
+            var muffle = Object.FindAnyObjectByType<AudioListener>();
+            string[] names = { "wheel", "orbit", "drone", "swing" };
+            var shotLog = new System.Text.StringBuilder(); bool shotsOk = dc != null;
+            for (int sh = 0; sh < 4 && dc != null; sh++)
+            {
+                car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 700f + sh * 80f), Quaternion.Euler(0f, 30f, 0f)); Physics.SyncTransforms();
+                car.Body.linearVelocity = new Vector3(0f, 0f, 70f / 3.6f); car.Body.angularVelocity = new Vector3(0f, 0.8f, 0f);
+                dc.Snap();
+                yield return new WaitForSecondsRealtime(0.4f);
+                dc.Laqta(sh);
+                yield return new WaitForSecondsRealtime(sh == 1 ? 0.9f : 0.6f);
+                float ts = Time.timeScale;
+                var lp = muffle != null ? muffle.GetComponent<AudioLowPassFilter>() : null;
+                float cut = lp != null ? lp.cutoffFrequency : 22000f;
+                Capture("m4b_shot_" + names[sh]);
+                bool ok = dc.InLaqta && dc.CurrentShot == (DriftCamera.Shot)sh && ts < 0.5f && cut < 6000f;
+                shotsOk &= ok;
+                shotLog.Append($"{names[sh]} slow x{ts:F2} muffled {cut:F0} Hz {(ok ? "ok" : "BAD")}; ");
+                for (int f = 0; f < 400 && dc.InLaqta; f++) yield return null;
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            Debug.Log($"[M4] {(shotsOk ? "PASS" : "FAIL")} director shots: {shotLog}time scale after {Time.timeScale:F2}");
+
+            // a big splash through a puddle: spray, water on the lens
+            int before = wx != null ? wx.LensDrops : 0;
+            if (wx != null) wx.BigSplash(90f);
+            yield return null; yield return null;
+            Capture("m4c_splash");
+            Debug.Log($"[M4] {(wx != null && wx.LensDrops > before ? "PASS" : "FAIL")} splash: lens drops {before} -> {(wx != null ? wx.LensDrops : -1)}");
+
+            // a storm: a lightning bolt on the horizon
+            if (wx != null) { wx.Set(WeatherSystem.State.Storm, true); wx.allowLightning = true; wx.Strike(); }
+            bool bolt = false;
+            for (int f = 0; f < 30 && !bolt; f++) { yield return null; bolt = wx != null && wx.BoltShown; }
+            Capture("m4d_storm_lightning");
+            Debug.Log($"[M4] {(bolt ? "PASS" : "FAIL")} storm: lightning bolt shown {bolt}, state {WeatherSystem.Now}");
+
+            // a dust storm and snow
+            if (wx != null) wx.Set(WeatherSystem.State.Dust, true);
+            yield return new WaitForSeconds(2f);
+            Capture("m4e_dust");
+            float fogDust = RenderSettings.fogDensity;
+            WeatherSystem.AllowSnow = true;
+            if (wx != null) wx.Set(WeatherSystem.State.Snow, true);
+            yield return new WaitForSeconds(2f);
+            Capture("m4f_snow");
+            WeatherSystem.AllowSnow = false;
+            Debug.Log($"[M4] {(fogDust > 0.012f && WeatherSystem.Snow > 0.5f ? "PASS" : "FAIL")} dust fog {fogDust:F4}, snow {WeatherSystem.Snow:F2}");
+            { var fin = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); fin.Invoke(er, new object[] { 0L }); }
+            yield return new WaitForSecondsRealtime(2.5f);
+            { var res = Object.FindAnyObjectByType<ResultsScreen>(); if (res != null) Object.Destroy(res.gameObject); flow.ShowTitle(); yield return new WaitForSeconds(1f); }
+
+            // the sun's glint on the paint, in the day, in slow motion
+            flow.StartEvent(Career.Get("salwa_dallah"));
+            yield return new WaitForSeconds(4f);
+            er = Object.FindAnyObjectByType<EventRunner>(); car = er.car;
+            if (WeatherSystem.I != null) WeatherSystem.I.Set(WeatherSystem.State.Clear, true);
+            dc = Camera.main != null ? Camera.main.GetComponent<DriftCamera>() : null;
+            var glint = car.GetComponent<CarGlint>();
+            float best = 0f; bool seen = false;
+            CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 1f;
+            yield return new WaitForSeconds(1f);
+            if (dc != null) dc.Laqta(1);
+            for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
+            {
+                if (glint != null && glint.Visible) { seen = true; if (glint.Strength > best) { best = glint.Strength; } }
+                yield return null;
+            }
+            Capture("m4g_glint_slowmo");
+            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            Debug.Log($"[M4] {(glint != null && seen ? "PASS" : "FAIL")} sun glint: component {glint != null}, seen in slow motion {seen}, strongest {best:F2}");
+            { var fin = typeof(EventRunner).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); fin.Invoke(er, new object[] { 0L }); }
+            yield return new WaitForSecondsRealtime(2.5f);
+            { var res = Object.FindAnyObjectByType<ResultsScreen>(); if (res != null) Object.Destroy(res.gameObject); flow.ShowTitle(); yield return new WaitForSeconds(1f); }
+            Time.timeScale = 1f;
+            PreviewHooks.Active = false;
+        }
+
         /// Every 30 real seconds: time scale, frame rate, physics step and the last screenshot (tells a hang from a crawl).
         class Beat : MonoBehaviour
         {

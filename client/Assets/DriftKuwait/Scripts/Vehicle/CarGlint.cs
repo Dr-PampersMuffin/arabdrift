@@ -90,6 +90,8 @@ namespace DriftKuwait
         }
 
         float lastGlow;
+        public bool Visible => star != null && star.gameObject.activeSelf;
+        public float Strength => shown;
         static bool best_ok(Vector3 p) => p != Vector3.zero;
 
         static Texture2D StarTex()

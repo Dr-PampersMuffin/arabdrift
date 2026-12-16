@@ -356,6 +356,13 @@ namespace DriftKuwait
                 RenderSettings.skybox = cloud > 0.5f ? overcastSky : baseSkybox;
         }
 
+        /// A lightning strike now (tests; the storm makes its own).
+        public void Strike() { thunderT = 0f; storm = 1f; }
+        public int LensDrops => lens != null ? lens.Live : 0;
+        public int RainParticles => rainPs != null ? rainPs.particleCount : 0;
+        public bool BoltShown => bolt != null && bolt.enabled;
+        public int PuddleCount => puddles.Count;
+
         void Lightning(float udt)
         {
             flashT = Mathf.MoveTowards(flashT, 0f, udt * 6f);
@@ -525,6 +532,7 @@ namespace DriftKuwait
         {
             class Drop { public RectTransform rt; public Image img; public float life, age, run; }
             readonly List<Drop> drops = new List<Drop>();
+            public int Live { get { int n = 0; foreach (var d in drops) if (d.age < d.life) n++; return n; } }
             Sprite drop, speck;
             RectTransform root;
             float acc;
