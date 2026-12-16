@@ -36,6 +36,8 @@ namespace DriftKuwait
         }
 
         public static bool Open { get; private set; }
+        /// Tests: keep the pop-up up until released (CI frames can be slower than the auto-close).
+        public static bool HoldForTest;
 
         /// The full list over the game, paused, until the player taps تمام.
         public static IEnumerator Popup()
@@ -58,7 +60,7 @@ namespace DriftKuwait
             var bt = UIKit.Label(b.transform, "T", "تمام", 48, new Color(0.12f, 0.08f, 0.03f), TextAnchor.MiddleCenter, UIKit.Black);
             UIKit.Stretch(bt.rectTransform);
             float tt = 0f;
-            while (!done) { tt += Time.unscaledDeltaTime; if (PreviewHooks.Active && tt > 0.6f) done = true; yield return null; }
+            while (!done) { tt += Time.unscaledDeltaTime; if (PreviewHooks.Active && tt > 0.6f && !HoldForTest) done = true; yield return null; }
             Sfx.Play("ui_click", 1f);
             Object.Destroy(c.gameObject);
             Time.timeScale = was > 0f ? was : 1f;

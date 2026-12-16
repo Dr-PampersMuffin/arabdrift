@@ -1558,23 +1558,28 @@ namespace DriftKuwait.Preview
             // a beginner's run: no tricks, just a slide held. It must score (build 36 gave 0 for this), and the move list must be up
             var mvS = car.GetComponent<TafheetMoves>();
             long before = mvS != null ? mvS.Total + (long)mvS.Pending : -1;
-            car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 620f), Quaternion.identity); Physics.SyncTransforms();
-            car.Body.linearVelocity = new Vector3(0f, 0f, 80f / 3.6f); car.Body.angularVelocity = Vector3.zero;
-            CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
-            yield return new WaitForSeconds(0.3f);
-            CarInput.TouchHandbrake = false; CarInput.TouchSteer = 0.5f;
+            // a held slide in the middle of the street: travelling north at 60 with the nose 35 degrees off, for 2 s
+            car.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 620f), Quaternion.Euler(0f, 35f, 0f)); Physics.SyncTransforms();
             float maxSlipS = 0f;
-            for (float t = 0f; t < 2.5f; t += Time.deltaTime) { if (mvS != null) maxSlipS = Mathf.Max(maxSlipS, Mathf.Abs(mvS.Slip)); yield return null; }
+            for (float t = 0f; t < 2f; t += Time.fixedDeltaTime)
+            {
+                car.Body.linearVelocity = new Vector3(0f, car.Body.linearVelocity.y, 60f / 3.6f); car.Body.angularVelocity = Vector3.zero;
+                car.Body.rotation = Quaternion.Euler(0f, 35f, 0f);
+                if (mvS != null) maxSlipS = Mathf.Max(maxSlipS, Mathf.Abs(mvS.Slip));
+                yield return new WaitForFixedUpdate();
+            }
             Capture("99e_movelist");
             long after = mvS != null ? mvS.Total + (long)mvS.Pending : -1;
             CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
             Transform ml = null;
             if (hud != null) foreach (var tr in hud.GetComponentsInChildren<Transform>(true)) if (tr.name == "MoveHint") ml = tr;
             // the full list, paused, from the (i) button
+            MoveList.HoldForTest = true;
             hud.StartCoroutine(MoveList.Popup());
             yield return null; yield return null;
             Capture("99f_movelist_popup");
-            bool paused = Time.timeScale == 0f;
+            bool paused = Time.timeScale == 0f && MoveList.Open;
+            MoveList.HoldForTest = false;
             for (int f = 0; f < 120 && MoveList.Open; f++) yield return null;
             Debug.Log($"[M2] {(paused && !MoveList.Open && Time.timeScale == 1f ? "PASS" : "FAIL")} move list pop-up: paused {paused}, closed {!MoveList.Open}, time scale after {Time.timeScale}");
             bool listUp = ml != null && ml.gameObject.activeInHierarchy;
