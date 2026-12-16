@@ -74,9 +74,10 @@ namespace DriftKuwait
         public float Slip { get; private set; }
         public float Spin => spin;
 
-        void Update()
+        // On the physics clock: a slow frame (a phone heating up, a CI renderer) can't skip half a spin between samples
+        void FixedUpdate()
         {
-            float dt = Time.deltaTime;
+            float dt = Time.fixedDeltaTime;
             if (dt <= 0f || rb == null) return;
             Vector3 v = rb.linearVelocity; v.y = 0f;
             float kmh = v.magnitude * 3.6f;

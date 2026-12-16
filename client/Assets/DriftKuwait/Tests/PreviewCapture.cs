@@ -1647,13 +1647,26 @@ namespace DriftKuwait.Preview
                 flow.ShowTitle();
                 yield return new WaitForSeconds(1f);
             }
+            IEnumerator HeldSlide(DriftCarController c, Vector3 at, float headingDeg, float kmh, float secs)
+            {
+                var b = c.Body;
+                Quaternion nose = Quaternion.Euler(0f, headingDeg + 35f, 0f);
+                Vector3 v = Quaternion.Euler(0f, headingDeg, 0f) * Vector3.forward * (kmh / 3.6f);
+                c.transform.SetPositionAndRotation(at + Vector3.up * 0.6f, nose); Physics.SyncTransforms();
+                var dc = Camera.main != null ? Camera.main.GetComponent<DriftCamera>() : null; if (dc != null) dc.Snap();
+                for (float t = 0f; t < secs; t += Time.fixedDeltaTime)
+                {
+                    b.linearVelocity = new Vector3(v.x, b.linearVelocity.y, v.z); b.angularVelocity = Vector3.zero; b.rotation = nose;
+                    yield return new WaitForFixedUpdate();
+                }
+            }
             int KerbCount() { int k = 0; foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (tr.name == "Kerb") k++; return k; }
 
             // 1. ليلة الأبراج: the ring under the Towers at night
             var crowd0 = Object.FindAnyObjectByType<CrowdSystem>();
             flow.StartEvent(Career.Get("kc_towers"));
             yield return new WaitForSeconds(4f);
-            var car = Object.FindAnyObjectByType<DriftCarController>();
+            var car = Runner().car;
             var crowd = Object.FindAnyObjectByType<CrowdSystem>();
             int groups0 = crowd != null ? crowd.Groups : -1, kerbs = KerbCount();
             Capture("m3a_towers_start");
@@ -1665,6 +1678,7 @@ namespace DriftKuwait.Preview
             yield return new WaitForSeconds(1.5f);
             Capture("m3b_towers_drift");
             CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            yield return HeldSlide(car, Career.Get("kc_towers").zone + new Vector3(-12f, 0f, 0f), 0f, 55f, 1.8f);
             var mvT = car != null ? car.GetComponent<TafheetMoves>() : null;
             long ptsT = mvT != null ? mvT.Total + (long)mvT.Pending : -1;
             Vector3 dT = car.transform.position - Career.Get("kc_towers").zone; dT.y = 0f;
@@ -1676,13 +1690,14 @@ namespace DriftKuwait.Preview
             flow.StartEvent(Career.Get("rq_ring"));
             yield return new WaitForSeconds(4f);
             crowd = Object.FindAnyObjectByType<CrowdSystem>();
-            car = Object.FindAnyObjectByType<DriftCarController>();
+            car = Runner().car;
             CarInput.TouchThrottle = 1f; CarInput.TouchSteer = -1f;
             yield return new WaitForSeconds(1.2f);
             CarInput.TouchHandbrake = true; yield return new WaitForSeconds(1.2f); CarInput.TouchHandbrake = false;
             yield return new WaitForSeconds(1f);
             Capture("m3c_sand_ring");
             CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
+            yield return HeldSlide(car, Career.Get("rq_ring").zone + new Vector3(-14f, 0f, 0f), 0f, 55f, 1.8f);
             var mvR = car.GetComponent<TafheetMoves>();
             bool ringOk = crowd != null && crowd.Groups >= 8 && crowd.Parked >= 3 && mvR != null && (mvR.Total + mvR.Pending) > 0 && car.transform.position.y > -1f;
             Debug.Log($"[M3] {(ringOk ? "PASS" : "FAIL")} sand ring: crowd groups {(crowd != null ? crowd.Groups : -1)}, parked {(crowd != null ? crowd.Parked : -1)}, points {(mvR != null ? mvR.Total + (long)mvR.Pending : -1)}, car y {car.transform.position.y:F1}");
@@ -1718,25 +1733,20 @@ namespace DriftKuwait.Preview
             flow.StartEvent(Career.Get("rq_finale"));
             yield return new WaitForSeconds(4.5f);
             var er5 = Runner();
-            car = Object.FindAnyObjectByType<DriftCarController>();
+            car = er5.car;   // not FindAnyObjectByType: the rivals are cars too
             var rb = car.Body;
             int nGates = er5 != null ? er5.FinaleGateCount : -1, nBal = er5 != null ? er5.FinaleBalloonCount : -1;
             Capture("m3f_finale_start");
             // gate 1 (drift): arrive at speed and slide through it
             Vector3 g1 = er5.FinaleGatePos(0);
-            car.transform.SetPositionAndRotation(g1 + new Vector3(0f, 0.6f, 30f), Quaternion.Euler(0f, 180f, 0f)); Physics.SyncTransforms();
-            rb.linearVelocity = new Vector3(0f, 0f, -90f / 3.6f); rb.angularVelocity = Vector3.zero;
-            CarInput.TouchThrottle = 1f; CarInput.TouchSteer = 1f; CarInput.TouchHandbrake = true;
-            yield return new WaitForSeconds(0.4f);
-            CarInput.TouchHandbrake = false; CarInput.TouchSteer = -0.5f;
-            yield return new WaitForSeconds(1.6f);
+            yield return HeldSlide(car, g1 + new Vector3(0f, 0f, 14f), 180f, 60f, 1.2f);   // sliding south through the gate
             Capture("m3g_finale_gate");
-            CarInput.TouchThrottle = 0f; CarInput.TouchSteer = 0f;
             int g1Landed = er5.FinaleGatesLanded;
             // a balloon: a tap's ray from the camera straight at it
             Vector3 bp = er5.FinaleBalloonPos(0);
             car.transform.SetPositionAndRotation(bp + new Vector3(0f, -bp.y + 0.6f, 30f), Quaternion.Euler(0f, 180f, 0f)); Physics.SyncTransforms();
             rb.linearVelocity = Vector3.zero;
+            { var dc = Camera.main != null ? Camera.main.GetComponent<DriftCamera>() : null; if (dc != null) dc.Snap(); }
             yield return new WaitForSeconds(1f);
             Capture("m3h_finale_balloon");
             var cam = Camera.main;
@@ -1746,6 +1756,7 @@ namespace DriftKuwait.Preview
             Vector3 last = route[route.Count - 2];
             car.transform.SetPositionAndRotation(last + Vector3.up * 0.6f, Quaternion.Euler(0f, 180f, 0f)); Physics.SyncTransforms();
             rb.linearVelocity = new Vector3(0f, 0f, -20f / 3.6f);
+            { var dc = Camera.main != null ? Camera.main.GetComponent<DriftCamera>() : null; if (dc != null) dc.Snap(); }
             yield return new WaitForSeconds(3f);
             bool finishedAtCamp = Object.FindAnyObjectByType<ResultsScreen>() != null;
             Capture("m3i_finale_results");

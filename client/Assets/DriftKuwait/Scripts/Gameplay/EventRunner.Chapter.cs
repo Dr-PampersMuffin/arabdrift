@@ -100,7 +100,7 @@ namespace DriftKuwait
 
             int avenueN = Mathf.CeilToInt((car.transform.position.z + 400f) / 6f);
             int desertN = DesertBuilder.Route.Count;
-            AddGate(GateKind.Drift, Mathf.Clamp(avenueN / 2 + 6, 4, avenueN - 2), 9f);              // the avenue
+            AddGate(GateKind.Drift, Mathf.Clamp(avenueN / 2 + 6, 4, avenueN - 2), 12f);              // the avenue
             AddGate(GateKind.Spin, avenueN + Mathf.RoundToInt(desertN * 0.14f), 20f);                // a 360 on the straight
             AddGate(GateKind.Hold, avenueN + Mathf.RoundToInt(desertN * 0.62f), 10f);                // the long bend: hold the slide
             // balloons on the dunes beside the road, between the 360 and the patrol
@@ -165,7 +165,7 @@ namespace DriftKuwait
             return go;
         }
 
-        string GateName(GateKind k) => k == GateKind.Spin ? "تعقيد بالدائرة" : k == GateKind.Hold ? "حركة الموت بالمنعطف" : "تفحيط من البوابة";
+        string GateName(GateKind k) => k == GateKind.Spin ? "دائرة التعقيد" : k == GateKind.Hold ? "منعطف الموت" : "بوابة تفحيط";
 
         void FinaleUpdate()
         {
@@ -185,7 +185,7 @@ namespace DriftKuwait
                 Vector3 gp = finRoute[next.idx];
                 float d = Vector3.Distance(new Vector3(cp.x, 0f, cp.z), new Vector3(gp.x, 0f, gp.z));
                 hud.ExternalHint(next.kind == GateKind.Spin ? GestureIcons.ForMove(TafheetMoves.Move.Tageed) : next.kind == GateKind.Hold ? GestureIcons.ForMove(TafheetMoves.Move.Death) : GestureIcons.ForMove(TafheetMoves.Move.Slide),
-                    GateName(next.kind) + "  " + UIKit.Num((long)d) + " م");
+                    GateName(next.kind) + " · " + UIKit.Num((long)d) + " م");
                 car.TafheetMode = next.kind == GateKind.Spin && d < next.radius + 25f;   // let it spin round at the circle
                 if (d < next.radius)
                 {
