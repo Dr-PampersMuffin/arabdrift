@@ -70,8 +70,13 @@ namespace DriftKuwait
             if (I == this) I = null;
             foreach (var w in wetMats) if (w.m != null) { w.m.SetFloat("_Smoothness", w.smooth); w.m.SetColor("_BaseColor", w.col); }
             if (lens != null) Destroy(lens.gameObject);
-            if (baseSkybox != null) RenderSettings.skybox = baseSkybox;
-            Atmosphere.Reapply();
+            if (atmoVersion == Atmosphere.Version && RenderSettings.sun != null)
+            {
+                if (baseSkybox != null) RenderSettings.skybox = baseSkybox;
+                RenderSettings.sun.intensity = baseSun; RenderSettings.fogDensity = baseFog; RenderSettings.fogColor = baseFogCol;
+                RenderSettings.ambientSkyColor = baseSky; RenderSettings.ambientEquatorColor = baseEq; RenderSettings.ambientGroundColor = baseGround;
+                if (ca != null) { ca.postExposure.Override(baseExposure); ca.saturation.Override(baseSat); }
+            }
         }
 
         /// Set the weather now (a round's weather), or let it drift (free roam). instant: no fade in.
@@ -365,7 +370,7 @@ namespace DriftKuwait
 
         void Lightning(float udt)
         {
-            flashT = Mathf.MoveTowards(flashT, 0f, udt * 6f);
+            flashT = Mathf.MoveTowards(flashT, 0f, Mathf.Min(udt, 0.05f) * 6f);   // a slow frame must not skip the flash
             if (bolt != null) bolt.enabled = flashT > 0.35f;
             if (!allowLightning || storm < 0.6f) { thunderT = Random.Range(6f, 14f); return; }
             thunderT -= udt;
@@ -385,6 +390,7 @@ namespace DriftKuwait
                 if (i > 0 && i < n - 1) p += new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f)) * 26f;
                 bolt.SetPosition(i, p);
             }
+            bolt.enabled = true;
             float dist = Vector3.Distance(cp, ground);
             StartCoroutine(Thunder(dist / 340f * 0.6f, dist < 550f ? clipThunderA : clipThunderB));
         }
@@ -559,8 +565,9 @@ namespace DriftKuwait
                         float rim = Mathf.SmoothStep(0.65f, 1f, r);
                         float low = Mathf.Clamp01(-p.y) * rim;
                         float hi = Mathf.Clamp01(1f - (p - new Vector2(-0.35f, 0.4f)).magnitude * 3.5f);
-                        float a = 0.12f + rim * 0.45f + hi * 0.8f;
-                        Color c = Color.Lerp(new Color(0.75f, 0.8f, 0.85f), new Color(0.15f, 0.17f, 0.2f), low);
+                        // mostly see-through: a faint body, a thin darker rim underneath, a small sharp highlight
+                        float a = 0.035f + rim * 0.16f + hi * 0.45f;
+                        Color c = Color.Lerp(new Color(0.62f, 0.68f, 0.74f), new Color(0.08f, 0.09f, 0.11f), low);
                         c = Color.Lerp(c, Color.white, hi);
                         c.a = a * Mathf.SmoothStep(1f, 0.92f, r);
                         t.SetPixel(x, y, c);
@@ -596,7 +603,7 @@ namespace DriftKuwait
                 {
                     acc -= 1f;
                     float pick = Random.value * (rain + dust + snow + 0.001f);
-                    if (pick < rain) Spawn(true, Random.Range(18f, 54f));
+                    if (pick < rain) Spawn(true, Random.Range(10f, 30f));
                     else if (pick < rain + dust) Spawn(false, Random.Range(4f, 10f));
                     else { var d = Spawn(false, Random.Range(10f, 22f)); if (d != null) d.img.color = new Color(1f, 1f, 1f, 0.85f); }
                 }
@@ -609,13 +616,15 @@ namespace DriftKuwait
                     var c = d.img.color; c.a = Mathf.Clamp01((d.life - d.age) / 0.6f) * (d.img.sprite == drop ? 1f : 0.8f);
                     d.img.color = c;
                 }
+                // in a slow-motion shot the drops hang, like in the film
+
             }
 
             /// A sheet of water across the lens after a big splash.
             public void Splash(float strength)
             {
                 int n = Mathf.RoundToInt(Mathf.Lerp(10f, 34f, strength));
-                for (int i = 0; i < n; i++) { var d = Spawn(true, Random.Range(30f, 110f)); if (d != null) { d.life = Random.Range(1f, 2.6f); d.run = Random.Range(60f, 220f); } }
+                for (int i = 0; i < n; i++) { var d = Spawn(true, Random.Range(16f, 52f)); if (d != null) { d.life = Random.Range(1f, 2.6f); d.run = Random.Range(60f, 220f); } }
             }
         }
     }

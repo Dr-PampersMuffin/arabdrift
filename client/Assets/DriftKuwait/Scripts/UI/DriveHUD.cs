@@ -77,6 +77,18 @@ namespace DriftKuwait
             h.BuildCondition(safe);
             scorer.OnCallout += h.Ticker;   // small, under the score: never over the road
             DriftCamera.OnLaqta += h.LaqtaPop;
+            // the director's cut: in a slow-motion shot the HUD fades out (the controls still work) and black
+            // letterbox bars slide in, like a film
+            h.hudGroup = canvas.gameObject.AddComponent<CanvasGroup>();
+            var bars = UIKit.MakeCanvas("DK_Letterbox", 21);
+            bars.transform.SetParent(canvas.transform.parent, false);
+            h.barsRoot = bars.gameObject;
+            h.barTop = UIKit.Img(bars.transform, "Top", null, Color.black).rectTransform;
+            h.barBot = UIKit.Img(bars.transform, "Bottom", null, Color.black).rectTransform;
+            foreach (var b in new[] { h.barTop, h.barBot }) { b.GetComponent<Image>().raycastTarget = false; }
+            h.barTop.anchorMin = new Vector2(0f, 1f); h.barTop.anchorMax = new Vector2(1f, 1f); h.barTop.pivot = new Vector2(0.5f, 1f);
+            h.barBot.anchorMin = new Vector2(0f, 0f); h.barBot.anchorMax = new Vector2(1f, 0f); h.barBot.pivot = new Vector2(0.5f, 0f);
+            h.barTop.sizeDelta = h.barBot.sizeDelta = Vector2.zero;
             return h;
         }
 
@@ -619,7 +631,17 @@ namespace DriftKuwait
             if (dialogTimer > 0f) { dialogTimer -= Time.deltaTime; if (dialogTimer <= 0f) { dialogRoot.SetActive(false); Sfx.MusicDuck = 1f; } }
         }
 
-        void LaqtaPop() { Pop("لقطة!", UIKit.Gold); Sfx.Play("ui_whoosh", 0.9f); }
+        void LaqtaPop() { }   // the slow-motion shot speaks for itself: no word over it (its sound comes from the camera)
+
+        CanvasGroup hudGroup; RectTransform barTop, barBot; GameObject barsRoot; float cine;
+        void Cine()
+        {
+            if (hudGroup == null) return;
+            cine = Mathf.MoveTowards(cine, cam != null && cam.InLaqta ? 1f : 0f, Time.unscaledDeltaTime * 4f);
+            hudGroup.alpha = 1f - cine;
+            float h = Mathf.SmoothStep(0f, 1f, cine) * 130f;
+            barTop.sizeDelta = barBot.sizeDelta = new Vector2(0f, h);
+        }
 
         void UpdateStars()
         {
@@ -647,6 +669,7 @@ namespace DriftKuwait
 
         void LateUpdate()
         {
+            Cine();
             UpdateCondition();
             if (car == null || mapCam == null) return;
             var p = car.transform.position;
@@ -767,6 +790,7 @@ namespace DriftKuwait
         void OnDestroy()
         {
             DriftCamera.OnLaqta -= LaqtaPop;
+            if (barsRoot != null) Destroy(barsRoot);
             if (scorer != null) scorer.OnCallout -= Ticker;
             if (mapCam != null) Destroy(mapCam.gameObject);
             if (mapRT != null) mapRT.Release();

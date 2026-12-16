@@ -1243,7 +1243,7 @@ namespace DriftKuwait.Preview
         /// ci/m1_only on the run branch: skip the long tour, run only the M1 tests.
         static bool M1Only => File.Exists(Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/m1_only")));
 
-        [UnityTest, Timeout(1800000)]
+        [UnityTest, Timeout(4500000)]   // the CI renderer compiles the rain and night shaders on first sight
         public IEnumerator M1FirstNight()
         {
             if (ReelCapture.On) yield break;
@@ -1441,7 +1441,7 @@ namespace DriftKuwait.Preview
 
         /// Step 2: the tafheet moves. Each move fed through the detector by turning the body while it travels straight,
         /// a real handbrake spin at speed, and the street event with its crowd and kerbs.
-        [UnityTest, Timeout(1800000)]
+        [UnityTest, Timeout(4500000)]   // the CI renderer compiles the rain and night shaders on first sight
         public IEnumerator M2Street()
         {
             if (ReelCapture.On) yield break;

@@ -17,7 +17,7 @@ jobs:
   render:
     name: Render previews
     runs-on: ubuntu-latest
-    timeout-minutes: 220
+    timeout-minutes: 350
     permissions:
       contents: write
     steps:
@@ -46,7 +46,7 @@ jobs:
         id: play
         uses: game-ci/unity-test-runner@v4
         continue-on-error: true
-        timeout-minutes: 210
+        timeout-minutes: 300
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

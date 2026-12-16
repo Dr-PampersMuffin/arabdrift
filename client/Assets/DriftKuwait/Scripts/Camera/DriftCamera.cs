@@ -118,7 +118,8 @@ namespace DriftKuwait
                 case Shot.Drone:
                 {
                     float a = (orbitFrom + 30f * u) * Mathf.Deg2Rad;
-                    at = t.position + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 3.5f + up * Mathf.Lerp(14f, 19f, u);
+                    float hgt = Atmosphere.IsNight ? Mathf.Lerp(7f, 10f, u) : Mathf.Lerp(13f, 18f, u);   // lower at night: the car's lights and the wet road
+                    at = t.position + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * (Atmosphere.IsNight ? 5f : 3.5f) + up * hgt;
                     look = t.position + travelDir * 2f;
                     break;
                 }
