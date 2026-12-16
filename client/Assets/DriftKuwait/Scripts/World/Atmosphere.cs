@@ -145,17 +145,20 @@ namespace DriftKuwait
                 case Preset.ClearDay:
                     // A clear spring afternoon: high white sun with crisp shadows, cool blue sky fill, light clean haze,
                     // neutral grade with a touch of contrast and saturation (no colour filter over the scene).
-                    sun.transform.rotation = Quaternion.Euler(46f, -38f, 0f);
-                    sun.color = new Color(1f, 0.97f, 0.92f);
-                    sun.intensity = 1.65f;
-                    RenderSettings.ambientSkyColor = new Color(0.46f, 0.55f, 0.74f);
-                    RenderSettings.ambientEquatorColor = new Color(0.58f, 0.58f, 0.56f);
-                    RenderSettings.ambientGroundColor = new Color(0.34f, 0.30f, 0.26f);
-                    // Kuwait daylight: a pale dusty haze that greys the distance (aerial perspective), natural colour, no pumped saturation
-                    RenderSettings.fogColor = new Color(0.80f, 0.82f, 0.83f);
-                    RenderSettings.fogDensity = 0.0008f;
-                    SetSky(new Color(0.55f, 0.6f, 0.68f), 1.0f, 1.3f, 0.04f);
-                    Grade(ca, -0.2f, 8f, -6f, new Color(1f, 0.99f, 0.97f));
+                    // A Gulf afternoon as a cinematographer would shoot it: the sun lower and warmer so walls, cars and
+                    // palms throw long shadows; a warm dusty haze in the distance; contrast in the image; a whisper of
+                    // teal in the shadows and amber in the highlights (the film look, kept subtle so it stays real).
+                    sun.transform.rotation = Quaternion.Euler(34f, -38f, 0f);
+                    sun.color = new Color(1f, 0.93f, 0.82f);
+                    sun.intensity = 1.9f;
+                    RenderSettings.ambientSkyColor = new Color(0.44f, 0.53f, 0.72f);
+                    RenderSettings.ambientEquatorColor = new Color(0.60f, 0.57f, 0.52f);
+                    RenderSettings.ambientGroundColor = new Color(0.38f, 0.31f, 0.24f);
+                    RenderSettings.fogColor = new Color(0.84f, 0.80f, 0.74f);
+                    RenderSettings.fogDensity = 0.0010f;
+                    SetSky(new Color(0.52f, 0.6f, 0.72f), 1.05f, 1.3f, 0.04f);
+                    Grade(ca, -0.12f, 16f, 6f, new Color(1f, 0.985f, 0.96f));
+                    Tone(new Color(0.46f, 0.51f, 0.55f), new Color(0.57f, 0.52f, 0.46f));
                     break;
                 case Preset.GoldenHour:
                     // Real late-afternoon light: a warm low sun, but cool blue-grey sky fill in the shadows, and a
@@ -210,7 +213,7 @@ namespace DriftKuwait
                     Grade(ca, 0.3f, 18f, -8f, new Color(1f, 0.90f, 0.80f));
                     break;
             }
-            if (p != Preset.GoldenHour) Tone(new Color(0.5f, 0.5f, 0.5f), new Color(0.5f, 0.5f, 0.5f));
+            if (p != Preset.GoldenHour && p != Preset.ClearDay) Tone(new Color(0.5f, 0.5f, 0.5f), new Color(0.5f, 0.5f, 0.5f));
             RenderSettings.skybox = p == Preset.ClearDay && clearSky != null ? clearSky : (photoSky != null && (p == Preset.GoldenHour || p == Preset.NoonHaze)) ? photoSky : sky;
             // The sky photo is only the backdrop and reflections; the scene keeps its tuned three-colour ambient light
             // (lighting from an HDR sky blew the image out to white on device).
