@@ -1619,7 +1619,7 @@ namespace DriftKuwait.Preview
 
         /// Chapter 1 as one story: every round on the ladder exists and is open, and each new round works: the Towers ring,
         /// the sand ring, the convoy and the hunt as rounds, and the finale (gates, balloons, rivals, the finish).
-        [UnityTest, Timeout(1800000)]
+        [UnityTest, Timeout(4500000)]   // the CI renderer compiles new night shaders under the Towers: one frame can take half an hour
         public IEnumerator M3Chapter()
         {
             if (ReelCapture.On) yield break;
