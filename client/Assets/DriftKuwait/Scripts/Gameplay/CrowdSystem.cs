@@ -173,14 +173,16 @@ namespace DriftKuwait
         /// A big slide past the meet: every horn goes, one after the other, like at a real meet.
         System.Collections.IEnumerator HornChorus(Group g)
         {
+            int k = groups.IndexOf(g);
             foreach (var h in g.horns)
             {
                 if (h == null || horn == null) continue;
-                h.pitch = Random.Range(0.82f, 1.15f);
-                h.PlayOneShot(horn, 0.8f * Sfx.SfxVolume);
+                var clip = Sfx.HornClip(k++) ?? horn;   // a different car, a different horn
+                h.pitch = Random.Range(0.96f, 1.04f);
+                h.PlayOneShot(clip, 0.8f * Sfx.SfxVolume);
                 yield return new WaitForSeconds(Random.Range(0.08f, 0.3f));
-                h.pitch = Random.Range(0.82f, 1.15f);
-                h.PlayOneShot(horn, 0.6f * Sfx.SfxVolume);
+                h.pitch = Random.Range(0.96f, 1.04f);
+                h.PlayOneShot(clip, 0.6f * Sfx.SfxVolume);
                 yield return new WaitForSeconds(Random.Range(0.15f, 0.35f));
             }
         }

@@ -428,6 +428,22 @@ namespace DriftKuwait
             return go;
         }
 
+        /// Real horns (recorded-style, generated): a Japanese coupe's double honk, an American muscle car's deep dual tone,
+        /// an 80s pickup, a long press. Traffic and the crowd's parked cars each get one, so a meet sounds like a meet.
+        public static readonly string[] Horns = { "horn", "horn_us", "horn_pickup", "horn_long" };
+        public static AudioClip HornClip(int i) => Resources.Load<AudioClip>("DriftKuwait/Audio/" + Horns[((i % Horns.Length) + Horns.Length) % Horns.Length]);
+
+        /// The music for a round: the street meet's own track for tafheet, the desert's for the Empty Quarter, the finale's.
+        public static string MusicFor(Career.EventDef ev)
+        {
+            if (ev == null) return "mus_drive_day";
+            if (ev.kind == Career.Kind.Finale) return "mus_finale";
+            if (ev.kind == Career.Kind.Activity || (ev.kind == Career.Kind.Tafheet && ev.zone.z < -500f)) return "mus_desert";
+            if (ev.kind == Career.Kind.Tafheet) return "mus_tafheet";
+            if (ev.night) return "mus_drive_night";
+            return "mus_drive_day";
+        }
+
         public static void Play(string key, float vol = 1f)
         {
             var clip = Resources.Load<AudioClip>("DriftKuwait/Audio/" + key);

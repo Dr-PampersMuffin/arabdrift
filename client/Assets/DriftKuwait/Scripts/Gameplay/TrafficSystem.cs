@@ -45,7 +45,8 @@ namespace DriftKuwait
                 a.horn = a.go.AddComponent<AudioSource>();
                 a.horn.spatialBlend = 1f; a.horn.minDistance = 8f; a.horn.maxDistance = 90f; a.horn.rolloffMode = AudioRolloffMode.Linear; a.horn.playOnAwake = false;
             }
-            a.horn.pitch = pitch; a.horn.PlayOneShot(hornClip, vol * GameSettings.Effects);
+            var hc = Sfx.HornClip(a.go.GetInstanceID()) ?? hornClip;   // each car its own horn
+            a.horn.pitch = Mathf.Lerp(1f, pitch, 0.35f); a.horn.PlayOneShot(hc, vol * GameSettings.Effects);
             a.hornCd = Random.Range(7f, 11f); hornAny = 1.6f;
             if (brake > 0f) a.stopTimer = Mathf.Max(a.stopTimer, brake);
         }
