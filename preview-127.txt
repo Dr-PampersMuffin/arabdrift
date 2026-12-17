@@ -1,0 +1,86 @@
+preview run 127 ref run/preview-ci sha 07a25330d3bc9b80a85da72c8e05b556bb19d2bb play=failure
+----- test results -----
+----- [Preview] / errors from the log -----
+2913:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2914:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2922:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2929:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2930:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2938:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2942:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2943:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2951:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2952:Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2953:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2961:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2962:Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2963:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2971:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2972:ampaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2973:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+2981:Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+----- handling -----
+----- campaign stages -----
+----- stress tests -----
+--- M1 (feel, first night) ---
+----- log tail -----
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+�e
+Assets/DriftKuwait/Scripts/Online/Net/RemoteCar.cs(13,18): warning CS0108: 'RemoteCar.tag' hides inherited member 'Component.tag'. Use the new keyword if hiding was intended.
+Assets/DriftKuwait/Scripts/World/WeatherSystem.cs(117,20): warning CS0219: The variable 'A' is assigned but its value is never used
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Campaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+ampaign/PropKit.cs(86,102): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(164,28): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(15,96): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(16,55): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(25,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(36,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(46,17): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(49,29): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Online/GameCenter.cs(54,13): warning CS0618: 'Social' is obsolete: 'Social is deprecated and will be removed in a future release.'
+Assets/DriftKuwait/Scripts/Campaign/PropKit.cs(294,32): error CS1503: Argument 1: cannot convert from 'double' to 'float'
+Total cache size 22952944
+Total cache size after purge 22952944, took 00:00:00.1569584
+AssetDatabase: script compilation time: 38.172031s
+Scripts have compiler errors.
+
+SDL leaked 2 allocations
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 1 is unloading
