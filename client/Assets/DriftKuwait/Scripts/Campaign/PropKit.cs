@@ -83,7 +83,7 @@ namespace DriftKuwait
                     case "Stone_Apartment": House(c, rot, w, d, h, "apartment", 3.1f, true, 0.4f); break;
                     case "Medina_House": House(c, rot, w, d, h, "medina", 3.0f, false, 0.2f); break;
                     case "Whitewash_House": House(c, rot, w, d, h, "white", 3.0f, false, 0.3f, "blue"); break;
-                    case "Harbour_House": House(c, rot, w, d, h, "harbour", 3.0f, true, 0.3f, Chance(0.5) ? "blue" : null); break;
+                    case "Harbour_House": House(c, rot, w, d, h, "harbour", 3.0f, true, 0.3f, Chance(0.5f) ? "blue" : null); break;
                     case "Mudbrick_House": Mudbrick(c, rot, w, d, h); break;
                     case "Farm_House": Farm(c, rot, w, d, h); break;
                     case "Chalet": Chalet(c, rot, w, d, h, biome == "snow"); break;
@@ -161,7 +161,7 @@ namespace DriftKuwait
                 K(mat).Box(c + rot * new Vector3(0f, h + ph * 0.5f, -d * 0.5f + t * 0.5f), new Vector3(w, ph, t), rot);
                 K(mat).Box(c + rot * new Vector3(w * 0.5f - t * 0.5f, h + ph * 0.5f, 0f), new Vector3(t, ph, d), rot);
                 K(mat).Box(c + rot * new Vector3(-w * 0.5f + t * 0.5f, h + ph * 0.5f, 0f), new Vector3(t, ph, d), rot);
-                if (Chance(0.6)) K("ac").Box(c + rot * new Vector3(R(-w, w) * 0.25f, h + 0.7f, R(-d, d) * 0.25f), new Vector3(1.4f, 1.2f, 1.4f), rot);
+                if (Chance(0.6f)) K("ac").Box(c + rot * new Vector3(R(-w, w) * 0.25f, h + 0.7f, R(-d, d) * 0.25f), new Vector3(1.4f, 1.2f, 1.4f), rot);
             }
             Windows(c, rot, w, d, h, floor, 0.2f, 3.2f, 1.3f, 1.6f, lit);
             if (trim != null)
@@ -291,7 +291,7 @@ namespace DriftKuwait
                 float y = (i + 1) * rise;
                 for (float x = -w * 0.5f + 1.2f; x < w * 0.5f - 1.2f; x += R(1.1f, 2.4f))
                 {
-                    if (Chance(0.25)) continue;
+                    if (Chance(0.25f)) continue;
                     int mi = rng.Next(crowdMats.Length);
                     string key = "crowd" + mi;
                     Use(key, crowdMats[mi]);
