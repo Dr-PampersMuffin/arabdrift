@@ -112,9 +112,7 @@ namespace DriftKuwait
                 goalAr = "تفحيط بالرمل وسط الربع .. سوّ حركات وكوّن كومبو", howAr = "الربع صفّوا سياراتهم دايرة بالرمل وقت الغروب. الرمل يزلّق أكثر من الإسفلت .. التعقيد أسهل والتنطيل أصعب.",
                 seconds = 90f, stars = new long[] { 2000, 7000, 16000 }, cash = 4500, rep = 45, zone = new Vector3(-80f, 0f, -1610f), zoneRadius = 38f,
                 spawn = new Vector3(-94f, 0.6f, -1610f), yaw = 90f, mapPos = new Vector2(0.45f, 0.95f) },
-            new EventDef { id = "rq_hunt", district = "salwa", kind = Kind.Activity, activity = "hunt", stageAr = "الربع الخالي", titleAr = "المقناص",
-                goalAr = "صيد الطيور من ورا السفاري", howAr = "بو نبيل يسوق السفاري على طريق البر وإنت ورا بالشوزن. اسحب عشان تحرّك النيشان وارفع إصبعك عشان ترمي. خمس طلقات.",
-                stars = new long[] { 5, 10, 16 }, cash = 4500, rep = 45, spawn = new Vector3(3f, 0.6f, -392f), yaw = 180f, mapPos = new Vector2(0.52f, 0.93f) },
+            // (the bird hunt was removed: no animal is ever a target; wildlife is camera-only)
             new EventDef { id = "rq_finale", district = "salwa", kind = Kind.Finale, night = true, stageAr = "الخاتمة", titleAr = "الطريق لمخيم الصقّار",
                 goalAr = "من دوّار سلوى لمخيم الصقّار بالبر .. أول واحد يوصل ياخذ الدعوة",
                 howAr = "سباق ضد الربع من سلوى للمخيم. على الطريق: بوابات تفحيط وتعقيد، بالونات تفقعها بإصبعك، والدورية بالنص. كل بوابة تملي النيترو، وكل بالونة تنقص من وقتك.",

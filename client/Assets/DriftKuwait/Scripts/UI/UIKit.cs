@@ -444,9 +444,62 @@ namespace DriftKuwait
             return "mus_drive_day";
         }
 
+        /// Dr Z's recorded cues (Audio/Q8, the bible's audio register) stand in for the old made-in-code sounds under the
+        /// same keys; a key with several takes picks one at random each time.
+        static readonly System.Collections.Generic.Dictionary<string, string[]> Q8 = new System.Collections.Generic.Dictionary<string, string[]>
+        {
+            { "ui_click", new[] { "U01_button_tap" } }, { "ui_back", new[] { "U01_button_back" } }, { "ui_reward", new[] { "U02_reward" } },
+            { "crowd_cheer", new[] { "W10_stadium_crowd_cheer" } }, { "crowd_cheer_big", new[] { "W10_stadium_crowd_roar" } },
+            { "crowd_drift_loop", new[] { "W10_stadium_crowd_idle_loop" } },
+            { "shaheen_start", new[] { "C09_starter_crank_start_Barq" } }, { "kerb_hit", new[] { "D01_bump_light" } },
+            { "camera_shutter", new[] { "A14_camera_shutter" } }, { "radio_squelch", new[] { "U06_radio_static_burst" } },
+            { "slowmo_in", new[] { "A13_bullet_time_in" } }, { "slowmo_out", new[] { "A13_bullet_time_out" } },
+            { "siren_dawriya", new[] { "V01_police_siren_fictional_loop" } }, { "impact_crash", new[] { "D01_crash_heavy" } },
+            { "tyre_blowout", new[] { "D04_tyre_blowout" } }, { "shaheen_shift", new[] { "C08_gear_shift_clunk_v1", "C08_gear_shift_clunk_v2", "C08_gear_shift_clunk_v3" } },
+            { "shaheen_blowoff", new[] { "C07_blowoff_pssh_Barq", "C07_blowoff_flutter_Barq" } },
+            { "tyre_squeal_loop", new[] { "C10_tyre_squeal_asphalt_light_loop" } }, { "tyre_squeal_heavy", new[] { "C10_tyre_squeal_asphalt_heavy_loop" } },
+            { "sand_roost_loop", new[] { "C13_sand_roost_loop" } },
+            { "wx_rain", new[] { "W01_rain_loop" } }, { "wx_storm", new[] { "W01_storm_loop" } }, { "wx_sandstorm", new[] { "W01_sandstorm_wind_loop" } },
+            { "wx_thunder_a", new[] { "W01_thunder_near" } }, { "wx_thunder_b", new[] { "W01_thunder_far" } },
+            { "wx_splash_a", new[] { "W01_splash_v1", "W01_splash_v3" } }, { "wx_splash_b", new[] { "W01_splash_v2" } },
+            { "amb_salwa_night", new[] { "W03_kuwait_night_ambience_loop" } }, { "amb_garage_oldworkshop", new[] { "W13_garage_room_tone_tools_loop" } },
+            { "purchase_complete", new[] { "U03_purchase_complete" } },
+        };
+        static readonly System.Collections.Generic.Dictionary<string, string> Q8Music = new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "mus_desert", "M08_mus_desert_loop" }, { "mus_drive_night", "M03_mus_kuwait_night_loop" }, { "mus_finale", "M10_mus_stadium_loop" },
+            { "mus_drive_day", "M09_mus_gulf_highway_loop" },
+        };
+
+        /// Any sound by key: a Q8 cue name ("Q8/A01_sidearm_shot_v1"), or an old key, which plays Dr Z's recording if he sent one.
+        public static AudioClip Clip(string key)
+        {
+            if (key == null) return null;
+            if (Q8.TryGetValue(key, out var takes))
+            {
+                var c = Resources.Load<AudioClip>("DriftKuwait/Audio/Q8/" + takes[Random.Range(0, takes.Length)]);
+                if (c != null) return c;
+            }
+            return Resources.Load<AudioClip>("DriftKuwait/Audio/" + key);
+        }
+
+        /// A sound placed in the world (a gunshot down the street, a helicopter passing): 3D, with distance falloff.
+        public static AudioSource PlayAt(string key, Vector3 pos, float vol = 1f, float maxDist = 220f)
+        {
+            var clip = Clip(key);
+            if (clip == null) return null;
+            var go = new GameObject("DK_Sfx3D");
+            go.transform.position = pos;
+            var s = go.AddComponent<AudioSource>();
+            s.clip = clip; s.volume = vol * SfxVolume; s.spatialBlend = 1f; s.minDistance = 6f; s.maxDistance = maxDist; s.dopplerLevel = 0.4f;
+            s.Play();
+            Object.Destroy(go, clip.length / Mathf.Max(0.05f, Time.timeScale) + 0.2f);
+            return s;
+        }
+
         public static void Play(string key, float vol = 1f)
         {
-            var clip = Resources.Load<AudioClip>("DriftKuwait/Audio/" + key);
+            var clip = Clip(key);
             if (clip == null) return;
             if (oneShot == null) { oneShot = Host().AddComponent<AudioSource>(); oneShot.spatialBlend = 0f; }
             oneShot.PlayOneShot(clip, vol * SfxVolume);
@@ -482,7 +535,10 @@ namespace DriftKuwait
             var host = Host();
             if (music[0] == null)
                 for (int i = 0; i < 2; i++) { music[i] = host.AddComponent<AudioSource>(); music[i].loop = true; music[i].spatialBlend = 0f; music[i].volume = 0f; }
-            var clip = key == null ? null : Resources.Load<AudioClip>("DriftKuwait/Audio/Music/" + key);
+            AudioClip clip = null;
+            if (key != null && key.StartsWith("M") && key.Length > 3 && char.IsDigit(key[1])) clip = Resources.Load<AudioClip>("DriftKuwait/Audio/Q8/" + key);   // a bible cue (M03_...)
+            else if (key != null && Q8Music.TryGetValue(key, out var q8m)) clip = Resources.Load<AudioClip>("DriftKuwait/Audio/Q8/" + q8m);
+            if (clip == null && key != null) clip = Resources.Load<AudioClip>("DriftKuwait/Audio/Music/" + key);
             var from = music[musicIdx];
             musicIdx = 1 - musicIdx;
             var to = music[musicIdx];

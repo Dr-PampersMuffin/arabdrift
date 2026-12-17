@@ -11,7 +11,9 @@ namespace DriftKuwait
         public struct Beat
         {
             public string panel, voice, speaker, caption;   // caption: who is in the picture (name plate, top right)
-            public Beat(string panel, string voice, string speaker, string caption = null) { this.panel = panel; this.voice = voice; this.speaker = speaker; this.caption = caption; }
+            public string text;                              // the line itself (the campaign's scenes are written, not voiced)
+            public Beat(string panel, string voice, string speaker, string caption = null) { this.panel = panel; this.voice = voice; this.speaker = speaker; this.caption = caption; text = null; }
+            public static Beat Line(string panel, string speaker, string text, string caption = null) => new Beat(panel, null, speaker, caption) { text = text };
         }
 
         Beat[] beats;
@@ -79,8 +81,10 @@ namespace DriftKuwait
                 who.text = UIKit.Ar(b.speaker);
                 capPlate.SetActive(!string.IsNullOrEmpty(b.caption));
                 cap.text = string.IsNullOrEmpty(b.caption) ? "" : UIKit.Ar(b.caption);
-                line.text = UIKit.ArWrap(Sfx.Line(b.voice, ""), 70);
-                beatLen = PreviewHooks.Active ? 600f : Mathf.Max(3f, Sfx.Voice(b.voice, 1f) + 0.8f, (Sfx.Line(b.voice, "") ?? "").Length / 12f);   // text only: time to read (tap skips)
+                string said = !string.IsNullOrEmpty(b.text) ? b.text : Sfx.Line(b.voice, "");
+                line.text = UIKit.ArWrap(said, 70);
+                beatLen = PreviewHooks.Active ? 600f : Mathf.Max(3f, (b.voice != null ? Sfx.Voice(b.voice, 1f) : 0f) + 0.8f, (said ?? "").Length / 12f);   // text only: time to read (tap skips)
+                if (!PreviewHooks.Active && b.voice == null) Sfx.Play("Q8/U11_story_page_turn", 0.7f);
                 beatTime = 0f; tapped = false;
                 while (beatTime < beatLen && !tapped)
                 {

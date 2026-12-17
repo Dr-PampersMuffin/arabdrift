@@ -51,7 +51,7 @@ namespace DriftKuwait
             Atmosphere.ConfigureCamera(cam);
 
             // Salwa street ambience under everything (ElevenLabs loop).
-            var amb = Resources.Load<AudioClip>("DriftKuwait/Audio/amb_salwa_golden");
+            var amb = Sfx.Clip("amb_salwa_golden");
             if (amb != null)
             {
                 var a = camGo.AddComponent<AudioSource>();

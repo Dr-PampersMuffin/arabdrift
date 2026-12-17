@@ -27,6 +27,8 @@ namespace DriftKuwait
         public static float Dust => I != null ? I.dust : 0f;
         public static float Snow => I != null ? I.snow : 0f;
         public static bool AllowSnow;   // mountain regions only
+        /// Where puddles may form (a stage's road); null: the Salwa streets.
+        public static List<Vector3> PuddleSpots;
 
         /// Grip on a road surface for the player's car now: wet asphalt ~0.6, in a puddle ~0.45, snow ~0.5.
         public static float GripFor(DriftCarController car, Collider surface)
@@ -113,10 +115,10 @@ namespace DriftKuwait
         {
             if (cam == null) cam = Camera.main;
             string A = "DriftKuwait/Audio/";
-            clipRain = Resources.Load<AudioClip>(A + "wx_rain"); clipStorm = Resources.Load<AudioClip>(A + "wx_storm");
-            clipSand = Resources.Load<AudioClip>(A + "wx_sandstorm"); clipHiss = Resources.Load<AudioClip>(A + "wx_tyre_water");
-            clipThunderA = Resources.Load<AudioClip>(A + "wx_thunder_a"); clipThunderB = Resources.Load<AudioClip>(A + "wx_thunder_b");
-            clipSplashA = Resources.Load<AudioClip>(A + "wx_splash_a"); clipSplashB = Resources.Load<AudioClip>(A + "wx_splash_b");
+            clipRain = Sfx.Clip("wx_rain"); clipStorm = Sfx.Clip("wx_storm");
+            clipSand = Sfx.Clip("wx_sandstorm"); clipHiss = Sfx.Clip("wx_tyre_water");
+            clipThunderA = Sfx.Clip("wx_thunder_a"); clipThunderB = Sfx.Clip("wx_thunder_b");
+            clipSplashA = Sfx.Clip("wx_splash_a"); clipSplashB = Sfx.Clip("wx_splash_b");
             rainSrc = Loop(clipRain); windSrc = Loop(clipSand); hissSrc = Loop(clipHiss);
             oneShot = gameObject.AddComponent<AudioSource>(); oneShot.spatialBlend = 0f;
 
@@ -278,10 +280,11 @@ namespace DriftKuwait
             var rects = new List<Vector4>(SalwaBlockBuilder.RoadRects);
             rects.AddRange(SuburbBuilder.Roads);
             var rs = Random.state; Random.InitState(4242);
-            for (int i = 0; i < 90 && rects.Count > 0; i++)
+            for (int i = 0; i < 90 && (rects.Count > 0 || PuddleSpots != null); i++)
             {
-                var r = rects[Random.Range(0, rects.Count)];
-                Vector3 p = new Vector3(Random.Range(r.x, r.y), 0f, Random.Range(r.z, r.w));
+                Vector3 p;
+                if (PuddleSpots != null && PuddleSpots.Count > 0) p = PuddleSpots[Random.Range(0, PuddleSpots.Count)] + new Vector3(Random.Range(-4f, 4f), 0f, Random.Range(-4f, 4f));
+                else { var r = rects[Random.Range(0, rects.Count)]; p = new Vector3(Random.Range(r.x, r.y), 0f, Random.Range(r.z, r.w)); }
                 p.y = GroundY(p + Vector3.up * 3f) - 0.03f;
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 Destroy(q.GetComponent<Collider>());

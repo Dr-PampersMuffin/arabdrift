@@ -349,6 +349,22 @@ namespace DriftKuwait
             ApplyLayout();
         }
 
+        /// Hides the pedals, wheel and handbrake while the car is parked for a stakeout or a gunfight (the action pad has
+        /// the screen), and brings them back.
+        public void ShowDriveControls(bool on)
+        {
+            foreach (var g in new[] { hand != null ? hand.gameObject : null, brake != null ? brake.gameObject : null, gas != null ? gas.gameObject : null,
+                                      nitro != null ? nitro.gameObject : null, nitroFill != null ? nitroFill.gameObject : null })
+                if (g != null) g.SetActive(on);
+            if (on) ApplyLayout();
+            else
+            {
+                if (steerButtons != null) steerButtons.SetActive(false);
+                if (wheel != null) wheel.gameObject.SetActive(false);
+                if (shiftUp != null) { shiftUp.SetActive(false); shiftDown.SetActive(false); }
+            }
+        }
+
         public void ApplyLayout()
         {
             var l = GameSettings.Layout;
@@ -766,7 +782,7 @@ namespace DriftKuwait
         IEnumerator Intro()
         {
             yield return new WaitForSeconds(1.0f);
-            yield return new WaitForSeconds(Say("ab_intro_1", "por_abu_rashid", "بو نبيل:", "هلا فيك يا ولدي. هذي سلوى .. وهذا الشاهين."));
+            yield return new WaitForSeconds(Say("ab_intro_1", "por_abu_rashid", "بو نبيل:", "هلا فيك يا ولدي. هذي سلوى .. والسيارة جاهزة."));
             yield return new WaitForSeconds(Say("ab_intro_2", "por_abu_rashid", "بو نبيل:", "الشارع هني له روح .. وروح الشارع ما تنشرى، تنكسب."));
             float t = 0f;
             while (car != null && car.SpeedKmh < 25f && t < 6f) { t += Time.deltaTime; yield return null; }

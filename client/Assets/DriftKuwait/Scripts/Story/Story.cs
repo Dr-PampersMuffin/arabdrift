@@ -12,7 +12,7 @@ namespace DriftKuwait
         // results screen always show the next one, and an arrow in the street points to it.
         // Every stage takes you somewhere new: Salwa, then the corniche, the desert, the suburb, the farms.
         // Chapter 1, الكويت (الصقّار): Kuwait City, Salwa, Rumaithiya, the Empty Quarter, then the finale to الصقّار's camp.
-        public static readonly string[] Ch1Ladder = { "kc_towers", "salwa_street", "salwa_dallah", "gulf_night", "rum_circuit", "rum_sail", "rum_knockout", "rq_convoy", "rq_ring", "rq_hunt", "rq_finale" };
+        public static readonly string[] Ch1Ladder = { "kc_towers", "salwa_street", "salwa_dallah", "gulf_night", "rum_circuit", "rum_sail", "rum_knockout", "rq_convoy", "rq_ring", "rq_finale" };
         public static readonly string[] Ch2Ladder = { "salwa_job_taxi", "salwa_job_sedan", "farm_rally", "farm_smash" };
 
         /// The scene that opens each place of the chapter, played once (the first round there).

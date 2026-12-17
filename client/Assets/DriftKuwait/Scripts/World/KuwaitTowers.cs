@@ -12,6 +12,16 @@ namespace DriftKuwait
     {
         public static readonly Vector3 TowersPos = new Vector3(240f, 0f, 1480f);
 
+        /// The three towers stood somewhere else (a stage's skyline): built as usual, then moved so the main tower is at 'pos'.
+        public static Transform TowersAt(Transform root, Vector3 pos)
+        {
+            var holder = new GameObject("DK_TowersHolder").transform;
+            holder.SetParent(root, false);
+            KuwaitTowers(holder);
+            holder.position = pos - TowersPos;
+            return holder;
+        }
+
         static void KuwaitTowers(Transform root)
         {
             var parent = new GameObject("KuwaitTowers").transform;

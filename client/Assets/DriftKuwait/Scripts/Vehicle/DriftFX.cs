@@ -62,7 +62,7 @@ namespace DriftKuwait
 
         AudioSource Src(string key, bool loop, float vol)
         {
-            var clip = Resources.Load<AudioClip>("DriftKuwait/Audio/" + key);
+            var clip = Sfx.Clip(key);
             var s = gameObject.AddComponent<AudioSource>();
             s.clip = clip; s.loop = loop; s.volume = vol * Sfx.SfxVolume; s.spatialBlend = 0.5f; s.dopplerLevel = 0f;
             s.minDistance = 5f; s.maxDistance = 120f; s.playOnAwake = false;

@@ -9,7 +9,7 @@ namespace DriftKuwait.Preview
     /// Cloud preview: runs the real game in play mode on the CI machine, drives the car with scripted inputs, and saves
     /// screenshots to <repo>/previews/*.png (the preview workflow publishes them). No TestFlight build is used.
     /// Overlay canvases are switched to the camera so the HUD shows up in the captures.
-    public class PreviewCapture : IPrebuildSetup
+    public partial class PreviewCapture : IPrebuildSetup
     {
         /// Runs in the editor before play mode: the same project set-up the iOS build does (URP, car materials).
         public void Setup()
@@ -28,6 +28,7 @@ namespace DriftKuwait.Preview
         {
             if (ReelCapture.On) yield break;   // a reel-only run: the footage test does the work
             if (M1Only) yield break;            // an M1-only run: just the feel tests
+            if (StagesOnly) yield break;        // a stages-only run: StageTour does the work
             Directory.CreateDirectory(OutDir);
             Debug.Log($"[Preview] graphics {SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName}, out {OutDir}");
             Beat.Start();
@@ -1247,6 +1248,7 @@ namespace DriftKuwait.Preview
         public IEnumerator M1FirstNight()
         {
             if (ReelCapture.On) yield break;
+            if (StagesOnly) yield break;
             Directory.CreateDirectory(OutDir);
             if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
             var flow = GameFlow.I;
@@ -1445,6 +1447,7 @@ namespace DriftKuwait.Preview
         public IEnumerator M2Street()
         {
             if (ReelCapture.On) yield break;
+            if (StagesOnly) yield break;
             Directory.CreateDirectory(OutDir);
             Beat.Start();
             if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
@@ -1623,6 +1626,7 @@ namespace DriftKuwait.Preview
         public IEnumerator M3Chapter()
         {
             if (ReelCapture.On) yield break;
+            if (StagesOnly) yield break;
             Directory.CreateDirectory(OutDir);
             Beat.Start();
             if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
@@ -1786,6 +1790,7 @@ namespace DriftKuwait.Preview
         public IEnumerator M4Weather()
         {
             if (ReelCapture.On) yield break;
+            if (StagesOnly) yield break;
             Directory.CreateDirectory(OutDir);
             Beat.Start();
             if (GameFlow.I == null) { PreviewHooks.Active = true; GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }

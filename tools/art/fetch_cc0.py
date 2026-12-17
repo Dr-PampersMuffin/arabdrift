@@ -104,7 +104,73 @@ def main():
             save(u, "sky_overcast.jpg")
             credits.append(aid)
             break
+    credits += fetch_terrain()
     open(os.path.join(OUT, "cc0_credits.txt"), "w").write("Poly Haven (CC0): " + ", ".join(credits) + "\n")
+
+
+# The stage terrains' four layers (Dr Z's layer names): real photo-scanned ground from Poly Haven, 1k (a terrain tiles
+# them every few metres). Preferred ids first; otherwise the most downloaded texture whose name or tags hold every word
+# of one of the keyword sets.
+TERRAIN = {
+    "Asphalt": (["asphalt_02", "rough_asphalt", "asphalt_01"], [["asphalt"]]),
+    "Asphalt_Wet": (["asphalt_02", "asphalt_01"], [["asphalt"]]),
+    "Asphalt_Patched": (["asphalt_track", "asphalt_pit_lane", "asphalt_01"], [["asphalt"]]),
+    "Concrete": (["concrete_floor_02", "concrete_floor_worn_001", "concrete_pavement"], [["concrete", "floor"], ["concrete"]]),
+    "Pavers_Limestone": (["patterned_paving_02", "paving_stones_04", "patterned_concrete_pavers"], [["paving"], ["pavers"], ["cobblestone"]]),
+    "Rock_Limestone": (["rock_face", "rocky_terrain_02", "rock_wall_08", "dry_riverbed_rock"], [["rock", "terrain"], ["rocky"], ["rock"]]),
+    "Gravel": (["gravelly_sand", "gravel_floor", "gravel_concrete_03"], [["gravel"]]),
+    "Sand_Dune": (["coast_sand_01", "aerial_beach_01", "sand_01"], [["sand"]]),
+    "Sand_Rippled": (["coast_sand_05", "sand_01", "aerial_beach_02"], [["sand", "ripple"], ["sand"]]),
+    "Sand_Track": (["sandy_gravel_02", "sandy_gravel", "coast_sand_rocks_02"], [["sandy"], ["sand", "gravel"]]),
+    "Sand_Red": (["red_sand", "red_dirt_mud_01", "aerial_red_sand"], [["red", "sand"], ["red", "dirt"]]),
+    "Grass_Dry": (["dry_ground_01", "aerial_grass_rock", "brown_mud_leaves_01"], [["dry", "grass"], ["grass", "ground"]]),
+    "Snow": (["snow_02", "snow_field_aerial", "snow_03"], [["snow"]]),
+    "Mud_Wet": (["brown_mud_02", "mud_forest", "brown_mud"], [["mud"]]),
+    "Rock_Sandstone": (["red_sandstone_wall", "sandstone_cracks", "sandstone"], [["sandstone"], ["rock", "red"]]),
+    "Salt_Crust": (["dry_ground_rocks", "cracked_ground", "dry_cracked_mud"], [["cracked"], ["salt"], ["dry", "ground"]]),
+    "Soil_Farm": (["brown_mud_dry", "dirt", "aerial_mud_1", "forrest_ground_01"], [["soil"], ["dirt"], ["mud", "dry"]]),
+    "Forest_Floor": (["forrest_ground_01", "forest_ground_04", "brown_mud_leaves_01"], [["forest", "ground"], ["leaves"]]),
+}
+
+
+def fetch_terrain():
+    credits = []
+    try:
+        all_tex = json.loads(get(f"{API}/assets?t=textures"))
+    except Exception:
+        all_tex = {}
+
+    def by_words(words):
+        hits = []
+        for aid, a in all_tex.items():
+            text = " ".join([aid, a.get("name", "")] + list(a.get("tags", [])) + list(a.get("categories", []))).lower()
+            if all(w in text for w in words):
+                hits.append((-a.get("download_count", 0), aid))
+        return [aid for _, aid in sorted(hits)[:4]]
+
+    for layer, (ids, words) in TERRAIN.items():
+        cands = list(ids)
+        for w in words:
+            cands += by_words(w)
+        done = False
+        for aid in cands:
+            f = files(aid)
+            if not f:
+                continue
+            d = pick(f, "Diffuse", "1k", "jpg")
+            n = pick(f, "nor_gl", "1k", "jpg") or pick(f, "nor_gl", "1k", "png")
+            if not d:
+                continue
+            print("ter_" + layer, "<-", aid)
+            save(d, "ter_" + layer + ".jpg")
+            if n:
+                save(n, "ter_" + layer + "_n" + os.path.splitext(n)[1])
+            credits.append(aid)
+            done = True
+            break
+        if not done:
+            print("ter_" + layer, "not available, the stage uses a stand-in")
+    return credits
 
 
 if __name__ == "__main__":

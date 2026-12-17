@@ -85,6 +85,17 @@ public class DKAssetPostprocessor : AssetPostprocessor
             ios.overridden = true; ios.maxTextureSize = 4096; ios.format = TextureImporterFormat.ASTC_6x6;
             ti.SetPlatformTextureSettings(ios);
         }
+        else if (p.Contains("/DriftKuwait/Stages/"))
+        {
+            // Stage splat weights: linear, exact, read on the CPU into the terrain's alphamaps
+            ti.textureType = TextureImporterType.Default;
+            ti.sRGBTexture = false; ti.isReadable = true; ti.mipmapEnabled = false;
+            ti.alphaSource = TextureImporterAlphaSource.FromInput;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.wrapMode = TextureWrapMode.Clamp; ti.maxTextureSize = 512;
+            ios.overridden = true; ios.maxTextureSize = 512; ios.format = TextureImporterFormat.RGBA32;
+            ti.SetPlatformTextureSettings(ios);
+        }
         else if (p.Contains("/DriftKuwait/Tex/"))
         {
             string f = System.IO.Path.GetFileNameWithoutExtension(p);
@@ -110,8 +121,10 @@ public class DKAssetPostprocessor : AssetPostprocessor
         if (!assetPath.Contains("/DriftKuwait/Audio/")) return;
         var ai = (AudioImporter)assetImporter;
         var s = ai.defaultSampleSettings;
-        bool music = assetPath.Contains("/Music/") || assetPath.Contains("/Voice/") || assetPath.Contains("amb_");
-        s.loadType = music ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+        string f = System.IO.Path.GetFileName(assetPath);
+        bool music = assetPath.Contains("/Music/") || assetPath.Contains("/Voice/") || assetPath.Contains("amb_") || (assetPath.Contains("/Q8/") && f.StartsWith("M"));
+        bool bed = assetPath.Contains("/Q8/") && f.StartsWith("W") && f.Contains("_loop");   // 40 s ambience beds: keep them compressed in memory
+        s.loadType = music ? AudioClipLoadType.Streaming : bed ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
         s.compressionFormat = AudioCompressionFormat.Vorbis;
         s.quality = music ? 0.6f : 0.75f;
         ai.defaultSampleSettings = s;

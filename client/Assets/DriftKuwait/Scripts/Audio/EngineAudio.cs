@@ -8,7 +8,7 @@ namespace DriftKuwait
     ///  2) Synth mode (default until the loops are generated): a turbo-four built from
     ///     firing pulses, exhaust filtering, intake noise and a turbo whistle.
     [RequireComponent(typeof(DriftCarController))]
-    public class EngineAudio : MonoBehaviour
+    public partial class EngineAudio : MonoBehaviour
     {
         static readonly string[] ClipRpmKeys = { "idle", "2000", "4000", "6000" };
         /// Which engine this car has (CarSpec.engineSet): shaheen = turbo four, six = straight-six, v8, four = pickup four.
@@ -33,6 +33,7 @@ namespace DriftKuwait
         {
             car = GetComponent<DriftCarController>();
             sampleRate = AudioSettings.outputSampleRate;
+            if (TryRecorded()) { AttachExtras(); return; }   // Dr Z's recorded engine for this car (EngineAudio.Recorded.cs)
             // Live synthesised engines (EngineVoice): the deep six, the V8 monster, the deep four
             if (EngineVoice.TryGet(engineSet, out var prof))
             {
@@ -93,14 +94,14 @@ namespace DriftKuwait
         /// Blow-off valve and gearbox clunk, shared by every engine type.
         void AttachExtras()
         {
-            var bo = Resources.Load<AudioClip>("DriftKuwait/Audio/shaheen_blowoff");
+            var bo = Sfx.Clip("shaheen_blowoff");
             if (bo != null) blowoff = MakeSource(bo, false, 0.8f);
             // Manual shifts: a gearbox clunk, and a blow-off on the way up
-            var sh = Resources.Load<AudioClip>("DriftKuwait/Audio/shaheen_shift");
+            var sh = Sfx.Clip("shaheen_shift");
             if (sh != null)
             {
                 shiftSrc = MakeSource(sh, false, 0.7f);
-                car.Shifted += up => { shiftSrc.volume = 0.7f * Sfx.SfxVolume; shiftSrc.Play(); if (up && blowoff != null && car.Boost > 0.3f) blowoff.Play(); };
+                car.Shifted += up => { shiftSrc.clip = Sfx.Clip("shaheen_shift") ?? shiftSrc.clip; shiftSrc.volume = 0.7f * Sfx.SfxVolume; shiftSrc.Play(); if (up && blowoff != null && car.Boost > 0.3f) blowoff.Play(); };
             }
         }
 
@@ -125,6 +126,7 @@ namespace DriftKuwait
             if (blowoff != null && lastBoost > 0.6f && car.ThrottleInput < 0.1f) blowoff.Play();
             lastBoost = car.ThrottleInput > 0.1f ? car.Boost : 0f;
 
+            if (recorded) { UpdateRecorded(); return; }
             if (layers == null) return;
             float rpm = car.Rpm;
             load = Mathf.MoveTowards(load, car.ThrottleInput, Time.deltaTime * (car.ThrottleInput > load ? 6f : 3.5f));

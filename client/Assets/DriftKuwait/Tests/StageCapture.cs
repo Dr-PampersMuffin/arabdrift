@@ -1,0 +1,124 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace DriftKuwait.Preview
+{
+    /// The campaign tour: every one of the 36 stages built, its first phase run for a few seconds with a simple
+    /// road-following autopilot, and three shots each (the start line, on the move, from the air). Errors and
+    /// exceptions are counted per stage and listed at the end. ci/stages_only on the run branch runs this alone.
+    public partial class PreviewCapture
+    {
+        static bool StagesOnly => File.Exists(Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/stages_only")));
+
+        static readonly Dictionary<int, List<string>> stageErrors = new Dictionary<int, List<string>>();
+        static int tourStage;
+
+        static void OnStageLog(string msg, string stack, LogType type)
+        {
+            if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
+            if (!stageErrors.TryGetValue(tourStage, out var l)) stageErrors[tourStage] = l = new List<string>();
+            if (l.Count < 6) l.Add(type + ": " + msg + (type == LogType.Exception ? " @ " + (stack ?? "").Split('\n')[0] : ""));
+        }
+
+        [UnityTest, Timeout(6900000)]
+        public IEnumerator StageTour()
+        {
+            if (ReelCapture.On || CineCapture.On || M1Only) yield break;
+            LogAssert.ignoreFailingMessages = true;   // count the errors, see every stage
+            Directory.CreateDirectory(OutDir);
+            Beat.Start();
+            PreviewHooks.Active = true;
+            if (GameFlow.I == null) { GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
+            var flow = GameFlow.I;
+            Application.logMessageReceived += OnStageLog;
+
+            tourStage = 0;
+            flow.ShowStages();
+            yield return new WaitForSeconds(0.8f);
+            Capture("st_00_select");
+            StageCard.Show(Campaign.Get(1), null);
+            yield return null;
+            Capture("st_00_card");
+            { var c = GameObject.Find("DK_StageCard"); if (c != null) Object.Destroy(c); }
+
+            for (int n = 1; n <= Campaign.Stages.Count; n++)
+            {
+                tourStage = n;
+                string tag = "st_" + n.ToString("00");
+                float t0 = Time.realtimeSinceStartup;
+                flow.StartStage(n);
+                float wait = 0f;
+                while ((StageRunner.Current == null || !StageRunner.Current.running) && wait < 60f) { wait += Time.unscaledDeltaTime; yield return null; }
+                var r = StageRunner.Current;
+                if (r == null) { Debug.LogError($"[StageTour] stage {n} did not start"); continue; }
+                Debug.Log($"[StageTour] stage {n} '{r.def.titleAr}' ready in {Time.realtimeSinceStartup - t0:F1}s, road {r.pack.Length:F0} m, first phase {r.def.phases[0].kind}");
+                yield return new WaitForSeconds(1.2f);
+                Capture(tag + "_a_start");
+
+                // a few seconds on the road: steer at a point ahead, keep a steady pace
+                float drive = 0f;
+                while (drive < 6f && StageRunner.Current == r && r.car != null && !r.car.Body.isKinematic)
+                {
+                    drive += Time.deltaTime;
+                    var target = r.pack.PointAt(r.Along + 24f);
+                    Vector3 to = target - r.car.transform.position; to.y = 0f;
+                    float ang = Vector3.SignedAngle(r.car.transform.forward, to, Vector3.up);
+                    CarInput.TouchSteer = Mathf.Clamp(ang / 30f, -1f, 1f);
+                    CarInput.TouchThrottle = r.car.SpeedKmh < 70f ? 0.8f : 0.2f;
+                    yield return null;
+                }
+                CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
+                if (StageRunner.Current == r) Capture(tag + "_b_drive");
+
+                // the stage from the air
+                var cam = Camera.main;
+                if (cam != null && StageRunner.Current == r)
+                {
+                    var dc = cam.GetComponent<DriftCamera>();
+                    bool was = dc != null && dc.enabled;
+                    if (dc != null) dc.enabled = false;
+                    var mid = r.pack.PointAt(r.pack.Length * 0.5f);
+                    var centre = (mid + new Vector3(500f, mid.y, 500f)) * 0.5f;
+                    cam.transform.position = centre + new Vector3(-260f, 280f, -340f);
+                    cam.transform.rotation = Quaternion.LookRotation(centre - cam.transform.position);
+                    float fov = cam.fieldOfView; cam.fieldOfView = 50f;
+                    float far = cam.farClipPlane; cam.farClipPlane = Mathf.Max(far, 3000f);
+                    yield return null;
+                    CaptureWith(cam, tag + "_c_air", false);
+                    cam.fieldOfView = fov; cam.farClipPlane = far;
+                    if (dc != null) dc.enabled = was;
+                }
+                int errs = stageErrors.TryGetValue(n, out var el) ? el.Count : 0;
+                Debug.Log($"[StageTour] stage {n} done, phase {r.phaseIndex} {(r.phase != null ? r.phase.GetType().Name : "-")}, errors {errs}");
+                flow.ShowTitle();
+                yield return new WaitForSeconds(0.5f);
+            }
+
+            // a finished stage's results card
+            tourStage = 99;
+            flow.StartStage(2);
+            float w2 = 0f;
+            while ((StageRunner.Current == null || !StageRunner.Current.running) && w2 < 60f) { w2 += Time.unscaledDeltaTime; yield return null; }
+            if (StageRunner.Current != null)
+            {
+                StageResults.Show(StageRunner.Current, true, 2, 6000, null);
+                yield return null;
+                Capture("st_99_results");
+            }
+            flow.ShowTitle();
+
+            Application.logMessageReceived -= OnStageLog;
+            int bad = 0;
+            foreach (var kv in stageErrors)
+            {
+                bad++;
+                Debug.Log($"[StageTour] stage {kv.Key}: {kv.Value.Count} error(s)\n  " + string.Join("\n  ", kv.Value));
+            }
+            Debug.Log($"[StageTour] finished: {Campaign.Stages.Count} stages, {bad} with errors");
+            PreviewHooks.Active = false;
+        }
+    }
+}

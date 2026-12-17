@@ -47,7 +47,7 @@ namespace DriftKuwait
                 d.smoke = new ParticleSystem[2];
                 for (int k = 0; k < 2; k++) d.smoke[k] = Smoke(go.transform, new Vector3(k == 0 ? -0.8f : 0.8f, 0.25f, -1.4f));
                 d.squeal = go.AddComponent<AudioSource>();
-                d.squeal.clip = Resources.Load<AudioClip>("DriftKuwait/Audio/tyre_squeal_loop");
+                d.squeal.clip = Sfx.Clip("tyre_squeal_loop");
                 d.squeal.loop = true; d.squeal.spatialBlend = 1f; d.squeal.minDistance = 6f; d.squeal.maxDistance = 70f;
                 d.squeal.rolloffMode = AudioRolloffMode.Linear; d.squeal.volume = 0.45f * GameSettings.Effects;
                 if (d.squeal.clip != null) d.squeal.Play();

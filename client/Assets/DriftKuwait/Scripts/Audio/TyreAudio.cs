@@ -9,7 +9,7 @@ namespace DriftKuwait
     public class TyreAudio : MonoBehaviour
     {
         DriftCarController car;
-        AudioSource squeal, burnout, sand, synth, scrub, roar, heavy;
+        AudioSource squeal, burnout, sand, synth, scrub, roar, heavy, gravel, snow;
         volatile float aSlip, aSpin;
         int sr;
         double ph1, ph2;
@@ -20,17 +20,19 @@ namespace DriftKuwait
         {
             car = GetComponent<DriftCarController>();
             sr = AudioSettings.outputSampleRate;
-            var sq = Resources.Load<AudioClip>("DriftKuwait/Audio/tyre_squeal_loop");
-            var bo = Resources.Load<AudioClip>("DriftKuwait/Audio/tyre_burnout_loop");
-            var sd = Resources.Load<AudioClip>("DriftKuwait/Audio/sand_roost_loop");
+            var sq = Sfx.Clip("tyre_squeal_loop");
+            var bo = Sfx.Clip("tyre_burnout_loop");
+            var sd = Sfx.Clip("sand_roost_loop");
             if (sq != null) squeal = Loop(sq);
             if (bo != null) burnout = Loop(bo);
             if (sd != null) sand = Loop(sd);
+            var gv = Sfx.Clip("Q8/C12_gravel_crunch_loop"); if (gv != null) gravel = Loop(gv);   // Dr Z's gravel and snow
+            var sn = Sfx.Clip("Q8/C14_snow_crunch_loop"); if (sn != null) snow = Loop(sn);
             // Heavier slide: three layers like a real recording. Low rubber scrub/roar (the weight of the car on the
             // tyre), the mid screech, and the high heavy squeal that only opens up at big angle and speed.
-            var sc = Resources.Load<AudioClip>("DriftKuwait/Audio/tyre_scrub_loop");
-            var ro = Resources.Load<AudioClip>("DriftKuwait/Audio/tyre_drift_roar");
-            var hv = Resources.Load<AudioClip>("DriftKuwait/Audio/tyre_squeal_heavy");
+            var sc = Sfx.Clip("tyre_scrub_loop");
+            var ro = Sfx.Clip("tyre_drift_roar");
+            var hv = Sfx.Clip("tyre_squeal_heavy");
             if (sc != null) scrub = Loop(sc);
             if (ro != null) roar = Loop(ro);
             if (hv != null) heavy = Loop(hv);
@@ -47,13 +49,22 @@ namespace DriftKuwait
 
         void Update()
         {
-            bool onSand = false;
+            bool onSand = false, onGravel = false, onSnow = false;
             foreach (var w in car.wheels)
-                if (w.grounded && w.surface != null && w.surface.GetComponent<SurfaceType>() is SurfaceType st && st.grip < 0.8f) onSand = true;
+                if (w.grounded && w.surface != null && w.surface.GetComponent<SurfaceType>() is SurfaceType st)
+                {
+                    if (st.id == "gravel") onGravel = true;
+                    else if (st.id == "snow" || st.id == "ice") onSnow = true;
+                    else if (st.grip < 0.8f) onSand = true;
+                }
+            bool loose = onSand || onGravel || onSnow;
+            float crunch = Mathf.Clamp01(car.RearSlip + car.SpeedKmh / 80f) * 0.8f * Sfx.SfxVolume;
+            if (gravel != null) gravel.volume = Mathf.Lerp(gravel.volume, onGravel ? crunch : 0f, 0.1f);
+            if (snow != null) snow.volume = Mathf.Lerp(snow.volume, onSnow ? crunch : 0f, 0.1f);
 
-            float slip = onSand ? 0f : car.RearSlip;
+            float slip = loose ? 0f : car.RearSlip;
             float spin = Mathf.Clamp01(car.RearSpin / 8f) * (car.SpeedKmh < 30f ? 1f : 0.4f);
-            aSlip = slip; aSpin = onSand ? 0f : spin;
+            aSlip = slip; aSpin = loose ? 0f : spin;
 
             float v = Sfx.SfxVolume;
             float angle = Mathf.Clamp01((Mathf.Abs(car.DriftAngle) - 8f) / 35f);

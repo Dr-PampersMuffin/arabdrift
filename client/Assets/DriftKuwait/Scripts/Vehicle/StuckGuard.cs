@@ -39,6 +39,7 @@ namespace DriftKuwait
         public void Recover()
         {
             stuckT = 0f; flipT = 0f;
+            if (StageWorld.Current != null) { StageWorld.Current.PutOnRoad(car); return; }   // a stage: back onto its road
             Vector3 p = transform.position;
             Vector3 bestPos = p, bestDir = Flat(transform.forward);
             float bestD = float.MaxValue;

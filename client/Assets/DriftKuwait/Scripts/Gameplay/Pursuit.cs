@@ -170,7 +170,7 @@ namespace DriftKuwait
             p.car.gameplayPower = PowerBy[Mathf.Clamp(difficulty, 0, 2)];
             p.car.counterSteerAssist = 1f;
             p.siren = go.AddComponent<AudioSource>();
-            p.siren.clip = Resources.Load<AudioClip>("DriftKuwait/Audio/siren_dawriya");
+            p.siren.clip = Sfx.Clip("siren_dawriya");
             p.siren.loop = true; p.siren.spatialBlend = 1f; p.siren.minDistance = 8f; p.siren.maxDistance = 220f; p.siren.volume = 0.8f * Sfx.SfxVolume;
             p.siren.dopplerLevel = 0.6f;
             if (p.siren.clip != null) p.siren.Play();

@@ -34,6 +34,8 @@ namespace DriftKuwait
         float laqtaT, laqtaCd = 6f, bigDriftT;
         /// Off in races, tests and cutscenes.
         public static bool LaqtaEnabled = true;
+        /// A stage's التركيز holds slow motion on purpose: don't put the clock back after three seconds.
+        public static bool HeldSlow;
         /// Fired when a لقطة starts (the HUD pops it, the crowd erupts).
         public static event System.Action OnLaqta;
         public bool InLaqta => laqtaT > 0f;
@@ -285,7 +287,7 @@ namespace DriftKuwait
             Muffle(laqtaT > 0f ? Mathf.Clamp01(Mathf.Min(laqtaLen - laqtaT, laqtaT) / 0.25f) : 0f);
             if (wantScale < 1f) { if (Time.timeScale > 0f) { Time.timeScale = wantScale; ownsScale = true; } }
             else if (ownsScale) { if (Time.timeScale > 0f) Time.timeScale = 1f; ownsScale = false; }
-            if (Time.timeScale > 0f && Time.timeScale < 0.999f && laqtaT <= 0f && punch <= 0f)
+            if (Time.timeScale > 0f && Time.timeScale < 0.999f && laqtaT <= 0f && punch <= 0f && !HeldSlow)
             {
                 slowFor += dt;
                 if (slowFor > 3f) { Time.timeScale = 1f; slowFor = 0f; }   // something set slow motion and was gone before putting it back

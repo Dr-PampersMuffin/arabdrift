@@ -27,9 +27,9 @@ namespace DriftKuwait
         void Start()
         {
             groundMask = ~((1 << 2) | (1 << TrafficSystem.TrafficLayer));
-            cheer = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_cheer_big");
-            whistle = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_whistle");
-            var loopClip = Resources.Load<AudioClip>("DriftKuwait/Audio/crowd_drift_loop");
+            cheer = Sfx.Clip("crowd_cheer_big");
+            whistle = Sfx.Clip("crowd_whistle");
+            var loopClip = Sfx.Clip("crowd_drift_loop");
             streetLoop = loopClip;
             share = GfxTier.CrowdShare; shadows = GfxTier.CrowdShadows;
 
@@ -129,7 +129,7 @@ namespace DriftKuwait
         /// The crowd came in their cars: parked along the kerb beside the group, hazards blinking, horns ready.
         void ParkCars(Group g, float halfWidth)
         {
-            if (horn == null) horn = Resources.Load<AudioClip>("DriftKuwait/Audio/horn");
+            if (horn == null) horn = Sfx.Clip("horn");
             Vector3 along = Vector3.Cross(Vector3.up, g.outward).normalized;
             int n = GfxTier.CrowdShare >= 0.6f ? 2 : 1;
             var amber = Mat.Glow("DK_Hazard", new Color(1f, 0.55f, 0.08f), 6f);

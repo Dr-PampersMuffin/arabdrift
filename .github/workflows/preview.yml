@@ -108,6 +108,8 @@ jobs:
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -n -E "\[Preview\]|\[World\]|\[Drive\]|error CS|Exception|NullReference|Shader not found|\[Build\]" "$f" | head -150; done
             echo "----- handling -----"
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -o -E "\[(Handling|Damage|Online|Desert|Police|Radio|Hunt|Store|Reel|Guide|Rival|Corniche|Farms|Suburb|Race)\].*" "$f" | head -120; done
+            echo "----- campaign stages -----"
+            for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -E -A6 "\[StageTour\]|\[Stage\]|\[Tandem\]" "$f" | grep -v "^--$" | head -400; done
             echo "----- stress tests -----"
             echo "--- M1 (feel, first night) ---"
             for f in test-artifacts/*.log client/Logs/*.log; do [ -f "$f" ] && grep -o -E "\[Beat\].*" "$f" | tail -60; done

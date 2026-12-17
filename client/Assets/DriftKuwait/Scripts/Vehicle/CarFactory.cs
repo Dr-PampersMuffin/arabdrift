@@ -418,9 +418,20 @@ namespace DriftKuwait
 
         void Start() { car = GetComponent<DriftCarController>(); input = GetComponent<CarInput>(); mpb = new MaterialPropertyBlock(); lastNight = !NightMode; }
 
+        /// Ghost Mode: every lamp dark until it is turned back on.
+        public bool Off;
+
         void Update()
         {
             if (input == null || tail == null) return;
+            if (Off)
+            {
+                foreach (var b in beams) if (b != null) b.enabled = false;
+                foreach (var r in tail) if (r != null) r.enabled = false;
+                foreach (var h in head) if (h != null) h.enabled = false;
+                lastNight = !NightMode;   // everything comes back on the next frame after
+                return;
+            }
             bool braking = input.Brake > 0.1f || input.Handbrake;
             float k = braking ? (NightMode ? 1f : 0.75f) : (NightMode ? 0.45f : 0f);
             foreach (var r in tail)

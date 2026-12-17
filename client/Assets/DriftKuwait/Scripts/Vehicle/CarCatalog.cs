@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace DriftKuwait
 {
-    /// The launch garage: five street cars (سكاي لاين، كوبرا ٧٩، زيد، سوبرا، هيليكس), plus the patrol sedan.
+    /// The five cars of the bible (fictional names and badges): سهم GT ٧٧، جموح ٧٩، ظافر ٢٨٠، برق ٨٠، ذيب ٤٠, plus the patrol sedan.
+    /// The ids are the old ones so saves, paint and parts carry over.
     /// Bodies come from Resources/DriftKuwait/Cars/<id>/ (Tripo model -> tools/art/car_prep.py -> body.obj + maps).
     /// A car without a 3D body yet still shows in the garage with its reference art and "قريباً" (coming soon).
     public class CarSpec
@@ -29,31 +30,31 @@ namespace DriftKuwait
     {
         public static readonly CarSpec[] Garage =
         {
-            new CarSpec { id = "shaheen", nameAr = "سوبرا", nameEn = "SOBRA", taglineAr = "تيربو .. انطلاقة قوية", cylinderAr = "تيربو ٤ سلندر", slideHold = 1.55f, driftLock = 48f,   // light and eager: flicks in fast
+            new CarSpec { id = "shaheen", nameAr = "برق ٨٠", nameEn = "BARQ 80", taglineAr = "تيربو .. ثبّت السيارة قبل المنعطف", cylinderAr = "تيربو ٦ سلندر", slideHold = 1.55f, driftLock = 48f,   // light and eager: flicks in fast
                 topSpeed = 7.4f, accel = 7.8f, handling = 7.2f, braking = 6.8f, drift = 8.0f,
                 mass = 1150f, baseTorque = 175f, maxRpm = 7200f, turboSpool = 0.55f, boost = 0.55f, turbo = true,
                 frontGrip = 1.15f, rearGrip = 1.0f, handbrakeGrip = 0.42f,
-                rimSpokes = 8, rimColor = new Color(0.17f, 0.17f, 0.18f), rimLip = new Color(0.82f, 0.82f, 0.84f), engineSet = "cobra_turbo" },
-            new CarSpec { id = "ghazal", nameAr = "زيد", nameEn = "ZAYD", taglineAr = "زلق سلس .. زاوية طويلة", cylinderAr = "٦ سلندر", slideHold = 1.85f, driftLock = 52f,   // the angle machine: long, calm, deep
+                rimSpokes = 8, rimColor = new Color(0.17f, 0.17f, 0.18f), rimLip = new Color(0.82f, 0.82f, 0.84f), engineSet = "q8_barq" },
+            new CarSpec { id = "ghazal", nameAr = "ظافر ٢٨٠", nameEn = "ZAFIR 280", taglineAr = "خفيفة وسريعة الدوران .. حطها بدقة", cylinderAr = "٦ سلندر خفيف", slideHold = 1.85f, driftLock = 52f,   // the angle machine: long, calm, deep
                 topSpeed = 7.8f, accel = 6.6f, handling = 7.6f, braking = 6.5f, drift = 8.4f,
                 mass = 1250f, baseTorque = 215f, maxRpm = 6600f, turboSpool = 0.7f, boost = 0.35f, turbo = true,
                 frontGrip = 1.12f, rearGrip = 1.0f, handbrakeGrip = 0.45f,
-                rimSpokes = 0, rimColor = new Color(0.78f, 0.78f, 0.8f), rimLip = new Color(0.85f, 0.85f, 0.87f), engineSet = "cobra_light" },
-            new CarSpec { id = "faris", nameAr = "كوبرا ٧٩", nameEn = "KOBRA 79", taglineAr = "عزم قوي .. تحكم صعب", cylinderAr = "V8 ٥٫٠", slideHold = 1.4f, driftLock = 44f,   // muscle: the tail snaps, catch it
+                rimSpokes = 0, rimColor = new Color(0.78f, 0.78f, 0.8f), rimLip = new Color(0.85f, 0.85f, 0.87f), engineSet = "q8_zafir" },
+            new CarSpec { id = "faris", nameAr = "جموح ٧٩", nameEn = "JAMUH 79", taglineAr = "عزم قوي .. غذّ البانزين لا تفتحه فجأة", cylinderAr = "V8 ٥٫٠", slideHold = 1.4f, driftLock = 44f,   // muscle: the tail snaps, catch it
                 topSpeed = 8.0f, accel = 8.4f, handling = 5.8f, braking = 6.0f, drift = 7.6f,
                 mass = 1380f, baseTorque = 360f, maxRpm = 6000f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.1f, rearGrip = 0.92f, handbrakeGrip = 0.4f,
-                rimSpokes = 10, rimColor = new Color(0.75f, 0.75f, 0.77f), rimLip = new Color(0.8f, 0.8f, 0.82f), engineSet = "cobra" },
-            new CarSpec { id = "wanait", nameAr = "هيليكس", nameEn = "HELIKS", taglineAr = "ملك البر .. تطعيس", cylinderAr = "٤ سلندر", slideHold = 1.5f, driftLock = 42f,   // a pickup: short angles, built for sand
+                rimSpokes = 10, rimColor = new Color(0.75f, 0.75f, 0.77f), rimLip = new Color(0.8f, 0.8f, 0.82f), engineSet = "q8_jamuh" },
+            new CarSpec { id = "wanait", nameAr = "ذيب ٤٠", nameEn = "DHIB 40", taglineAr = "ذيب البر .. اقرأ الطعس وخل الزخم", cylinderAr = "٦ سلندر ٤×٤", slideHold = 1.5f, driftLock = 42f,   // a pickup: short angles, built for sand
                 topSpeed = 5.6f, accel = 5.4f, handling = 5.2f, braking = 5.6f, drift = 6.2f,
                 mass = 1320f, baseTorque = 190f, maxRpm = 5400f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.05f, rearGrip = 0.95f, handbrakeGrip = 0.38f,
-                rimSpokes = 5, rimColor = new Color(0.86f, 0.86f, 0.88f), rimLip = new Color(0.86f, 0.86f, 0.88f), engineSet = "cobra_truck" },
-            new CarSpec { id = "abusitta", nameAr = "سكاي لاين", nameEn = "SKAI LAIN", taglineAr = "قوة هادئة .. زلق طويل", cylinderAr = "٦ سلندر", slideHold = 1.8f, driftLock = 50f,   // quiet power: long smooth slides
+                rimSpokes = 5, rimColor = new Color(0.86f, 0.86f, 0.88f), rimLip = new Color(0.86f, 0.86f, 0.88f), engineSet = "q8_dhib" },
+            new CarSpec { id = "abusitta", nameAr = "سهم GT ٧٧", nameEn = "SAHM GT 77", taglineAr = "متوازنة ومسامحة .. اربط منعطفين بسحبة وحدة", cylinderAr = "٦ سلندر", slideHold = 1.8f, driftLock = 50f,   // quiet power: long smooth slides
                 topSpeed = 7.0f, accel = 6.5f, handling = 6.0f, braking = 6.8f, drift = 8.5f,
                 mass = 1360f, baseTorque = 240f, maxRpm = 6200f, turboSpool = 0.1f, boost = 0f, turbo = false,
                 frontGrip = 1.12f, rearGrip = 0.97f, handbrakeGrip = 0.44f,
-                rimSpokes = 0, rimColor = new Color(0.78f, 0.62f, 0.30f), rimLip = new Color(0.88f, 0.88f, 0.9f), engineSet = "cobra_deep" },
+                rimSpokes = 0, rimColor = new Color(0.78f, 0.62f, 0.30f), rimLip = new Color(0.88f, 0.88f, 0.9f), engineSet = "q8_sahm" },
         };
 
         public static readonly CarSpec Patrol = new CarSpec

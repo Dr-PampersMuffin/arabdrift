@@ -6,7 +6,7 @@ namespace DriftKuwait
 {
     /// Screen flow: title -> garage -> drive (with pause) -> back. One scene; the Salwa world is built once at boot and
     /// the drive camera sits in it, the menus draw over it. Also registers the cloud-preview shots.
-    public class GameFlow : MonoBehaviour
+    public partial class GameFlow : MonoBehaviour
     {
         public static GameFlow I { get; private set; }
 
@@ -91,6 +91,7 @@ namespace DriftKuwait
                                   () => { var g = GameObject.Find("DK_Story"); if (g != null) Destroy(g); });
             PreviewHooks.Register("04b_map_ch2", () => f.PreviewScreen(() => { Story.Chapter = 2; f.ShowMap(); }), () => Story.Chapter = 1);
             PreviewHooks.StartDrive = () => f.StartDrive("shaheen", false);
+            f.RegisterStagePreviews();
             return f;
         }
 
@@ -130,10 +131,10 @@ namespace DriftKuwait
             Sfx.Music("mus_menu");
         }
 
-        /// PLAY: first time shows how to play, then the map.
+        /// PLAY: first time shows how to play, then the campaign's stages.
         public void Play()
         {
-            System.Action next = () => { if (!HowToPlay.Seen) HowToPlay.Show(ShowMap); else ShowMap(); };
+            System.Action next = () => { if (!HowToPlay.Seen) HowToPlay.Show(ShowStages); else ShowStages(); };
             if (!Story.IntroSeen && !PreviewHooks.Active)
             {
                 Story.BeginChapter1();
@@ -236,8 +237,6 @@ namespace DriftKuwait
                 drifters.player = freeRoam.car; drifters.hud = hud;
                 desert = new GameObject("DK_Desert").AddComponent<DesertActivities>();   // cone course, convoy, balloons, wildlife photos, hidden spots
                 desert.car = freeRoam.car; desert.hud = hud; desert.scorer = scorer;
-                var hunt = desert.gameObject.AddComponent<Hunt>();   // bird hunt from the back of the pickup
-                hunt.car = freeRoam.car; hunt.hud = hud;
             }
             if (!PreviewHooks.Active && runner == null && !HowToPlay.Seen && !ColdOpen.Running) hud.PlayIntro();
         }
@@ -260,6 +259,7 @@ namespace DriftKuwait
 
         void EndDrive()
         {
+            EndStage();
             if (runner != null) Destroy(runner.gameObject);
             runner = null;
             foreach (var r in Object.FindObjectsByType<ResultsScreen>(FindObjectsSortMode.None)) Destroy(r.gameObject);

@@ -8,7 +8,7 @@ namespace DriftKuwait
     /// Presets are switchable at runtime (F1..F4 in editor) for the look tests.
     public static class Atmosphere
     {
-        public enum Preset { ClearDay, GoldenHour, NoonHaze, Ghubar, Night }
+        public enum Preset { ClearDay, GoldenHour, NoonHaze, Ghubar, Night, BlueHour, Sunset }
         /// The look the game opens with: a clear Kuwaiti afternoon, blue sky and white clouds.
         public const Preset Day = Preset.ClearDay;
         static Light sun;
@@ -133,7 +133,7 @@ namespace DriftKuwait
         {
             Current = p;
             Version++;
-            IsNight = p == Preset.Night;
+            IsNight = p == Preset.Night || p == Preset.BlueHour;
             CarLights.NightMode = IsNight;
             var ca = volume != null && volume.sharedProfile.TryGet(out ColorAdjustments c) ? c : null;
             RenderSettings.fog = true;
@@ -199,6 +199,32 @@ namespace DriftKuwait
                     SetSky(new Color(0.85f, 0.62f, 0.30f), 4.5f, 0.9f, 0.02f);
                     Grade(ca, 0.05f, 6f, -20f, new Color(1f, 0.88f, 0.68f));
                     break;
+                case Preset.BlueHour:
+                    // Just after sunset: no direct sun, a deep blue sky, the city lights coming on (lamps are on)
+                    sun.transform.rotation = Quaternion.Euler(14f, 150f, 0f);
+                    sun.color = new Color(0.55f, 0.62f, 0.95f);
+                    sun.intensity = 0.55f;
+                    RenderSettings.ambientSkyColor = new Color(0.30f, 0.36f, 0.58f);
+                    RenderSettings.ambientEquatorColor = new Color(0.36f, 0.30f, 0.34f);
+                    RenderSettings.ambientGroundColor = new Color(0.12f, 0.10f, 0.10f);
+                    RenderSettings.fogColor = new Color(0.30f, 0.32f, 0.46f);
+                    RenderSettings.fogDensity = 0.0030f;
+                    SetSky(new Color(0.30f, 0.38f, 0.62f), 1.4f, 0.55f, 0.0f);
+                    Grade(ca, 0.15f, 16f, 4f, new Color(0.94f, 0.95f, 1f));
+                    break;
+                case Preset.Sunset:
+                    // The sun on the horizon: long orange light across the ground, a pink-violet sky behind
+                    sun.transform.rotation = Quaternion.Euler(4f, -60f, 0f);
+                    sun.color = new Color(1f, 0.52f, 0.30f);
+                    sun.intensity = 2.0f;
+                    RenderSettings.ambientSkyColor = new Color(0.46f, 0.40f, 0.62f);
+                    RenderSettings.ambientEquatorColor = new Color(0.62f, 0.46f, 0.42f);
+                    RenderSettings.ambientGroundColor = new Color(0.26f, 0.20f, 0.18f);
+                    RenderSettings.fogColor = new Color(0.80f, 0.55f, 0.52f);
+                    RenderSettings.fogDensity = 0.0020f;
+                    SetSky(new Color(0.70f, 0.50f, 0.62f), 1.6f, 1.0f, 0.06f);
+                    Grade(ca, 0f, 20f, 12f, new Color(1f, 0.94f, 0.92f));
+                    break;
                 case Preset.Night:
                     sun.transform.rotation = Quaternion.Euler(-12f, -40f, 0f);
                     sun.color = new Color(0.55f, 0.66f, 0.9f);    // moonlight
@@ -218,7 +244,7 @@ namespace DriftKuwait
             // The sky photo is only the backdrop and reflections; the scene keeps its tuned three-colour ambient light
             // (lighting from an HDR sky blew the image out to white on device).
             foreach (var l in Object.FindObjectsByType<StreetLamp>(FindObjectsSortMode.None))
-                l.SetOn(p == Preset.Night);
+                l.SetOn(IsNight);
             SalwaBlockBuilder.SetNight(p == Preset.Night);
             if (bloomFx != null)
             {
@@ -246,6 +272,14 @@ namespace DriftKuwait
             ca.contrast.Override(contrast);
             ca.saturation.Override(saturation);
             ca.colorFilter.Override(filter);
+        }
+
+        /// The reflection probe follows the playing area (the Salwa world at the origin, a stage's square at 500, 500).
+        public static void ProbeAt(Vector3 centre)
+        {
+            if (probe == null) return;
+            probe.transform.position = centre + Vector3.up * 3f;
+            probe.RenderProbe();
         }
 
         public static void ConfigureCamera(Camera cam)
