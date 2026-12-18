@@ -17,9 +17,15 @@ namespace DriftKuwait
             for (int i = 0; i < n; i++)
             {
                 string id = police ? "dawriya" : spec.enemy;
-                var ai = StageAI.Spawn(id, Pack, Mathf.Max(0f, R.Along - 45f - i * 22f), (i % 2 == 0 ? -2.5f : 2.5f), StageAI.Mode.Chase, Car);
-                if (ai == null && !police) ai = StageAI.Spawn("tr_safari", Pack, Mathf.Max(0f, R.Along - 45f - i * 22f), 0f, StageAI.Mode.Chase, Car);
+                // behind you; at the very start of a point-to-point road there is no behind, so they wait at the line
+                // a few metres to the side and give you a head start
+                float at = R.Along - 45f - i * 22f, lat = i % 2 == 0 ? -2.5f : 2.5f;
+                bool wait = false;
+                if (!Pack.closedLoop && at < 0f) { at = 0f; lat = (i % 2 == 0 ? -1f : 1f) * (Pack.width * 0.5f + 3f + i * 2f); wait = true; }
+                var ai = StageAI.Spawn(id, Pack, at, lat, StageAI.Mode.Chase, Car);
+                if (ai == null && !police) ai = StageAI.Spawn("tr_safari", Pack, at, lat, StageAI.Mode.Chase, Car);
                 if (ai == null) continue;
+                if (wait) { ai.enabled = false; ai.car.Body.isKinematic = true; waiting.Add(ai); headStart = 4f; }
                 ai.aggressive = aggressive; ai.skill = 1.04f;
                 if (police) ai.Siren();
                 chasers.Add(R.Own(ai));
@@ -27,8 +33,18 @@ namespace DriftKuwait
         }
 
         /// Caught: boxed in at a crawl next to one of them for three seconds.
+        readonly List<StageAI> waiting = new List<StageAI>();
+        float headStart;
+
         protected bool Busted(float dt)
         {
+            if (headStart > 0f)
+            {
+                headStart -= dt;
+                if (headStart > 0f) return false;
+                foreach (var w in waiting) if (w != null) { w.car.Body.isKinematic = false; w.enabled = true; }
+                waiting.Clear();
+            }
             float nearest = float.MaxValue;
             foreach (var c in chasers) if (c != null && !c.Disabled) nearest = Mathf.Min(nearest, Vector3.Distance(c.transform.position, Car.transform.position));
             if (nearest < 7.5f && Car.SpeedKmh < 14f) bustT += dt; else bustT = Mathf.Max(0f, bustT - dt);
