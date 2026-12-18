@@ -34,7 +34,6 @@ public static class BuildScript
         "Skybox/Procedural",
         "Skybox/Panoramic",
         "Sprites/Default",
-        "Universal Render Pipeline/Terrain/Lit",   // the 36 stage terrains (Dr Z's heightmaps)
     };
 
     [MenuItem("Arab Drift/Build iOS (Xcode project)")]
@@ -214,7 +213,7 @@ public static class BuildScript
         KeepVariant("Universal Render Pipeline/Lit", "lit_normal_metal", "_NORMALMAP", "_METALLICSPECGLOSSMAP");
         KeepVariant("Universal Render Pipeline/Lit", "lit_transparent", "_SURFACE_TYPE_TRANSPARENT");
         KeepVariant("Universal Render Pipeline/Lit", "lit_alphatest", "_ALPHATEST_ON");
-        KeepVariant("Universal Render Pipeline/Terrain/Lit", "terrain_normal", "_NORMALMAP");
+        KeepVariant("Universal Render Pipeline/Lit", "lit_detail", "_DETAIL_MULX2");
         KeepVariant("Universal Render Pipeline/Particles/Unlit", "pu_transparent", "_SURFACE_TYPE_TRANSPARENT");
         KeepVariant("Universal Render Pipeline/Particles/Unlit", "pu_soft", "_SURFACE_TYPE_TRANSPARENT", "_SOFTPARTICLES_ON", "_FADING_ON");
         KeepVariant("Universal Render Pipeline/Particles/Lit", "pl_soft", "_SURFACE_TYPE_TRANSPARENT", "_SOFTPARTICLES_ON", "_FADING_ON");

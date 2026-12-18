@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DriftKuwait
 {
-    /// Builds one of Dr Z's stages where the car can drive it: his ground (a Unity terrain from his heightmap, real
+    /// Builds one of Dr Z's stages where the car can drive it: his ground (meshes from his heightmap over a hidden terrain collider, real
     /// photo-scanned layers in his four layer names), his road (a 12 m ribbon on his centre line, lane paint on the
     /// tarmac ones, a solid collider), his props, the sea or the ford, the light for his time of day, a landscape
     /// running on past the edges into the haze, and walls you cannot see at the edge of the square.
@@ -153,14 +153,11 @@ namespace DriftKuwait
             go.name = "Stage_Terrain";
             go.transform.SetParent(transform, false);
             terrain = go.GetComponent<Terrain>();
-            var sh = Shader.Find("Universal Render Pipeline/Terrain/Lit");
-            if (sh != null) terrain.materialTemplate = new Material(sh) { name = "DK_StageTerrain" };
-            terrain.materialTemplate?.EnableKeyword("_NORMALMAP");
-            terrain.heightmapPixelError = 6f;
-            terrain.basemapDistance = 220f;
-            terrain.drawInstanced = true;
-            terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+            // the terrain itself is only the collider and the height lookups; what you see is StageGround's meshes
+            terrain.drawHeightmap = false;
             terrain.drawTreesAndFoliage = false;
+            terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            StageGround.Build(transform, td, a, layers);
             // how the ground off the road grips and sounds (the road has its own)
             var st = go.AddComponent<SurfaceType>();
             switch (pack.biome)
