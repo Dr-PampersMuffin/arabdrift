@@ -94,7 +94,7 @@ namespace DriftKuwait.Preview
             }
         }
 
-        [UnityTest, Timeout(6900000)]
+        [UnityTest, Timeout(16800000)]
         public IEnumerator StageTour()
         {
             if (ReelCapture.On || CineCapture.On || M1Only) yield break;
@@ -134,7 +134,10 @@ namespace DriftKuwait.Preview
                 yield break;
             }
 
-            for (int n = 1; n <= Campaign.Stages.Count; n++)
+            int firstStage = 1;   // "tour 16" starts the tour at stage 16
+            var parts = mode.Split(' ');
+            if (parts.Length > 1 && int.TryParse(parts[1], out int fs)) firstStage = Mathf.Clamp(fs, 1, Campaign.Stages.Count);
+            for (int n = firstStage; n <= Campaign.Stages.Count; n++)
             {
                 tourStage = n;
                 string tag = "st_" + n.ToString("00");

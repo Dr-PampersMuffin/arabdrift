@@ -119,7 +119,7 @@ namespace DriftKuwait
             arrow = R.Own(FreeRoam.MakeGuideArrow(new Color(1f, 0.6f, 0.2f, 0.85f), "DK_RescueArrow").gameObject).transform;
             for (int i = 0; i < spec.count; i++)
             {
-                var ai = StageAI.Spawn(spec.enemy, Pack, Mathf.Max(0f, R.Along - 30f - i * 15f), i % 2 == 0 ? -3f : 3f, StageAI.Mode.Race, Car);
+                var ai = StageAI.Spawn(spec.enemy, Pack, Mathf.Max(0f, R.Along - 30f - i * 15f), i % 2 == 0 ? -4.5f : 4.5f, StageAI.Mode.Race, Car);
                 if (ai == null) continue;
                 ai.rubberBand = false; ai.skill = 0.92f;
                 rivals.Add(R.Own(ai));
