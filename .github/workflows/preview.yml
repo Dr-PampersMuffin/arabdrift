@@ -83,6 +83,8 @@ jobs:
           n=${{ github.run_number }}
           mkdir -p out/previews/run-$n
           cp previews/*.png out/previews/run-$n/ 2>/dev/null || true
+          # the whole play-mode log, compressed, so a slow or failing stage can be traced line by line
+          for f in test-artifacts/*.log; do [ -f "$f" ] && gzip -c "$f" > "out/previews/run-$n/$(basename "$f").gz"; done
           # reel footage: each clip folder of numbered frames becomes one mp4
           if [ -d previews/reel ]; then
             command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)

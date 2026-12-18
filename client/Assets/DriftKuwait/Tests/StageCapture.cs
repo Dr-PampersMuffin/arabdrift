@@ -29,14 +29,26 @@ namespace DriftKuwait.Preview
         {
             IEnumerator Measure(string label)
             {
-                for (int i = 0; i < 3; i++) yield return null;
+                yield return null;
                 float t = Time.realtimeSinceStartup;
-                for (int i = 0; i < 8; i++) yield return null;
-                Debug.Log($"[StageTour] perf stage {n} {label}: {(Time.realtimeSinceStartup - t) * 1000f / 8f:F0} ms/frame");
+                for (int i = 0; i < 2; i++) yield return null;
+                Debug.Log($"[StageTour] perf stage {n} {label}: {(Time.realtimeSinceStartup - t) * 1000f / 2f:F0} ms/frame");
             }
             yield return Measure("all");
             var w = StageWorld.Current;
             if (w == null) { Debug.Log("[StageTour] perf: no world"); yield break; }
+            var ter = Object.FindAnyObjectByType<Terrain>();
+            if (ter != null)
+            {
+                Debug.Log($"[StageTour] perf terrain instanced={ter.drawInstanced} pixelError={ter.heightmapPixelError} shadows={ter.shadowCastingMode} layers={ter.terrainData.terrainLayers.Length} mat={(ter.materialTemplate != null ? ter.materialTemplate.shader.name : "none")}");
+                ter.drawInstanced = !ter.drawInstanced;
+                yield return Measure("terrain instanced=" + ter.drawInstanced);
+                ter.drawInstanced = !ter.drawInstanced;
+                var sc = ter.shadowCastingMode;
+                ter.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                yield return Measure("terrain shadows off");
+                ter.shadowCastingMode = sc;
+            }
             var parts = new List<GameObject>();
             foreach (Transform c in w.transform) parts.Add(c.gameObject);
             var groups = new Dictionary<string, List<GameObject>>();
@@ -110,7 +122,9 @@ namespace DriftKuwait.Preview
                 {
                     flow.StartStage(pn);
                     int fr = 0;
-                    while ((StageRunner.Current == null || !StageRunner.Current.running) && fr < 400) { fr++; yield return null; }
+                    float rt = Time.realtimeSinceStartup;
+                    while ((StageRunner.Current == null || !StageRunner.Current.running) && fr < 30) { fr++; yield return null; }
+                    Debug.Log($"[StageTour] perf stage {pn}: running={(StageRunner.Current != null && StageRunner.Current.running)} after {fr} frames, {Time.realtimeSinceStartup - rt:F1}s");
                     yield return PerfProbe(pn);
                     flow.ShowTitle();
                     yield return null;

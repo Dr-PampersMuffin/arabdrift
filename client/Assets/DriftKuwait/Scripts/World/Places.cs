@@ -8,6 +8,8 @@ namespace DriftKuwait
     {
         public static (string name, string sub) At(Vector3 p)
         {
+            var st = StageRunner.Current;
+            if (st != null && st.def != null) return (st.def.placeAr, "المرحلة " + UIKit.Num(st.def.n));
             if (p.z > 1300f && p.x > 60f && p.x < 420f) return ("أبراج الكويت", "شارع الخليج");
             if (p.z > 1080f) return ("شارع الخليج", p.x < -300f ? "الكورنيش" : "البحر");
             if (p.x > 1150f) return ("الرميثية", p.z > 0f ? "الجمعية" : "الدوّار");
