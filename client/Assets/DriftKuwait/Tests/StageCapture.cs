@@ -24,6 +24,64 @@ namespace DriftKuwait.Preview
             if (l.Count < 6) l.Add(type + ": " + msg + (type == LogType.Exception ? " @ " + (stack ?? "").Split('\n')[0] : ""));
         }
 
+        /// Milliseconds per frame with each part of the stage switched off in turn, to find what is slow.
+        static IEnumerator PerfProbe(int n)
+        {
+            IEnumerator Measure(string label)
+            {
+                for (int i = 0; i < 3; i++) yield return null;
+                float t = Time.realtimeSinceStartup;
+                for (int i = 0; i < 8; i++) yield return null;
+                Debug.Log($"[StageTour] perf stage {n} {label}: {(Time.realtimeSinceStartup - t) * 1000f / 8f:F0} ms/frame");
+            }
+            yield return Measure("all");
+            var w = StageWorld.Current;
+            if (w == null) { Debug.Log("[StageTour] perf: no world"); yield break; }
+            var parts = new List<GameObject>();
+            foreach (Transform c in w.transform) parts.Add(c.gameObject);
+            var groups = new Dictionary<string, List<GameObject>>();
+            foreach (var g in parts)
+            {
+                string k = g.name.StartsWith("Props_") ? "Props" : g.name.StartsWith("Floodlight") ? "Floodlight" : g.name;
+                if (!groups.TryGetValue(k, out var l)) groups[k] = l = new List<GameObject>();
+                l.Add(g);
+            }
+            foreach (var kv in groups)
+            {
+                foreach (var g in kv.Value) g.SetActive(false);
+                yield return Measure("without " + kv.Key + " x" + kv.Value.Count);
+                foreach (var g in kv.Value) g.SetActive(true);
+            }
+            foreach (var nm in new[] { "DK_Weather", "DK_ActionPad", "DK_DriveHUD", "DK_Stage" })
+            {
+                var o = GameObject.Find(nm);
+                if (o == null) continue;
+                o.SetActive(false);
+                yield return Measure("without " + nm);
+                o.SetActive(true);
+            }
+            var r = StageRunner.Current;
+            if (r != null && r.car != null)
+            {
+                r.car.gameObject.SetActive(false);
+                yield return Measure("without car");
+                r.car.gameObject.SetActive(true);
+            }
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var data = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                bool pp = data != null && data.renderPostProcessing;
+                if (data != null) { data.renderPostProcessing = false; yield return Measure("without postfx"); data.renderPostProcessing = pp; }
+                float sd = QualitySettings.shadowDistance;
+                var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+                if (urp != null) { float d = urp.shadowDistance; urp.shadowDistance = 0f; yield return Measure("without shadows"); urp.shadowDistance = d; }
+                cam.enabled = false;
+                yield return Measure("camera off");
+                cam.enabled = true;
+            }
+        }
+
         [UnityTest, Timeout(6900000)]
         public IEnumerator StageTour()
         {
@@ -32,38 +90,56 @@ namespace DriftKuwait.Preview
             Directory.CreateDirectory(OutDir);
             Beat.Start();
             PreviewHooks.Active = true;
-            if (GameFlow.I == null) { GameBootstrap.Boot(); yield return new WaitForSeconds(1f); }
+            if (GameFlow.I == null) { GameBootstrap.Boot(); yield return new WaitForSecondsRealtime(1f); }
             var flow = GameFlow.I;
             Application.logMessageReceived += OnStageLog;
 
             tourStage = 0;
             flow.ShowStages();
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSecondsRealtime(0.8f);
             Capture("st_00_select");
             StageCard.Show(Campaign.Get(1), null);
             yield return null;
             Capture("st_00_card");
             { var c = GameObject.Find("DK_StageCard"); if (c != null) Object.Destroy(c); }
 
+            string mode = StagesOnly ? File.ReadAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/stages_only"))).Trim() : "";
+            if (mode.StartsWith("perf"))
+            {
+                foreach (int pn in new[] { 1, 5, 13 })
+                {
+                    flow.StartStage(pn);
+                    int fr = 0;
+                    while ((StageRunner.Current == null || !StageRunner.Current.running) && fr < 400) { fr++; yield return null; }
+                    yield return PerfProbe(pn);
+                    flow.ShowTitle();
+                    yield return null;
+                }
+                Application.logMessageReceived -= OnStageLog;
+                PreviewHooks.Active = false;
+                yield break;
+            }
+
             for (int n = 1; n <= Campaign.Stages.Count; n++)
             {
                 tourStage = n;
                 string tag = "st_" + n.ToString("00");
                 float t0 = Time.realtimeSinceStartup;
+                Debug.Log($"[StageTour] building stage {n}");
                 flow.StartStage(n);
                 float wait = 0f;
                 while ((StageRunner.Current == null || !StageRunner.Current.running) && wait < 60f) { wait += Time.unscaledDeltaTime; yield return null; }
                 var r = StageRunner.Current;
                 if (r == null) { Debug.LogError($"[StageTour] stage {n} did not start"); continue; }
                 Debug.Log($"[StageTour] stage {n} '{r.def.titleAr}' ready in {Time.realtimeSinceStartup - t0:F1}s, road {r.pack.Length:F0} m, first phase {r.def.phases[0].kind}");
-                yield return new WaitForSeconds(1.2f);
+                yield return new WaitForSecondsRealtime(1.2f);
                 Capture(tag + "_a_start");
 
                 // a few seconds on the road: steer at a point ahead, keep a steady pace
                 float drive = 0f;
                 while (drive < 6f && StageRunner.Current == r && r.car != null && !r.car.Body.isKinematic)
                 {
-                    drive += Time.deltaTime;
+                    drive += Time.unscaledDeltaTime;
                     var target = r.pack.PointAt(r.Along + 24f);
                     Vector3 to = target - r.car.transform.position; to.y = 0f;
                     float ang = Vector3.SignedAngle(r.car.transform.forward, to, Vector3.up);
@@ -95,7 +171,7 @@ namespace DriftKuwait.Preview
                 int errs = stageErrors.TryGetValue(n, out var el) ? el.Count : 0;
                 Debug.Log($"[StageTour] stage {n} done, phase {r.phaseIndex} {(r.phase != null ? r.phase.GetType().Name : "-")}, errors {errs}");
                 flow.ShowTitle();
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSecondsRealtime(0.5f);
             }
 
             // a finished stage's results card
