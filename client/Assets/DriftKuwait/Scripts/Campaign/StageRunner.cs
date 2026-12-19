@@ -116,6 +116,7 @@ namespace DriftKuwait
                 {
                     yield return null;
                     r = phase.Tick(Time.deltaTime);
+                    if (SkipPhase) { SkipPhase = false; r = StagePhase.Result.Won; }   // the preview tour walks every phase
                 }
                 phase.End();
                 Debug.Log($"[Stage] {def.n} phase {phaseIndex} {spec.kind} {r} score {phase.score} {phase.failAr}");
@@ -130,6 +131,9 @@ namespace DriftKuwait
             phase = null;
             yield return Finish(true);
         }
+
+        /// Set by the preview tour: the current phase counts as won and the next one begins.
+        public static bool SkipPhase;
 
         Transform roadArrow;
         float wrongWayT, lostT;

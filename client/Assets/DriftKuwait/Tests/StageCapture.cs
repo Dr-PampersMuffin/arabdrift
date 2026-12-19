@@ -137,7 +137,9 @@ namespace DriftKuwait.Preview
             int firstStage = 1;   // "tour 16" starts the tour at stage 16
             var parts = mode.Split(' ');
             if (parts.Length > 1 && int.TryParse(parts[1], out int fs)) firstStage = Mathf.Clamp(fs, 1, Campaign.Stages.Count);
-            for (int n = firstStage; n <= Campaign.Stages.Count; n++)
+            int lastStage = Campaign.Stages.Count;   // "tour 13 24" runs 13 to 24
+            if (parts.Length > 2 && int.TryParse(parts[2], out int ls)) lastStage = Mathf.Clamp(ls, firstStage, Campaign.Stages.Count);
+            for (int n = firstStage; n <= lastStage; n++)
             {
                 tourStage = n;
                 string tag = "st_" + n.ToString("00");
@@ -152,39 +154,43 @@ namespace DriftKuwait.Preview
                 yield return new WaitForSecondsRealtime(1.2f);
                 Capture(tag + "_a_start");
 
-                // a few seconds on the road: steer at a point ahead, keep a steady pace
-                float drive = 0f;
-                while (drive < 6f && StageRunner.Current == r && r.car != null && !r.car.Body.isKinematic)
+                // every phase in turn: a few seconds of it (driving where it drives), a shot, then on to the next
+                for (int k = 0; k < r.def.phases.Length && StageRunner.Current == r; k++)
                 {
-                    drive += Time.unscaledDeltaTime;
-                    var target = r.pack.PointAt(r.Along + 24f);
-                    Vector3 to = target - r.car.transform.position; to.y = 0f;
-                    float ang = Vector3.SignedAngle(r.car.transform.forward, to, Vector3.up);
-                    CarInput.TouchSteer = Mathf.Clamp(ang / 30f, -1f, 1f);
-                    CarInput.TouchThrottle = r.car.SpeedKmh < 70f ? 0.8f : 0.2f;
-                    yield return null;
+                    float t1 = 0f;
+                    while (StageRunner.Current == r && r.phaseIndex < k && t1 < 15f) { t1 += Time.unscaledDeltaTime; yield return null; }
+                    if (StageRunner.Current != r || !r.running) break;
+                    float drive = 0f;
+                    while (drive < 4.5f && StageRunner.Current == r && r.running && r.phaseIndex == k)
+                    {
+                        drive += Time.unscaledDeltaTime;
+                        if (r.car != null && !r.car.Body.isKinematic)
+                        {
+                            var target = r.pack.PointAt(r.Along + 24f);
+                            Vector3 to = target - r.car.transform.position; to.y = 0f;
+                            float ang = Vector3.SignedAngle(r.car.transform.forward, to, Vector3.up);
+                            CarInput.TouchSteer = Mathf.Clamp(ang / 30f, -1f, 1f);
+                            CarInput.TouchThrottle = r.car.SpeedKmh < 70f ? 0.8f : 0.2f;
+                        }
+                        yield return null;
+                    }
+                    CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
+                    if (StageRunner.Current == r && r.running && r.phaseIndex == k)
+                    {
+                        Capture(tag + "_p" + k + "_" + r.def.phases[k].kind);
+                        Debug.Log($"[StageTour] stage {n} phase {k} {r.def.phases[k].kind} shot");
+                        StageRunner.SkipPhase = true;
+                    }
+                    else Debug.Log($"[StageTour] stage {n} phase {k} {r.def.phases[k].kind} ended by itself");
                 }
                 CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
-                if (StageRunner.Current == r) Capture(tag + "_b_drive");
+                // the results card
+                float t2 = 0f;
+                while (GameObject.Find("DK_StageResults") == null && t2 < 20f) { t2 += Time.unscaledDeltaTime; yield return null; }
+                yield return null;
+                if (GameObject.Find("DK_StageResults") != null) Capture(tag + "_z_result");
+                else Debug.LogError($"[StageTour] stage {n}: no results card");
 
-                // the stage from the air
-                var cam = Camera.main;
-                if (cam != null && StageRunner.Current == r)
-                {
-                    var dc = cam.GetComponent<DriftCamera>();
-                    bool was = dc != null && dc.enabled;
-                    if (dc != null) dc.enabled = false;
-                    var mid = r.pack.PointAt(r.pack.Length * 0.5f);
-                    var centre = (mid + new Vector3(500f, mid.y, 500f)) * 0.5f;
-                    cam.transform.position = centre + new Vector3(-260f, 280f, -340f);
-                    cam.transform.rotation = Quaternion.LookRotation(centre - cam.transform.position);
-                    float fov = cam.fieldOfView; cam.fieldOfView = 50f;
-                    float far = cam.farClipPlane; cam.farClipPlane = Mathf.Max(far, 3000f);
-                    yield return null;
-                    CaptureWith(cam, tag + "_c_air", false);
-                    cam.fieldOfView = fov; cam.farClipPlane = far;
-                    if (dc != null) dc.enabled = was;
-                }
                 int errs = stageErrors.TryGetValue(n, out var el) ? el.Count : 0;
                 Debug.Log($"[StageTour] stage {n} done, phase {r.phaseIndex} {(r.phase != null ? r.phase.GetType().Name : "-")}, errors {errs}");
                 flow.ShowTitle();
