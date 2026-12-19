@@ -3,19 +3,19 @@ using UnityEngine;
 
 namespace DriftKuwait
 {
-    /// Dr Z's recorded engines (bible cues C01-C05): five steady loops per car, idle, mid and high RPM, each high and mid
-    /// on load and off load, recorded at a constant pitch. Crossfaded by RPM, blended by throttle, pitched to the RPM.
+    /// Dr Z's recorded engines (bible cues C01-C05), cut from his own exhaust recordings by tools/audio/build_engines.py:
+    /// five steady loops per car, idle, mid and high RPM, each high and mid on load and off load, at a constant pitch. Crossfaded by RPM, blended by throttle, pitched to the RPM.
     /// Plus the car's own backfire pops on a lift (C06), and Barq's turbo whistle and spool (C07).
     public partial class EngineAudio
     {
-        struct RecSet { public string name; public int code; public float idle, mid, high; }
+        struct RecSet { public string name; public int code; public float idle, mid, high, gamma; }
         static readonly Dictionary<string, RecSet> Recorded = new Dictionary<string, RecSet>
         {
-            { "q8_sahm",  new RecSet { name = "Sahm",  code = 1, idle = 850f, mid = 3600f, high = 6800f } },
-            { "q8_jamuh", new RecSet { name = "Jamuh", code = 2, idle = 700f, mid = 3000f, high = 5800f } },
-            { "q8_zafir", new RecSet { name = "Zafir", code = 3, idle = 900f, mid = 3800f, high = 7200f } },
-            { "q8_barq",  new RecSet { name = "Barq",  code = 4, idle = 800f, mid = 3600f, high = 6800f } },
-            { "q8_dhib",  new RecSet { name = "Dhib",  code = 5, idle = 650f, mid = 2400f, high = 4000f } },
+            { "q8_sahm",  new RecSet { name = "Sahm",  code = 1, idle = 850f, mid = 3600f, high = 6800f, gamma = 0.706f } },
+            { "q8_jamuh", new RecSet { name = "Jamuh", code = 2, idle = 700f, mid = 3000f, high = 5800f, gamma = 0.537f } },
+            { "q8_zafir", new RecSet { name = "Zafir", code = 3, idle = 900f, mid = 3800f, high = 7200f, gamma = 0.591f } },
+            { "q8_barq",  new RecSet { name = "Barq",  code = 4, idle = 800f, mid = 3600f, high = 6800f, gamma = 0.516f } },
+            { "q8_dhib",  new RecSet { name = "Dhib",  code = 5, idle = 650f, mid = 2400f, high = 4000f, gamma = 0.518f } },
         };
 
         /// The car's name in the cue files (Sahm, Jamuh ...) for its start, stop and backfire sounds; null if not recorded.
@@ -69,11 +69,14 @@ namespace DriftKuwait
             wIdle = Mathf.Sqrt(Mathf.Clamp01(wIdle)); wMid = Mathf.Sqrt(wMid); wHigh = Mathf.Sqrt(Mathf.Clamp01(wHigh));
             float on = Mathf.Sqrt(load), off = Mathf.Sqrt(1f - load);
 
-            Set(rIdle, wIdle * 0.85f * v * cut, rpm / rec.idle);
-            Set(rMidOn, wMid * on * v * cut, rpm / rec.mid);
-            Set(rMidOff, wMid * off * 0.9f * v, rpm / rec.mid);
-            Set(rHighOn, wHigh * on * v * cut, rpm / rec.high);
-            Set(rHighOff, wHigh * off * 0.9f * v, rpm / rec.high);
+            // Dr Z's revs span about 3x the idle where the game's rev range spans 6-8x: the pitch follows the RPM on
+            // a power curve (gamma) so every loop sits at its own recorded pitch where it plays loudest
+            float g = rec.gamma > 0f ? rec.gamma : 1f;
+            Set(rIdle, wIdle * 0.85f * v * cut, Mathf.Pow(rpm / rec.idle, g));
+            Set(rMidOn, wMid * on * v * cut, Mathf.Pow(rpm / rec.mid, g));
+            Set(rMidOff, wMid * off * 0.9f * v, Mathf.Pow(rpm / rec.mid, g));
+            Set(rHighOn, wHigh * on * v * cut, Mathf.Pow(rpm / rec.high, g));
+            Set(rHighOff, wHigh * off * 0.9f * v, Mathf.Pow(rpm / rec.high, g));
 
             // a sharp lift from high revs: the exhaust pops and crackles
             popCooldown -= dt;
