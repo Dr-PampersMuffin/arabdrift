@@ -37,6 +37,31 @@ def fbm(seed, n=512):
     return (acc - acc.min()) / (acc.max() - acc.min() + 1e-6)
 
 
+MAX_GRADE = 0.16                  # 16 %: steep for a road, still drivable
+
+
+def drivable(pts, closed):
+    """The road's height profile, smoothed along its length (about 30 m) and limited to MAX_GRADE: the source points
+    carry metre-scale jumps (up to 115 % between neighbours) that a car can only climb as a wall or fall through."""
+    p = pts.copy()
+    n = len(p)
+    seq = np.vstack([p, p[:1]]) if closed else p
+    ds = np.hypot(np.diff(seq[:, 0]), np.diff(seq[:, 2]))
+    step = max(0.5, float(np.median(ds)))
+    y = p[:, 1].astype(np.float64)
+    y = ndimage.gaussian_filter1d(y, max(1.0, 15.0 / step), mode='wrap' if closed else 'nearest')
+    seg = ds if closed else np.append(ds, ds[-1])
+    for _ in range(4 if closed else 1):
+        for i in range(1, n):              # forward and backward passes: no step steeper than the cap
+            lim = MAX_GRADE * seg[i - 1]
+            y[i] = min(max(y[i], y[i - 1] - lim), y[i - 1] + lim)
+        for i in range(n - 2, -1, -1):
+            lim = MAX_GRADE * seg[i]
+            y[i] = min(max(y[i], y[i + 1] - lim), y[i + 1] + lim)
+    p[:, 1] = y.astype(np.float32)
+    return p
+
+
 def pack(num, hm_file, js_file):
     j = json.load(open(js_file))
     t = j['terrain']
@@ -50,6 +75,7 @@ def pack(num, hm_file, js_file):
     pts = np.array(j['road']['points'], np.float32)
     closed = bool(j['road'].get('closedLoop', False))
     width = float(j['road'].get('widthMetres', 12))
+    pts = drivable(pts, closed)
 
     # centre line on the 1025 grid, carrying the road's own height
     line = np.zeros((N, N), np.uint8)

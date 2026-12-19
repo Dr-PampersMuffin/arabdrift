@@ -139,7 +139,10 @@ namespace DriftKuwait.Preview
             if (parts.Length > 1 && int.TryParse(parts[1], out int fs)) firstStage = Mathf.Clamp(fs, 1, Campaign.Stages.Count);
             int lastStage = Campaign.Stages.Count;   // "tour 13 24" runs 13 to 24
             if (parts.Length > 2 && int.TryParse(parts[2], out int ls)) lastStage = Mathf.Clamp(ls, firstStage, Campaign.Stages.Count);
-            for (int n = firstStage; n <= lastStage; n++)
+            var stages = new List<int>();
+            if (parts.Length > 1 && parts[1] == "list") { for (int q = 2; q < parts.Length; q++) if (int.TryParse(parts[q], out int sn)) stages.Add(sn); }   // "tour list 5 10 16"
+            else for (int q = firstStage; q <= lastStage; q++) stages.Add(q);
+            foreach (int n in stages)
             {
                 tourStage = n;
                 string tag = "st_" + n.ToString("00");
@@ -186,7 +189,8 @@ namespace DriftKuwait.Preview
                 CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f;
                 // the results card
                 float t2 = 0f;
-                while (GameObject.Find("DK_StageResults") == null && t2 < 20f) { t2 += Time.unscaledDeltaTime; yield return null; }
+                float r0 = Time.realtimeSinceStartup; int f2 = 0;
+                while (GameObject.Find("DK_StageResults") == null && (Time.realtimeSinceStartup - r0 < 20f || f2 < 120)) { f2++; yield return null; }   // 120 frames too: one slow CI frame is not a missing card
                 yield return null;
                 if (GameObject.Find("DK_StageResults") != null) Capture(tag + "_z_result");
                 else Debug.LogError($"[StageTour] stage {n}: no results card");

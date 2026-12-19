@@ -97,7 +97,7 @@ namespace DriftKuwait
                     float dd = (ap - ab * t).sqrMagnitude;
                     if (dd < bestD) { bestD = dd; best = i; }
                 }
-                if (bestD < 900f || hint < 0) break;   // found it near the hint; else search the whole road once
+                if (bestD < 64f || hint < 0) break;   // on the road near the hint; else search the whole road once (a parallel straight within reach must never win)
                 from = 0; to = n - 2;
             }
             hint = best;
