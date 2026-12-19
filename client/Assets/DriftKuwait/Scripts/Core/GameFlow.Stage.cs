@@ -96,10 +96,9 @@ namespace DriftKuwait
                 stageBed.clip = bed; stageBed.loop = true; stageBed.spatialBlend = 0f; stageBed.volume = 0.45f;
                 stageBed.Play();
             }
-            // the car's own starter
-            var spec = CarCatalog.Get(carId);
-            string rn = spec != null ? EngineAudio.RecordedName(spec.engineSet) : null;
-            Sfx.Play(rn != null ? "Q8/C09_starter_crank_start_" + rn : "shaheen_start", 0.9f);
+            // the engine stays silent through the story and the mission card; StageRunner starts it on the line
+            var ea = car.GetComponent<EngineAudio>();
+            if (ea != null) ea.Muted = true;
 
             stageRunner = new GameObject("DK_Stage").AddComponent<StageRunner>();
             stageRunner.def = def; stageRunner.pack = pack; stageRunner.world = stageWorld;

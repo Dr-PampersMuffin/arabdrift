@@ -81,6 +81,12 @@ namespace DriftKuwait
                 while (!go) yield return null;
             }
             Sfx.Music(def.music);
+            // now the engine: the car's own starter, then its idle
+            var ea = car.GetComponent<EngineAudio>();
+            if (ea != null) ea.Muted = false;
+            var cs = CarCatalog.Get(def.Car);
+            string rn = cs != null ? EngineAudio.RecordedName(cs.engineSet) : null;
+            Sfx.Play(rn != null ? "Q8/C09_starter_crank_start_" + rn : "shaheen_start", 0.9f);
             var first = def.phases[0].kind;
             bool parked = first == Campaign.Kind.Stakeout || first == Campaign.Kind.Shootout || first == Campaign.Kind.Ghost || first == Campaign.Kind.Heist;
             if (!parked && !PreviewHooks.Active)
@@ -125,10 +131,41 @@ namespace DriftKuwait
             yield return Finish(true);
         }
 
+        Transform roadArrow;
+        float wrongWayT;
+
+        /// The way on: an arrow over the car pointing down the road, wherever the phase has no guide of its own,
+        /// and a warning when you are driving the wrong way or have left the road.
+        void Guide()
+        {
+            var k = phase != null && running ? def.phases[phaseIndex].kind : Campaign.Kind.Stakeout;
+            bool own = k == Campaign.Kind.Navigation || k == Campaign.Kind.Rescue || k == Campaign.Kind.Photo
+                || k == Campaign.Kind.Stakeout || k == Campaign.Kind.Shootout || k == Campaign.Kind.Ghost || k == Campaign.Kind.Choice;
+            if (roadArrow == null)
+            {
+                roadArrow = FreeRoam.MakeGuideArrow(new Color(0.98f, 0.78f, 0.2f, 0.85f), "DK_RoadArrow");
+                roadArrow.SetParent(transform, true);
+            }
+            bool show = !own && !car.Body.isKinematic;
+            roadArrow.gameObject.SetActive(show);
+            if (!show) { wrongWayT = 0f; return; }
+            Vector3 p = car.transform.position;
+            float off = Mathf.Abs(Lateral) - pack.width * 0.5f;
+            Vector3 target = off > 6f ? pack.PointAt(Along + 8f) : pack.PointAt(Along + 35f);
+            Vector3 to = target - p; to.y = 0f;
+            roadArrow.position = p + Vector3.up * 3.1f;
+            if (to.sqrMagnitude > 0.1f) roadArrow.rotation = Quaternion.LookRotation(to.normalized);
+            // the wrong way, or lost off the road: say so
+            bool wrong = Vector3.Dot(car.transform.forward, pack.DirAt(Along)) < -0.4f && car.SpeedKmh > 15f;
+            wrongWayT = wrong ? wrongWayT + Time.deltaTime : 0f;
+            if (wrongWayT > 1.2f) { hud.Callout("الاتجاه غلط! لف ورا", new Color(1f, 0.45f, 0.35f)); wrongWayT = -2.5f; }
+        }
+
         void Update()
         {
             if (car == null || pack == null) return;
             Track(false);
+            Guide();
             // water: a ford drags at the wheels, the sea swallows the car and puts it back on the road
             if (world != null && world.waterLevel > 0f)
             {
