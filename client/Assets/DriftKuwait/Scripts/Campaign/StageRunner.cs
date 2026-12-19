@@ -132,7 +132,7 @@ namespace DriftKuwait
         }
 
         Transform roadArrow;
-        float wrongWayT;
+        float wrongWayT, lostT;
 
         /// The way on: an arrow over the car pointing down the road, wherever the phase has no guide of its own,
         /// and a warning when you are driving the wrong way or have left the road.
@@ -159,6 +159,10 @@ namespace DriftKuwait
             bool wrong = Vector3.Dot(car.transform.forward, pack.DirAt(Along)) < -0.4f && car.SpeedKmh > 15f;
             wrongWayT = wrong ? wrongWayT + Time.deltaTime : 0f;
             if (wrongWayT > 1.2f) { hud.Callout("الاتجاه غلط! لف ورا", new Color(1f, 0.45f, 0.35f)); wrongWayT = -2.5f; }
+            // on a tarmac stage the race is on the road: wander far off it and you are put back
+            if (pack.IsTarmac && off > 22f) { lostT += Time.deltaTime; if (lostT > 1.5f && lostT - Time.deltaTime <= 1.5f) hud.Callout("ارجع للطريق!", new Color(1f, 0.6f, 0.3f)); }
+            else lostT = 0f;
+            if (lostT > 5f) { lostT = 0f; world.PutOnRoad(car); hud.Callout("رجعناك للطريق", UIKit.Gold); }
         }
 
         void Update()

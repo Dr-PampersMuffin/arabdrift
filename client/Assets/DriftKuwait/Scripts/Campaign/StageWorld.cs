@@ -8,7 +8,7 @@ namespace DriftKuwait
     /// tarmac ones, a solid collider), his props, the sea or the ford, the light for his time of day, a landscape
     /// running on past the edges into the haze, and walls you cannot see at the edge of the square.
     /// While a stage is up the Salwa world is switched off (it shares the origin), and it comes back after.
-    public class StageWorld : MonoBehaviour
+    public partial class StageWorld : MonoBehaviour
     {
         public static StageWorld Current { get; private set; }
 
@@ -35,6 +35,7 @@ namespace DriftKuwait
             w.BuildTerrain();
             w.BuildSkirt();
             w.BuildRoad();
+            w.BuildNightRoad();
             w.props = new PropKit(go.transform, Atmosphere.IsNight, pack.stage * 977);
             w.props.Build(pack.props, pack.biome);
             w.BuildFloodlights();

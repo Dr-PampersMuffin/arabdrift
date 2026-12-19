@@ -155,6 +155,10 @@ namespace DriftKuwait
             if (Physics.SphereCast(pivot, 0.3f, toCam.normalized, out var hit, want, 1, QueryTriggerInteraction.Ignore)
                 && hit.rigidbody == null && !Thin(hit.collider))
                 want = Mathf.Max(minD, hit.distance - 0.1f);
+            // other cars live on Ignore Raycast like ours: never let the camera end up inside one of them
+            if (Physics.SphereCast(pivot, 0.45f, toCam.normalized, out var carHit, want, 1 << 2, QueryTriggerInteraction.Ignore)
+                && carHit.rigidbody != null && carHit.rigidbody != target)
+                want = Mathf.Max(minD, carHit.distance - 0.3f);
             if (!initialised || pullD > 98f) pullD = want;
             pullD = Mathf.Lerp(pullD, want, 1f - Mathf.Exp(-(want < pullD ? 30f : 3.5f) * dt));
             return Mathf.Min(pullD, toCam.magnitude);
