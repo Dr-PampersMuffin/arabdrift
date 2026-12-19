@@ -21,6 +21,17 @@ namespace DriftKuwait
         int[] tris;
         bool dirty;
 
+        /// Wipes every mark (a new stage is a new place: last stage's marks would hang in its air).
+        public static void Clear()
+        {
+            if (Instance == null) return;
+            var m = Instance;
+            m.count = 0;
+            System.Array.Clear(m.verts, 0, m.verts.Length);
+            System.Array.Clear(m.sections, 0, m.sections.Length);
+            m.dirty = true;
+        }
+
         public static void Ensure()
         {
             if (Instance != null) return;
@@ -57,6 +68,8 @@ namespace DriftKuwait
         {
             int idx = count % MaxMarks;
             count++;
+            // a mark never joins one far away: after a reset, a teleport or a new stage the old one is somewhere else
+            if (lastIndex >= 0 && (lastIndex >= count || lastIndex < count - MaxMarks + 1 || (sections[lastIndex % MaxMarks].pos - pos).sqrMagnitude > 9f)) lastIndex = -1;
             var s = new Section { pos = pos + normal * 0.012f, normal = normal, alpha = intensity * 0.85f, last = lastIndex };
             if (lastIndex >= 0)
             {

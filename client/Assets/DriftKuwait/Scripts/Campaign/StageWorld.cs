@@ -31,6 +31,7 @@ namespace DriftKuwait
             w.pack = pack;
             float t0 = Time.realtimeSinceStartup;
             w.HideSalwa();
+            SkidMarks.Clear();
             Atmosphere.Apply(light);
             w.BuildTerrain();
             w.BuildSkirt();
@@ -57,6 +58,7 @@ namespace DriftKuwait
             foreach (var g in hidden) if (g != null) g.SetActive(true);
             WeatherSystem.PuddleSpots = null;
             WeatherSystem.AllowSnow = false;
+            SkidMarks.Clear();
             Atmosphere.ProbeAt(Vector3.zero);
         }
 
