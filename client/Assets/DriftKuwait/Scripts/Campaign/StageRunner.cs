@@ -166,7 +166,7 @@ namespace DriftKuwait
             // on a tarmac stage the race is on the road: wander far off it and you are put back
             if (pack.IsTarmac && off > 22f) { lostT += Time.deltaTime; if (lostT > 1.5f && lostT - Time.deltaTime <= 1.5f) hud.Callout("ارجع للطريق!", new Color(1f, 0.6f, 0.3f)); }
             else lostT = 0f;
-            if (lostT > 5f) { Debug.Log($"[Stage] {def.n} off the road: along {Along:F0} lateral {Lateral:F1} at {car.transform.position} phase {(phase != null ? phase.GetType().Name : "-")}, put back"); lostT = 0f; world.PutOnRoad(car); hud.Callout("رجعناك للطريق", UIKit.Gold); }
+            if (lostT > 5f) { Debug.Log($"[Stage] {def.n} off the road: along {Along:F0} lateral {Lateral:F1} at {car.transform.position} phase {(phase != null ? phase.GetType().Name : "-")}, put back"); lostT = 0f; world.PutOnRoad(car); }   // PutOnRoad says so itself
         }
 
         void Update()

@@ -96,7 +96,6 @@ namespace DriftKuwait
             if (rival != null) Object.Destroy(rival.gameObject);
             bool youChase = pass == 0;
             float youAt = youChase ? a : a + 14f, rivalAt = youChase ? a + 14f : a;
-            World.PutOnRoad(Car);
             Pack.Locate(youAt, out var p, out var f);
             p.y = World.GroundY(p) + 0.6f;
             Car.Body.linearVelocity = Vector3.zero; Car.Body.angularVelocity = Vector3.zero;
