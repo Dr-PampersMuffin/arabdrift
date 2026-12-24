@@ -1,0 +1,8 @@
+preview run 142 ref run/preview-film sha 30421fb838c84d0b64a75b39af4afd39efe01d3e play=failure
+----- test results -----
+----- [Preview] / errors from the log -----
+----- handling -----
+----- campaign stages -----
+----- stress tests -----
+--- M1 (feel, first night) ---
+----- log tail -----
