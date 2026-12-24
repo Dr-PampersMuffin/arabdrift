@@ -15,7 +15,7 @@ namespace DriftKuwait.Preview
         static string Flag => Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/reel_only"));
         public static bool On => File.Exists(Flag) && File.ReadAllText(Flag).Contains("film");
         static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews/reel/s1_gameplay"));
-        const int W = 1280, H = 720, FPS = 30, MaxFrames = 2700;
+        const int W = 960, H = 540, FPS = 30, MaxFrames = 2400;
 
         [UnityTest, Timeout(9000000)]
         public IEnumerator FilmStage1()
@@ -32,6 +32,8 @@ namespace DriftKuwait.Preview
             var r = StageRunner.Current;
             Assert.IsNotNull(r, "stage 1 did not start");
             r.car.counterSteerAssist = 1f;
+            float smoke = GameSettings.Smoke;
+            GameSettings.Smoke = 0.15f;   // the build machine draws smoke in software: thinner smoke keeps it from crawling
 
             var cam = Camera.main;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
@@ -46,7 +48,10 @@ namespace DriftKuwait.Preview
                 if (Time.realtimeSinceStartup - t0 > 7800f) { Debug.Log("[Film] out of CI time"); break; }
                 cam = Camera.main;
                 if (cam == null) continue;
+                float ft = Time.realtimeSinceStartup;
                 Shot(cam, rt, tex, frame++);
+                float took = Time.realtimeSinceStartup - ft;
+                if (took > 15f) Debug.Log($"[Film] slow frame {frame}: {took:F0}s render, {Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Length} particle systems, {r.car.SpeedKmh:F0} km/h angle {r.car.DriftAngle:F0}");
                 if (frame % 30 == 0)
                     Debug.Log($"[Film] frame {frame} phase {r.phaseIndex} {(r.phase != null ? r.phase.GetType().Name : "-")} along {r.Along:F0} lat {r.Lateral:F1} {r.car.SpeedKmh:F0} km/h angle {r.car.DriftAngle:F0} x{(r.scorer != null ? r.scorer.Multiplier : 0)} total {(r.scorer != null ? r.scorer.Total : 0)} score {(r.phase != null ? r.phase.score : 0)} t={Time.realtimeSinceStartup - t0:F0}s");
             }
@@ -54,6 +59,7 @@ namespace DriftKuwait.Preview
             // a second and a half more: the results card, if the stage ended
             for (int i = 0; i < 45 && cam != null; i++) { yield return null; cam = Camera.main; if (cam != null) Shot(cam, rt, tex, frame++); }
             Time.captureFramerate = 0;
+            GameSettings.Smoke = smoke;
             Debug.Log($"[Film] done: {frame} frames, stage running {r != null && r.running}, phase {r?.phaseIndex}");
             rt.Release();
             PreviewHooks.Active = false;
