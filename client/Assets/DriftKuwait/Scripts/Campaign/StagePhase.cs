@@ -42,6 +42,8 @@ namespace DriftKuwait
                 case Campaign.Kind.Heist: p = new HeistPhase(); break;
                 case Campaign.Kind.TimeTrial: p = new TimeTrialPhase(); break;
                 case Campaign.Kind.Gates: p = new GatesPhase(); break;
+                case Campaign.Kind.Combo: p = new ComboPhase(); break;
+                case Campaign.Kind.Roundabout: p = new RoundaboutPhase(); break;
                 default: p = new ChoicePhase(); break;
             }
             p.R = r; p.spec = spec;

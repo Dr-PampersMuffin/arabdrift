@@ -35,6 +35,7 @@ namespace DriftKuwait.Preview
         public IEnumerator CaptureReel()
         {
             if (!On || CineCapture.On) yield break;   // a cinematic run films with CineCapture instead
+            if (Stage1Film.On) yield break;   // a gameplay-film run films stage 1 instead
             LogAssert.ignoreFailingMessages = true;   // a footage run: a stray engine warning must not stop the camera
             PreviewHooks.Active = true;
             if (GameFlow.I == null) GameBootstrap.Boot();

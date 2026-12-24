@@ -37,6 +37,7 @@ namespace DriftKuwait
             w.BuildSkirt();
             w.BuildRoad();
             w.BuildNightRoad();
+            if (pack.stage == 1) w.BuildStage1();
             w.props = new PropKit(go.transform, Atmosphere.IsNight, pack.stage * 977);
             w.props.Build(pack.props, pack.biome);
             w.BuildFloodlights();
@@ -260,7 +261,7 @@ namespace DriftKuwait
                 foreach (float off in new[] { -half + 0.45f, half - 0.45f })
                     Stripe(paint, p0 + right[i] * off, p1 + right[i + 1] * off, right[i], right[i + 1], 0.16f);
                 float m0 = dist[i] % 9f;
-                if (m0 < 3f) Stripe(yellow, p0, p1, right[i], right[i + 1], 0.14f);
+                if (m0 < 3f && pack.stage != 1) Stripe(yellow, p0, p1, right[i], right[i + 1], 0.14f);
             }
             var key = tar ? "M_Asphalt" : "M_StageTrack_" + pack.layers[3];
             roadMat = Mat.Get(key);
@@ -282,7 +283,7 @@ namespace DriftKuwait
             else { st.id = "sand"; st.grip = 0.74f; }
             if (paint.VertexCount > 0) paint.ToObject("Stage_RoadPaint", transform, Mat.Paint("M_StagePaint", new Color(0.92f, 0.92f, 0.88f), 0.4f)).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (yellow.VertexCount > 0) yellow.ToObject("Stage_RoadPaintY", transform, Mat.Paint("M_StagePaintY", new Color(0.95f, 0.72f, 0.2f), 0.4f)).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (pack.biome == "stadium" || pack.stage == 2) Kerbs(right, dist);
+            if (pack.biome == "stadium" || pack.stage <= 2) Kerbs(right, dist);
         }
 
         static void Stripe(MeshKit k, Vector3 a, Vector3 b, Vector3 ra, Vector3 rb, float w)

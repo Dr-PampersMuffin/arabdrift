@@ -144,7 +144,7 @@ namespace DriftKuwait
         {
             var k = phase != null && running ? def.phases[phaseIndex].kind : Campaign.Kind.Stakeout;
             bool own = k == Campaign.Kind.Navigation || k == Campaign.Kind.Rescue || k == Campaign.Kind.Photo
-                || k == Campaign.Kind.Stakeout || k == Campaign.Kind.Shootout || k == Campaign.Kind.Ghost || k == Campaign.Kind.Choice;
+                || k == Campaign.Kind.Stakeout || k == Campaign.Kind.Shootout || k == Campaign.Kind.Ghost || k == Campaign.Kind.Choice || k == Campaign.Kind.Roundabout;
             if (roadArrow == null)
             {
                 roadArrow = FreeRoam.MakeGuideArrow(new Color(0.98f, 0.78f, 0.2f, 0.85f), "DK_RoadArrow");

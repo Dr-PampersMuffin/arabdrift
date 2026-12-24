@@ -9,7 +9,7 @@ namespace DriftKuwait
     /// another; each chapter's final opens the next chapter; the last stage ends in the choice.
     public static class Campaign
     {
-        public enum Kind { Stakeout, Shootout, Escape, DriftBattle, Tandem, Race, Navigation, Convoy, Rescue, Photo, Interception, Ghost, Slam, Heist, TimeTrial, Gates, Choice }
+        public enum Kind { Stakeout, Shootout, Escape, DriftBattle, Tandem, Race, Navigation, Convoy, Rescue, Photo, Interception, Ghost, Slam, Heist, TimeTrial, Gates, Choice, Combo, Roundabout }
 
         public class Phase
         {
@@ -67,17 +67,19 @@ namespace DriftKuwait
         public static readonly List<Stage> Stages = new List<Stage>
         {
             // ======================================================= Chapter I, The Gulf
-            new Stage { n = 1, chapter = 1, titleAr = "هزّة الأبراج", placeAr = "مدينة الكويت", verbAr = "رصد · اشتباك · هروب", car = Sahm, music = "M04_mus_stakeout_loop", cash = 5000,
-                howAr = "أول ليلة. اوقف بالظلام وراقب الصفقة بالعدسة الحرارية: علّم الرجال بدون ما يشوفونك. إذا انكشفت .. خلّ السيارة ساتر ورد عليهم، وبعدين اهرب.",
+            new Stage { n = 1, chapter = 1, titleAr = "تحدّي الكورنيش", placeAr = "شارع الخليج العربي", verbAr = "تفحيط · سلسلة · دوّار", car = Sahm, music = "mus_tafheet", cash = 5000,
+                howAr = "نهار على شارع الخليج، الطريق مسكّر واتجاه واحد. إحماء على خط البداية قدّام الجمهور، بعدها اربط منعطفات الكورنيش لين x5، وآخرها لفّة كاملة مقحّص حول دوّار المثنى.",
                 before = new[] {
-                    B("story_ch1_return", Dalal, "رجعت سلوى؟ الكراج مديون للصقّار .. ما يبي فلوس، يبي سوّاقين."),
-                    B("story_k_police", Detective, "ما تعرفني، بس أنا أعرفك. الليلة صفقة عند الأبراج. صوّر لي الوجوه .. ولا تخليهم يشوفونك."),
-                    B("story_k_towers", Dalal, "خذ السهم. سيارتي .. رجّعها سليمة." ) },
-                after = new[] { B("story_k_police", Detective, "الصور وصلت. من الليلة إنت عيني جوّا. لا تقول لأحد .. ولا حتى لدلال.") },
+                    B("story_ch1_return", Dalal, "رجعت؟ الكراج مديون للصقّار، والفلوس ما تجي إلا من الشارع. اليوم تحدّي الكورنيش .. نهار، وقدّام الكل."),
+                    B("story_ch1_street", Mutheeb, "هذا ولد سلوى؟ الكورنيش مو ساحة تعليم. وريني شغلك من خط البداية لين الدوّار."),
+                    B("story_ch1_return", Dalal, "خذ السهم. سيارتي .. رجّعها سليمة.") },
+                after = new[] {
+                    B("story_ch1_mutheeb", Mutheeb, "مو بطّال .. بس هذا إحماء. الجايّة بالليل على شارع الخليج، والدورية تلف بالمنطقة."),
+                    B("story_ch1_return", Dalal, "الصقّار سمع فيك. جهّز نفسك.") },
                 phases = new[] {
-                    new Phase { kind = Kind.Stakeout, count = 3, seconds = 90f, goalAr = "علّم ٣ رجال بالعدسة الحرارية .. لا تتحرك" },
-                    new Phase { kind = Kind.Shootout, count = 4, goalAr = "انكشفت! خلّ السيارة ساتر ورد عليهم" },
-                    new Phase { kind = Kind.Escape, count = 2, laps = 1, goalAr = "اهرب من رجاله .. لفّة كاملة وضيّعهم", stars = new long[] { 1, 60, 90 } } } },
+                    new Phase { kind = Kind.DriftBattle, to = 0.245f, stars = new long[] { 800, 4000, 10000 }, goalAr = "خط البداية: إحماء .. جمّع ١٠٬٠٠٠ نقطة قدّام الجمهور" },
+                    new Phase { kind = Kind.Combo, count = 5, from = 0.245f, to = 0.62f, goalAr = "منعطفات الكورنيش: اربط السلسلة لين x5" },
+                    new Phase { kind = Kind.Roundabout, seconds = 75f, from = 0.62f, goalAr = "دوّار المثنى: لفّة كاملة وإنت مقحّص" } } },
 
             new Stage { n = 2, chapter = 1, titleAr = "تتابع الدوّارات", placeAr = "سلوى", verbAr = "معركة تفحيط", car = Sahm, music = "mus_tafheet", cash = 6000,
                 howAr = "تجمّع الربع على الوصلة المسكّرة والدوّارات. قحّص قدّام الجمهور: زاوية، سرعة، وقرب من الرصيف .. وخلّ الزخم من دوّار لدوّار.",

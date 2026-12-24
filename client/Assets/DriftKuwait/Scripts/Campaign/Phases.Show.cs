@@ -20,7 +20,8 @@ namespace DriftKuwait
                 var root = R.Own(new GameObject("DK_Kerbside")).transform;
                 for (int i = 0; i < 34; i++)
                 {
-                    float d = (i * 0.97f / 34f + 0.015f) * R.L;
+                    float u = i * 0.97f / 34f + 0.015f;
+                    float d = Pack.closedLoop ? u * R.L : Mathf.Lerp(R.From(spec), R.To(spec), u);   // the crowd stands along this phase's stretch
                     float side = i % 2 == 0 ? 1f : -1f;
                     var p = World.OnRoad(d, side * (Pack.width * 0.5f + Random.Range(2.2f, 4.5f)));
                     float yaw = Quaternion.LookRotation(World.OnRoad(d, 0f) - p).eulerAngles.y;
