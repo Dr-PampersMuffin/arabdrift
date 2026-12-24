@@ -71,7 +71,9 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: client/Library
-          key: Library-preview-${{ hashFiles('client/Packages/manifest.json', 'client/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_number }}
+          # the same key the restore step looked for: the run itself rewrites manifest.json, so hashing again here
+          # gave a key no later run ever asked for, and every run started with a cold Library and cold shaders
+          key: ${{ steps.libcache.outputs.cache-primary-key }}
 
       - name: Publish previews
         if: always()

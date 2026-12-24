@@ -14,6 +14,7 @@ namespace DriftKuwait.Preview
     {
         static string Flag => Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/reel_only"));
         public static bool On => File.Exists(Flag) && File.ReadAllText(Flag).Contains("film");
+        static bool Hud => File.ReadAllText(Flag).Contains("hud");
         static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews/reel/s1_gameplay"));
         const int W = 960, H = 540, FPS = 30, MaxFrames = 2400;
 
@@ -110,7 +111,9 @@ namespace DriftKuwait.Preview
         {
             var prev = cam.targetTexture;
             cam.targetTexture = rt;
-            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            // the HUD only on request ("film hud"): pulling the overlay canvases into the camera made every frame
+            // take minutes on the build machine's software renderer
+            var canvases = Hud ? Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None) : new Canvas[0];
             var modes = new RenderMode[canvases.Length];
             for (int i = 0; i < canvases.Length; i++)
             {
@@ -122,7 +125,7 @@ namespace DriftKuwait.Preview
                     canvases[i].planeDistance = cam.nearClipPlane + 0.05f;
                 }
             }
-            Canvas.ForceUpdateCanvases();
+            if (canvases.Length > 0) Canvas.ForceUpdateCanvases();
             cam.Render();
             cam.targetTexture = prev;
             for (int i = 0; i < canvases.Length; i++) if (canvases[i] != null) canvases[i].renderMode = modes[i];
