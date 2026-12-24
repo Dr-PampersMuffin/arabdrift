@@ -223,17 +223,16 @@ namespace DriftKuwait
             cloth.Box(top - Vector3.up * 0.7f, new Vector3(half * 2f - 1f, 2.3f, 0.06f), rot);
             steel.ToObject("S1_Gantry", root, Mat.Paint("M_S1Truss", new Color(0.2f, 0.21f, 0.22f), 0.5f, 0.6f));
             cloth.ToObject("S1_Banner", root, Mat.Paint("M_S1Banner", banner, 0.2f));
-            foreach (float s in new[] { -1f, 1f })
+            // the banner's face: drawn offline with proper Arabic shaping (TextMesh breaks the joined letters)
+            var face = Resources.Load<Texture2D>("DriftKuwait/Tex/s01_banner");
+            if (face != null)
             {
-                var txt = new GameObject("S1_BannerText");
-                txt.transform.SetParent(root, false);
-                txt.transform.position = top - Vector3.up * 0.7f - f * s * 0.05f;
-                txt.transform.rotation = Quaternion.LookRotation(f * s);
-                var tm = txt.AddComponent<TextMesh>();
-                tm.font = UIKit.Black; tm.text = UIKit.Ar(text); tm.fontSize = 120; tm.characterSize = 0.13f;
-                tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = new Color(0.98f, 0.96f, 0.9f);
-                var tmr = txt.GetComponent<MeshRenderer>(); tmr.sharedMaterial = tm.font.material;
-                tmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var fk = new MeshKit();
+                Vector3 bc = top - Vector3.up * 0.7f, hw = r * (half - 0.5f), hh = Vector3.up * 1.15f;
+                Vector3 nf = bc - f * 0.04f, nb = bc + f * 0.04f;
+                fk.QuadUvFacing(nf - hw - hh, nf + hw - hh, nf + hw + hh, nf - hw + hh, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), -f);
+                fk.QuadUvFacing(nb + hw - hh, nb - hw - hh, nb - hw + hh, nb + hw + hh, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), f);
+                fk.ToObject("S1_BannerFace", root, Mat.Textured("M_S1BannerFace", face, Color.white, 0.2f, Vector2.one)).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
@@ -254,15 +253,15 @@ namespace DriftKuwait
             else board.Box(c, new Vector3(2.8f, 1.4f, 0.06f), face);
             pole.ToObject("S1_SignPole", root, Mat.Paint("M_S1Rail", new Color(0.86f, 0.87f, 0.88f), 0.6f, 0.7f));
             board.ToObject("S1_Sign", root, giveWay ? Mat.Paint("M_S1SignRed", new Color(0.78f, 0.1f, 0.08f), 0.4f) : Mat.Paint("M_S1SignBlue", new Color(0.05f, 0.25f, 0.6f), 0.4f));
-            var txt = new GameObject("S1_SignText");
-            txt.transform.SetParent(root, false);
-            txt.transform.position = c - roadDir * 0.05f;
-            txt.transform.rotation = Quaternion.LookRotation(roadDir);
-            var tm = txt.AddComponent<TextMesh>();
-            tm.font = UIKit.Black; tm.text = giveWay ? "" : UIKit.Ar(text); tm.fontSize = 90; tm.characterSize = 0.035f;
-            tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = Color.white;
-            var tmr = txt.GetComponent<MeshRenderer>(); tmr.sharedMaterial = tm.font.material;
-            tmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var tex = giveWay ? null : Resources.Load<Texture2D>("DriftKuwait/Tex/s01_sign_muthana");
+            if (tex != null)
+            {
+                Vector3 n = c - roadDir * 0.04f;
+                Vector3 hw = Vector3.Cross(Vector3.up, roadDir).normalized * 1.4f, hh = Vector3.up * 0.7f;   // the driver's right
+                var fk = new MeshKit();
+                fk.QuadUvFacing(n - hw - hh, n + hw - hh, n + hw + hh, n - hw + hh, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), -roadDir);
+                fk.ToObject("S1_SignFace", root, Mat.Textured("M_S1SignFace", tex, Color.white, 0.3f, Vector2.one)).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
     }
 }

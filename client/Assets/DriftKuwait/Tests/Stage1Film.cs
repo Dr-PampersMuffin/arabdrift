@@ -39,6 +39,11 @@ namespace DriftKuwait.Preview
             var cam = Camera.main;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
             var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            // the way the reel films (fast on the build machine): our own camera copies the game camera each frame and
+            // draws alone, no MSAA, no point-light shadows, 900 m far plane; the game camera itself draws nothing
+            fc = new GameObject("FilmCam").AddComponent<Camera>();
+            fc.CopyFrom(cam); fc.enabled = false; fc.allowMSAA = false;
+            mask = cam.cullingMask; flags = cam.clearFlags;
             Time.captureFramerate = FPS;
             float kick = 0f; int lastSide = 0; int frame = 0;
             float t0 = Time.realtimeSinceStartup;
@@ -49,8 +54,9 @@ namespace DriftKuwait.Preview
                 if (Time.realtimeSinceStartup - t0 > 7800f) { Debug.Log("[Film] out of CI time"); break; }
                 cam = Camera.main;
                 if (cam == null) continue;
+                Follow(cam, frame);
                 float ft = Time.realtimeSinceStartup;
-                Shot(cam, rt, tex, frame++);
+                Shot(fc, rt, tex, frame++);
                 float took = Time.realtimeSinceStartup - ft;
                 if (took > 15f) Debug.Log($"[Film] slow frame {frame}: {took:F0}s render, {Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Length} particle systems, {r.car.SpeedKmh:F0} km/h angle {r.car.DriftAngle:F0}");
                 if (frame % 30 == 0)
@@ -58,12 +64,31 @@ namespace DriftKuwait.Preview
             }
             CarInput.TouchSteer = 0f; CarInput.TouchThrottle = 0f; CarInput.TouchHandbrake = false;
             // a second and a half more: the results card, if the stage ended
-            for (int i = 0; i < 45 && cam != null; i++) { yield return null; cam = Camera.main; if (cam != null) Shot(cam, rt, tex, frame++); }
+            for (int i = 0; i < 45 && cam != null; i++) { yield return null; cam = Camera.main; if (cam != null) { Follow(cam, frame); Shot(fc, rt, tex, frame++); } }
+            if (cam != null) { cam.cullingMask = mask; cam.clearFlags = flags; }
+            Object.Destroy(fc.gameObject);
             Time.captureFramerate = 0;
             GameSettings.Smoke = smoke;
             Debug.Log($"[Film] done: {frame} frames, stage running {r != null && r.running}, phase {r?.phaseIndex}");
             rt.Release();
             PreviewHooks.Active = false;
+        }
+
+        static Camera fc;
+        static int mask;
+        static CameraClearFlags flags;
+
+        static void Follow(Camera main, int n)
+        {
+            if (main.cullingMask != 0) { mask = main.cullingMask; flags = main.clearFlags; }
+            main.cullingMask = 0; main.clearFlags = CameraClearFlags.SolidColor;
+            fc.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+            fc.fieldOfView = main.fieldOfView; fc.nearClipPlane = main.nearClipPlane; fc.farClipPlane = 900f;
+            fc.cullingMask = mask; fc.clearFlags = flags; fc.backgroundColor = main.backgroundColor;
+            fc.aspect = (float)W / H;
+            if (n % 30 == 0)
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type != LightType.Directional) l.shadows = LightShadows.None;
         }
 
         static void Drive(StageRunner r, ref float kick, ref int lastSide)
