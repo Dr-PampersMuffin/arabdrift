@@ -114,6 +114,28 @@ def props(line):
         r = math.radians(a)
         add('Whitewash_House', RING_C[0] + 95 * math.cos(r), RING_C[1] + 95 * math.sin(r), -a, 18, 14, 9)
         add('Palm', RING_C[0] + 58 * math.cos(r + 0.26), RING_C[1] + 58 * math.sin(r + 0.26), 0, 1, 1, rng.uniform(8, 11), need=WIDTH / 2 + 3)
+    # the run inland into the roundabout (board scene 3): a lived-in street, not open sand. Palms on the pavement,
+    # villas facing the road on both sides, shop blocks behind, then a grid of villa plots filling the district
+    seg = np.hypot(*np.diff(line, axis=0).T); along = np.concatenate([[0], np.cumsum(seg)])
+    def at(dd):
+        i = int(np.clip(np.searchsorted(along, dd), 1, len(line) - 1))
+        f = line[i] - line[i - 1]; f = f / max(np.linalg.norm(f), 1e-6)
+        return line[i], f, np.array([f[1], -f[0]])   # point, direction, the driver's right
+    for dd in np.arange(640, along[-1] - 5, 14):
+        p, f, r = at(dd)
+        for sgn in (-1, 1):
+            q = p + r * sgn * (WIDTH / 2 + 5); add('Palm', q[0], q[1], 0, 1, 1, rng.uniform(7.5, 10), need=WIDTH / 2 + 3)
+    for k, dd in enumerate(np.arange(650, along[-1] - 10, 27)):
+        p, f, r = at(dd)
+        for sgn in (-1, 1):
+            q = p + r * sgn * (WIDTH / 2 + 17)
+            yaw = math.degrees(math.atan2(-r[0] * sgn, -r[1] * sgn))   # front to the road
+            t = 'Villa' if (k + (sgn > 0)) % 3 else 'Stone_Apartment'
+            add(t, q[0], q[1], yaw, rng.uniform(16, 22), rng.uniform(14, 18), rng.uniform(8, 13) if t == 'Villa' else rng.uniform(12, 18), need=WIDTH / 2 + 9)
+    for x in np.arange(470, 990, 38):
+        for z in np.arange(330, 800, 38):
+            if math.hypot(x - RING_C[0], z - RING_C[1]) < 80: continue
+            add('Villa' if rng.random() < 0.75 else 'Medina_House', x + rng.uniform(-4, 4), z + rng.uniform(-4, 4), rng.choice([0, 90, 180, 270]), rng.uniform(16, 22), rng.uniform(14, 20), rng.uniform(8, 13), need=WIDTH / 2 + 26)
     # the island's own palms (inside the ring, so not through add's clearance test)
     for i in range(6):
         r = (i + 0.5) / 6 * 2 * math.pi
@@ -136,7 +158,7 @@ def main():
     d = dist_to_line(sx, sz, line)
     ring = np.abs(np.hypot(sx - RING_C[0], sz - RING_C[1]) - RING_R)
     d = np.minimum(d, ring)
-    pavers = np.clip(1 - np.abs(sz - 864) / 8, 0, 1) + np.clip(1 - (d - WIDTH / 2 - 1) / 5, 0, 1) * 0.6   # promenade + pavements
+    pavers = np.clip(1 - np.abs(sz - 864) / 8, 0, 1) + np.clip(1 - (d - WIDTH / 2 - 7) / 2, 0, 1) * 1.6   # promenade + 7 m pavements both sides
     rock = np.clip((sz - SEA_Z + 2) / 4, 0, 1)                                                           # the sea wall's rock
     asphalt = np.clip(1 - (d - WIDTH / 2) / 1.5, 0, 1)
     noise = ndimage.gaussian_filter(np.random.default_rng(3).random((S, S)), 6)

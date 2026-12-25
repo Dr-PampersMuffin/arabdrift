@@ -168,6 +168,23 @@ namespace DriftKuwait
             }
             zeb.ToObject("S1_Zebra", root, Mat.Paint("M_StagePaint", new Color(0.92f, 0.92f, 0.88f), 0.4f)).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+            // ---- parked cars along the kerb of the inland street (a lived-in neighbourhood; solid, like the barriers)
+            string[] ids = { "tr_sedan_big", "tr_taxi", "tr_suv", "tr_compact", "tr_pickup" };
+            int parked = 0;
+            for (float d = sEnd + 45f; d < L - 70f && parked < 8; d += 31f)
+            {
+                pack.Locate(d, out var p, out var f);
+                Vector3 r = Vector3.Cross(Vector3.up, f).normalized;
+                float sgn = parked % 2 == 0 ? 1f : -1f;
+                Vector3 at = p + r * sgn * (half + 3.4f); at.y = GroundY(at) + 0.02f;
+                var car = CarFactory.BuildDisplay(ids[parked % ids.Length], root);
+                if (car == null) { parked++; continue; }
+                car.transform.SetPositionAndRotation(at, Quaternion.LookRotation(f * (parked % 3 == 0 ? -1f : 1f)));
+                var bc = car.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 0.75f, 0f); bc.size = new Vector3(1.8f, 1.4f, 4.6f);
+                parked++;
+            }
+
             // ---- the bay skyline from the board, far across the water in the haze
             var bay = Resources.Load<Texture2D>("DriftKuwait/Tex/s01_bay");
             if (bay != null)

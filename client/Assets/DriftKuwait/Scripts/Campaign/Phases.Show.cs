@@ -49,6 +49,7 @@ namespace DriftKuwait
             Hud.SetStars(score, spec.stars, Hud.MissionTime);
             if (timeUp || (!Pack.closedLoop && AtEnd))
             {
+                if (R.scorer != null) score += (long)R.scorer.Current;   // a drift still going at the line counts
                 if (spec.stars != null && score < spec.stars[0]) return Fail("ناقصك " + UIKit.Num(spec.stars[0] - score) + " نقطة للنجمة الأولى");
                 return Result.Won;
             }

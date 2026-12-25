@@ -163,6 +163,18 @@ namespace DriftKuwait.Preview
                     float t1 = 0f;
                     while (StageRunner.Current == r && r.phaseIndex < k && t1 < 15f) { t1 += Time.unscaledDeltaTime; yield return null; }
                     if (StageRunner.Current != r || !r.running) break;
+                    // a phase that starts further down the road (stage 1's S-curves, its roundabout): put the car there,
+                    // rolling, so the shot shows the place the phase is played in rather than the start grid
+                    if (!r.pack.closedLoop && r.car != null && r.Along < r.From(r.def.phases[k]) - 30f)
+                    {
+                        float d0 = r.From(r.def.phases[k]) + 3f;
+                        Vector3 dir = r.pack.DirAt(d0);
+                        r.car.Body.position = r.pack.PointAt(d0) + Vector3.up * 0.6f;
+                        r.car.Body.rotation = Quaternion.LookRotation(dir);
+                        r.car.transform.SetPositionAndRotation(r.car.Body.position, r.car.Body.rotation);
+                        r.car.Body.linearVelocity = dir * (50f / 3.6f); r.car.Body.angularVelocity = Vector3.zero;
+                        yield return null;
+                    }
                     float drive = 0f;
                     while (drive < 4.5f && StageRunner.Current == r && r.running && r.phaseIndex == k)
                     {

@@ -77,7 +77,7 @@ namespace DriftKuwait
                     B("story_ch1_mutheeb", Mutheeb, "مو بطّال .. بس هذا إحماء. الجايّة بالليل على شارع الخليج، والدورية تلف بالمنطقة."),
                     B("story_ch1_return", Dalal, "الصقّار سمع فيك. جهّز نفسك.") },
                 phases = new[] {
-                    new Phase { kind = Kind.DriftBattle, to = 0.245f, stars = new long[] { 800, 4000, 10000 }, goalAr = "خط البداية: إحماء .. جمّع ١٠٬٠٠٠ نقطة قدّام الجمهور" },
+                    new Phase { kind = Kind.DriftBattle, to = 0.245f, stars = new long[] { 300, 4000, 10000 }, goalAr = "خط البداية: إحماء .. جمّع ١٠٬٠٠٠ نقطة قدّام الجمهور" },
                     new Phase { kind = Kind.Combo, count = 5, from = 0.245f, to = 0.62f, goalAr = "منعطفات الكورنيش: اربط السلسلة لين x5" },
                     new Phase { kind = Kind.Roundabout, seconds = 75f, from = 0.62f, goalAr = "دوّار المثنى: لفّة كاملة وإنت مقحّص" } } },
 
