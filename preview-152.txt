@@ -1,0 +1,112 @@
+preview run 152 ref run/preview-tourc sha 978d5edf53ce1c17d2614ce7e59aeccc9421740c play=cancelled
+playmode.log.gz
+----- test results -----
+----- [Preview] / errors from the log -----
+5048:Start importing Packages/com.unity.test-framework.performance/ValidationExceptions.json using Guid(a23a55c69f9544b56a85639e7258ea1d) (TextScriptImporter) -> (artifact id: '1024791765b0e8e84823210b022d1eb8') in 0.00085958 seconds
+5056:Start importing Packages/com.unity.purchasing/ValidationExceptions.json using Guid(936a6ba0d359467693cebce7e793e6f3) (TextScriptImporter) -> (artifact id: '6d56f8129bbac523f1d520197881526a') in 0.001188148 seconds
+5061:Start importing Packages/com.unity.burst/ValidationExceptions.json using Guid(f383c015504b380698ba4a8681b1223e) (TextScriptImporter) -> (artifact id: '1832c82ee42321e0f5c680b68fbe37eb') in 0.000790216 seconds
+5127:Start importing Packages/com.unity.services.core/ValidationExceptions.json using Guid(f72d309edb0319e498233c3c2bb07a14) (TextScriptImporter) -> (artifact id: 'ce8485a7b57970eaa8f5924034446444') in 0.000872188 seconds
+5153:Start importing Packages/com.unity.render-pipelines.universal/ValidationExceptions.json using Guid(3afe581e949e3cc489c978bd8e000c4b) (TextScriptImporter) -> (artifact id: '980e22429d5d4161b19132dc7ef780b2') in 0.000896956 seconds
+5212:Start importing Packages/com.unity.mathematics/ValidationExceptions.json using Guid(5ed727127196a4ecc90e24e2cd7af338) (TextScriptImporter) -> (artifact id: '4cc76c19a2de3daa0998756408ae203b') in 0.00120275 seconds
+5229:Start importing Packages/com.unity.collections/pvpExceptions.json using Guid(fee59c2b2318a7e4fa7a2c2af28d9553) (TextScriptImporter) -> (artifact id: 'e7d6d9de6fef388fbd1e6dba877bd237') in 0.000983894 seconds
+5238:Start importing Packages/com.unity.collections/ValidationExceptions.json using Guid(6fe576033d6a2424c888d599967457a2) (TextScriptImporter) -> (artifact id: 'f8ad2fec6095330ee571eda86931f6a4') in 0.00080633 seconds
+5717:Start importing Packages/com.unity.services.core/Editor/Core/UiHelpers/UXML/ExceptionVisual.uxml using Guid(9021ecdbba26e420baa115f09cb56091) (ScriptedImporter) -> (artifact id: 'a0cabdc1b18e9ada5453307d5ab76d06') in 0.004505646 seconds
+5803:UnityEngine.Rendering.RenderPipelineGlobalSettingsUtils:TryEnsure<UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings, UnityEngine.Rendering.Universal.UniversalRenderPipeline> (UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings&,string,bool,System.Exception&) (at ./Library/PackageCache/com.unity.render-pipelines.core@0ff91b144dbd/Runtime/RenderPipeline/RenderPipelineGlobalSettingsUtils.cs:126)
+5993:[Build] Created Assets/Settings/DK_URP.asset
+6014:[Build] SSAO feature added
+6177:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/abusitta/paint.mat
+6202:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/dawriya/paint.mat
+6227:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/faris/paint.mat
+6252:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/ghazal/paint.mat
+6277:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/shaheen/paint.mat
+6302:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_compact/paint.mat
+6327:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_pickup/paint.mat
+6352:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_safari/paint.mat
+6377:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_sedan_big/paint.mat
+6402:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_suv/paint.mat
+6427:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/tr_taxi/paint.mat
+6452:[Build] Car material Assets/DriftKuwait/Resources/DriftKuwait/Cars/wanait/paint.mat
+6498:[Build] PrepareForTests done
+6712:[World] Stone: 82620 verts, 27540 tris
+6727:[World] Trim: 142314 verts, 47438 tris
+6742:[World] WaterTanks: 64260 verts, 21420 tris
+6757:[World] Kerb_Yellow: 61920 verts, 20640 tris
+6772:[World] Kerb_Black: 61104 verts, 20368 tris
+6787:[World] PalmTrunks: 33984 verts, 11328 tris
+6802:[World] PalmFronds: 47200 verts, 23600 tris
+6817:[World] parked cars: 10 of 173 spots
+6864:[World] Dunes: 212544 verts, 70848 tris
+6878:[World] C_PalmTrunks: 31968 verts, 10656 tris
+6892:[World] C_PalmFronds: 44400 verts, 22200 tris
+6916:[World] F_PalmTrunks: 120960 verts, 40320 tris
+6930:[World] F_PalmFronds: 168000 verts, 84000 tris
+6944:[World] F_Dates: 30240 verts, 10080 tris
+6970:[World] S_Trim: 71766 verts, 23922 tris
+6984:[World] S_Glass: 138708 verts, 46236 tris
+6998:[World] S_PalmFronds: 34400 verts, 17200 tris
+----- handling -----
+----- campaign stages -----
+----- stress tests -----
+--- M1 (feel, first night) ---
+[IAP] ready, products 10
+----- log tail -----
+DriftKuwait.GameBootstrap:Boot () (at Assets/DriftKuwait/Scripts/Core/GameBootstrap.cs:43)
+DriftKuwait.GameBootstrap:AutoBoot () (at Assets/DriftKuwait/Scripts/Core/GameBootstrap.cs:22)
+
+(Filename: Assets/DriftKuwait/Scripts/Core/MeshKit.cs Line: 176)
+
+Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+- Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+- If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:LogWarning (string,object)
+UnityEngine.Purchasing.LoggerExtensions:LogIAPWarning (UnityEngine.ILogger,string) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/Utilites/ILoggerExtensions.cs:9)
+UnityEngine.Purchasing.UnityServicesInitializationChecker:LogWarning () (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/CoreServices/UnityServicesInitializationChecker.cs:43)
+UnityEngine.Purchasing.UnityServicesInitializationChecker:CheckAndLogWarning () (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/CoreServices/UnityServicesInitializationChecker.cs:24)
+UnityEngine.Purchasing.UnityPurchasing:Initialize (UnityEngine.Purchasing.IStoreListener,UnityEngine.Purchasing.ConfigurationBuilder,UnityEngine.ILogger,string,UnityEngine.Purchasing.IAnalyticsAdapter,UnityEngine.Purchasing.IAnalyticsAdapter,UnityEngine.Purchasing.Extension.ICatalogProvider,UnityEngine.Purchasing.IUnityServicesInitializationChecker) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/UnityPurchasing.cs:99)
+UnityEngine.Purchasing.UnityPurchasing:Initialize (UnityEngine.Purchasing.IDetailedStoreListener,UnityEngine.Purchasing.ConfigurationBuilder) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/UnityPurchasing.cs:44)
+DriftKuwait.IapStore:Init () (at Assets/DriftKuwait/Scripts/Online/IapStore.cs:53)
+DriftKuwait.GameBootstrap:Boot () (at Assets/DriftKuwait/Scripts/Core/GameBootstrap.cs:67)
+DriftKuwait.GameBootstrap:AutoBoot () (at Assets/DriftKuwait/Scripts/Core/GameBootstrap.cs:22)
+
+(Filename: ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/Utilites/ILoggerExtensions.cs Line: 9)
+
+[IAP] ready, products 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+DriftKuwait.IapStore:OnInitialized (UnityEngine.Purchasing.IStoreController,UnityEngine.Purchasing.IExtensionProvider) (at Assets/DriftKuwait/Scripts/Online/IapStore.cs:91)
+UnityEngine.Purchasing.StoreListenerProxy:OnInitialized (UnityEngine.Purchasing.IStoreController) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/StoreListenerProxy.cs:24)
+UnityEngine.Purchasing.PurchasingManager:CheckForInitialization (int) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/PurchasingManager.cs:337)
+UnityEngine.Purchasing.PurchasingManager:OnProductsRetrieved (System.Collections.Generic.List`1<UnityEngine.Purchasing.Extension.ProductDescription>) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/PurchasingManager.cs:259)
+UnityEngine.Purchasing.FakeStore/<>c__DisplayClass13_0:<StoreRetrieveProducts>g__handleAllowInitializeOrRetrieveProducts|0 (bool,UnityEngine.Purchasing.InitializationFailureReason) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Stores/FakeStore/FakeStore.cs:91)
+UnityEngine.Purchasing.FakeStore:StoreRetrieveProducts (System.Collections.ObjectModel.ReadOnlyCollection`1<UnityEngine.Purchasing.ProductDefinition>) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Stores/FakeStore/FakeStore.cs:104)
+UnityEngine.Purchasing.FakeStore:RetrieveProducts (string) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Stores/FakeStore/FakeStore.cs:60)
+UnityEngine.Purchasing.JSONStore:RetrieveProducts (System.Collections.ObjectModel.ReadOnlyCollection`1<UnityEngine.Purchasing.ProductDefinition>) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Stores/BaseStore/JSONStore.cs:116)
+UnityEngine.Purchasing.PurchasingManager:Initialize (UnityEngine.Purchasing.IInternalStoreListener,System.Collections.Generic.HashSet`1<UnityEngine.Purchasing.ProductDefinition>) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/PurchasingManager.cs:383)
+UnityEngine.Purchasing.UnityPurchasing/<>c__DisplayClass5_0:<Initialize>b__0 (System.Collections.Generic.HashSet`1<UnityEngine.Purchasing.ProductDefinition>) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/UnityPurchasing.cs:111)
+UnityEngine.Purchasing.UnityPurchasing:FetchAndMergeProducts (bool,System.Collections.Generic.HashSet`1<UnityEngine.Purchasing.ProductDefinition>,UnityEngine.Purchasing.Extension.ICatalogProvider,System.Action`1<System.Collections.Generic.HashSet`1<UnityEngine.Purchasing.ProductDefinition>>) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/UnityPurchasing.cs:136)
+UnityEngine.Purchasing.UnityPurchasing:Initialize (UnityEngine.Purchasing.IStoreListener,UnityEngine.Purchasing.ConfigurationBuilder,UnityEngine.ILogger,string,UnityEngine.Purchasing.IAnalyticsAdapter,UnityEngine.Purchasing.IAnalyticsAdapter,UnityEngine.Purchasing.Extension.ICatalogProvider,UnityEngine.Purchasing.IUnityServicesInitializationChecker) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/UnityPurchasing.cs:109)
+UnityEngine.Purchasing.UnityPurchasing:Initialize (UnityEngine.Purchasing.IDetailedStoreListener,UnityEngine.Purchasing.ConfigurationBuilder) (at ./Library/PackageCache/com.unity.purchasing@649c6c7b3b1b/Runtime/Purchasing/UnityPurchasing.cs:44)
+DriftKuwait.IapStore:Init () (at Assets/DriftKuwait/Scripts/Online/IapStore.cs:53)
+DriftKuwait.GameBootstrap:Boot () (at Assets/DriftKuwait/Scripts/Core/GameBootstrap.cs:67)
+DriftKuwait.GameBootstrap:AutoBoot () (at Assets/DriftKuwait/Scripts/Core/GameBootstrap.cs:22)
+
+(Filename: Assets/DriftKuwait/Scripts/Online/IapStore.cs Line: 91)
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            1.306 ms
+	Integration:            2018.328 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       1.442 ms
+	Total Operation Time:   2021.079 ms
+TrimDiskCacheJob: Current cache size 0mb
+
+IgnoreFailingMessages:true
