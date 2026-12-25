@@ -15,8 +15,11 @@ namespace DriftKuwait.Preview
         static string Flag => Path.GetFullPath(Path.Combine(Application.dataPath, "../../ci/reel_only"));
         public static bool On => File.Exists(Flag) && File.ReadAllText(Flag).Contains("film");
         static bool Hud => File.ReadAllText(Flag).Contains("hud");
-        static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews/reel/s1_gameplay"));
-        const int W = 960, H = 540, FPS = 30, MaxFrames = 2400;
+        /// "film seg2" films from the corniche S-curves, "film seg3" from the run into the roundabout, so the three
+        /// parts can film side by side on separate build machines; "film" alone films from the start grid.
+        static int Seg { get { var t = File.ReadAllText(Flag); int i = t.IndexOf("seg"); return i >= 0 && i + 3 < t.Length && char.IsDigit(t[i + 3]) ? t[i + 3] - '0' : 1; } }
+        static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "../../previews/reel/s1_seg" + Seg));
+        const int W = 960, H = 540, FPS = 24, MaxFrames = 720;
 
         [UnityTest, Timeout(9000000)]
         public IEnumerator FilmStage1()
@@ -33,6 +36,24 @@ namespace DriftKuwait.Preview
             var r = StageRunner.Current;
             Assert.IsNotNull(r, "stage 1 did not start");
             r.car.counterSteerAssist = 1f;
+            for (int guard = 0; r.phaseIndex < Seg - 1 && guard < 600 && r.running; guard++)
+            {
+                StageRunner.SkipPhase = true;
+                yield return null;
+            }
+            if (Seg > 1)
+            {
+                // drop the car at the start of this part at 60 km/h, as if it had driven there
+                float d0 = r.From(r.def.phases[r.phaseIndex]) + 3f;
+                Vector3 dir = r.pack.DirAt(d0);
+                r.car.Body.position = r.pack.PointAt(d0) + Vector3.up * 0.6f;
+                r.car.Body.rotation = Quaternion.LookRotation(dir);
+                r.car.transform.SetPositionAndRotation(r.car.Body.position, r.car.Body.rotation);
+                r.car.Body.linearVelocity = dir * (60f / 3.6f);
+                r.car.Body.angularVelocity = Vector3.zero;
+                for (int i = 0; i < 20; i++) yield return null;
+                Debug.Log($"[Film] part {Seg}: phase {r.phaseIndex} {r.phase?.GetType().Name} from {d0:F0} m");
+            }
             float smoke = GameSettings.Smoke;
             GameSettings.Smoke = 0.15f;   // the build machine draws smoke in software: thinner smoke keeps it from crawling
 
@@ -98,38 +119,52 @@ namespace DriftKuwait.Preview
             Vector3 p = car.transform.position;
             float kmh = car.SpeedKmh;
             bool ring = r.phase is RoundaboutPhase;
-            Vector3 target; float want;
+            Vector3 target; float want; int side;
             if (ring)
             {
                 Vector3 rel = p - StageWorld.S1Ring; rel.y = 0f;
-                float a = Mathf.Atan2(rel.z, rel.x) + 0.55f;   // anticlockwise, the way the road runs
+                float a = Mathf.Atan2(rel.z, rel.x) + 0.55f;   // anticlockwise, the way the road runs: a left-hander
                 target = StageWorld.S1Ring + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (StageWorld.S1RingR - 2f);
-                want = 52f;
+                want = 50f; side = -1;
             }
             else
             {
                 float look = 14f + kmh * 0.22f;
                 target = r.pack.PointAt(r.Along + look);
-                if (r.Along < 290f)   // the straight: weave from side to side so the tail swings
+                if (r.Along < 290f)   // the straight: weave from side to side so the tail swings each way
                 {
-                    float s = Mathf.Sin(r.Along / 38f * Mathf.PI);
+                    float sn = Mathf.Sin(r.Along / 45f * Mathf.PI);
                     Vector3 f = r.pack.DirAt(r.Along + look), rr = Vector3.Cross(Vector3.up, f).normalized;
-                    target += rr * s * 6.5f;
-                    int side = s > 0f ? 1 : -1;
-                    if (side != lastSide && kmh > 45f) { kick = 0.22f; lastSide = side; }
+                    target += rr * sn * 7f;
+                    side = sn > 0f ? 1 : -1;
                 }
-                want = r.Along < 290f ? 78f : 64f;
+                else
+                {
+                    float bend = Vector3.SignedAngle(r.pack.DirAt(r.Along + 6f), r.pack.DirAt(r.Along + 30f), Vector3.up);
+                    side = Mathf.Abs(bend) < 4f ? lastSide : (bend > 0f ? 1 : -1);
+                }
+                want = r.Along < 290f ? 72f : 62f;
+            }
+            // a feint: when the bend changes side, flick the wheel hard that way with a stab of handbrake and full
+            // throttle so the tail steps out; after that, steer at the target and let the counter-steer assist hold it
+            if (side != lastSide && kmh > 40f) { kick = 0.4f; lastSide = side; }
+            if (ring && Mathf.Abs(car.DriftAngle) < 8f && kmh > 35f && kick < -1f) kick = 0.4f;
+            kick -= Time.deltaTime;
+            bool sliding = Mathf.Abs(car.DriftAngle) > 12f;
+            if (kick > 0f)
+            {
+                CarInput.TouchSteer = side;
+                CarInput.TouchHandbrake = kick > 0.22f;
+                CarInput.TouchThrottle = 1f;
+                return;
             }
             Vector3 to = target - p; to.y = 0f;
             var v = car.Body.linearVelocity; v.y = 0f;
             Vector3 head = v.magnitude > 4f ? v.normalized : car.transform.forward;
             float err = Vector3.SignedAngle(head, to, Vector3.up);
             CarInput.TouchSteer = Mathf.Clamp(err / 22f, -1f, 1f);
-            bool sliding = Mathf.Abs(car.DriftAngle) > 14f;
-            CarInput.TouchThrottle = kmh < want ? 1f : sliding ? 0.75f : 0.25f;
-            kick -= Time.deltaTime;
-            CarInput.TouchHandbrake = kick > 0f;
-            if (ring && Mathf.Abs(car.DriftAngle) < 10f && kmh > 40f && kick < -1.2f) kick = 0.3f;   // round the island: kick it back into a slide
+            CarInput.TouchHandbrake = false;
+            CarInput.TouchThrottle = sliding ? (kmh > want + 15f ? 0.6f : 1f) : kmh < want ? 1f : 0.3f;
         }
 
         static void Shot(Camera cam, RenderTexture rt, Texture2D tex, int n)
