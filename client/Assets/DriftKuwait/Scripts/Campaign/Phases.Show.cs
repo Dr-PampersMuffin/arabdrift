@@ -212,6 +212,7 @@ namespace DriftKuwait
 
     /// The end: hand الصقّار to the detectives and clear the garage's name, or let the badge go and vanish into the
     /// street with the crew. Either way every stage stays open to replay for its stars.
+    /// The coronation after the grand final (kept under the old Choice kind): the crowning lines, then the credits.
     public class ChoicePhase : StagePhase
     {
         bool done;
@@ -222,18 +223,7 @@ namespace DriftKuwait
             R.Stop();
             Hud.ShowDriveControls(false);
             Sfx.Music("M18_mus_ending");
-            if (PreviewHooks.Active) { Choose(1); return; }
-            var c = UIKit.MakeCanvas("DK_Choice", 95);
-            ui = c.gameObject;
-            var bg = UIKit.Img(c.transform, "Bg", null, new Color(0.03f, 0.04f, 0.06f, 0.86f), true);
-            UIKit.Stretch(bg.rectTransform);
-            var safe = UIKit.SafeArea(c.transform);
-            var title = UIKit.Label(safe, "T", "القرار لك", 84, UIKit.Gold, TextAnchor.MiddleCenter, UIKit.Display);
-            UIKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1600f, 120f));
-            var sub = UIKit.Label(safe, "S", "الصقّار بين إيدينك. شنو بتسوّي؟", 44, UIKit.Cream, TextAnchor.MiddleCenter, UIKit.Arabic);
-            UIKit.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(1600f, 70f));
-            Option(safe, new Vector2(-380f, -80f), "الشارة", "سلّمه للمحققين .. ونظّف اسم الكراج", 1);
-            Option(safe, new Vector2(380f, -80f), "الشارع", "خلّ الشارة واختفِ مع الربع", 2);
+            Choose(1);   // pure racing: no moral choice any more, the final ends in the coronation
         }
 
         void Option(Transform parent, Vector2 pos, string head, string body, int ending)
@@ -252,14 +242,10 @@ namespace DriftKuwait
         {
             Campaign.Ending = ending;
             if (ui != null) Object.Destroy(ui);
-            var beats = ending == 1
-                ? new[] {
-                    StoryScene.Beat.Line("story_k_police", Campaign.Detective, "سلّمته. الصقّار ورا القضبان .. والكراج اسمه نظيف من اليوم."),
-                    StoryScene.Beat.Line("story_ch1_return", Campaign.Dalal, "رجّعت السهم سليم .. ورجّعت لنا الكراج. الشارع يعرفك الحين بالاسم."),
-                    StoryScene.Beat.Line("story_k_crew", Campaign.Mutheeb, "الشارع ما ينام. كل المراحل مفتوحة لك .. ارجع لها وخذ نجومها كلها.") }
-                : new[] {
-                    StoryScene.Beat.Line("story_k_dunes", Campaign.Rita, "خلّيت الشارة؟ إذاً إنت منّا. الطريق مفتوح .. من البحر للأرز."),
-                    StoryScene.Beat.Line("story_k_falconer", Campaign.Saqqar, "تركتني .. بس الشارع ما ينسى. يوم بنتقابل."),
+            var beats = new[] {
+                    StoryScene.Beat.Line("story_k_crew", Campaign.Judge, "النتيجة نهائية .. بطل العرب لهالسنة من سلوى."),
+                    StoryScene.Beat.Line("story_k_falconer", Campaign.Saqqar, "خمس سنين الكأس عندي. خذها .. تستاهلها. بس السنة الجاية أنا راجع."),
+                    StoryScene.Beat.Line("story_ch1_return", Campaign.BuNabeel, "رجّعت السهم سليم .. ورجّعت لنا الكراج. الشارع يعرفك الحين بالاسم."),
                     StoryScene.Beat.Line("story_k_crew", Campaign.Mutheeb, "الشارع ما ينام. كل المراحل مفتوحة لك .. ارجع لها وخذ نجومها كلها.") };
             if (PreviewHooks.Active) { done = true; return; }
             StoryScene.Play(beats, () => Credits.Roll(() => done = true));
