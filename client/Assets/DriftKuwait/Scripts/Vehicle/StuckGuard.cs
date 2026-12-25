@@ -34,6 +34,10 @@ namespace DriftKuwait
             bool flipped = Vector3.Dot(transform.up, Vector3.up) < 0.45f;
             flipT = flipped ? flipT + dt : 0f;
             if (stuckT > 2.2f || flipT > 1.5f) Recover();
+            // fallen under a stage's ground (a hole in a collider, or a collider missing on the phone): straight back
+            // onto the road rather than sinking for ever
+            var w = StageWorld.Current;
+            if (w != null && !car.Body.isKinematic && transform.position.y < w.GroundY(transform.position) - 1.5f) Recover();
         }
 
         public void Recover()

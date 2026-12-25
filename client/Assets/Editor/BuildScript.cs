@@ -278,6 +278,7 @@ public static class BuildScript
         if (teamId.Length > 0) PlayerSettings.iOS.appleDeveloperTeamID = teamId;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
+        PlayerSettings.stripEngineCode = false;   // keep every engine module (terrain physics was stripped: cars fell through stage ground)
         PlayerSettings.SetGraphicsAPIs(BuildTarget.iOS, new[] { GraphicsDeviceType.Metal });
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.statusBarHidden = true;

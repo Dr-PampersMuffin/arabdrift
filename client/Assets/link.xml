@@ -1,0 +1,6 @@
+<linker>
+  <!-- Modules the game only reaches at run time (terrains made in code get their collider natively). -->
+  <assembly fullname="UnityEngine.TerrainPhysicsModule" preserve="all"/>
+  <assembly fullname="UnityEngine.TerrainModule" preserve="all"/>
+  <assembly fullname="UnityEngine.PhysicsModule" preserve="all"/>
+</linker>

@@ -157,6 +157,13 @@ namespace DriftKuwait
             go.name = "Stage_Terrain";
             go.transform.SetParent(transform, false);
             terrain = go.GetComponent<Terrain>();
+            // the ground you stand on off the road. Named here on purpose: with nothing in the code naming
+            // TerrainCollider, the iPhone build stripped Unity's terrain-physics module, the terrain came with no
+            // collider at all, and the car sank through the ground the moment a wheel left the road (fine on the
+            // build machine, which runs the editor and strips nothing)
+            var tcol = go.GetComponent<TerrainCollider>();
+            if (tcol == null) tcol = go.AddComponent<TerrainCollider>();
+            tcol.terrainData = td;
             // the terrain itself is only the collider and the height lookups; what you see is StageGround's meshes
             terrain.drawHeightmap = false;
             terrain.drawTreesAndFoliage = false;

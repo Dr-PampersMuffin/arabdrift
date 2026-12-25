@@ -154,6 +154,16 @@ namespace DriftKuwait.Preview
                 var r = StageRunner.Current;
                 if (r == null) { Debug.LogError($"[StageTour] stage {n} did not start"); continue; }
                 Debug.Log($"[StageTour] stage {n} '{r.def.titleAr}' ready in {Time.realtimeSinceStartup - t0:F1}s, road {r.pack.Length:F0} m, first phase {r.def.phases[0].kind}");
+                {
+                    // the ground off the road must be solid: a ray from high above, 60 m beside the road's middle
+                    r.pack.Locate(r.pack.Length * 0.5f, out var mp, out var mf);
+                    Vector3 off = mp + Vector3.Cross(Vector3.up, mf).normalized * 60f;
+                    var tc = Object.FindAnyObjectByType<TerrainCollider>();
+                    bool hit = Physics.Raycast(off + Vector3.up * 300f, Vector3.down, out var gh, 900f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                    float want = StageWorld.Current.GroundY(off);
+                    bool ok = tc != null && tc.enabled && hit && Mathf.Abs(gh.point.y - want) < 1.5f;
+                    Debug.Log($"[Ground] {(ok ? "PASS" : "FAIL")} stage {n}: terrain collider {(tc != null)}, ray hit {(hit ? gh.collider.GetType().Name + " at " + gh.point.y.ToString("F1") : "nothing")}, ground {want:F1}");
+                }
                 yield return new WaitForSecondsRealtime(1.2f);
                 Capture(tag + "_a_start");
 
