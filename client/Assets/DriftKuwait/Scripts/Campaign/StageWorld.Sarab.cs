@@ -27,6 +27,8 @@ namespace DriftKuwait
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             Vector3 c = Centre;
 
+            SkyDome(root);
+            Restyle();
             CloudSea(root, c);
             RainbowRoad(root);
             Waterfalls(root, rng);
@@ -42,7 +44,7 @@ namespace DriftKuwait
                 int balls = 4 + rng.Next(5);
                 float s = R(14f, 40f);
                 for (int k = 0; k < balls; k++)
-                    Ball(puff, p + new Vector3(R(-1.4f, 1.4f) * s, R(-0.2f, 0.5f) * s, R(-1f, 1f) * s), s * R(0.45f, 0.8f), 8);
+                    Ball(puff, p + new Vector3(R(-1.4f, 1.4f) * s, R(-0.2f, 0.5f) * s, R(-1f, 1f) * s), s * R(0.45f, 0.8f), 11);
             }
             var pm = Mat.Glow("M_SarabPuff", new Color(1f, 0.9f, 0.94f), 0.55f);
             Unshadowed(puff.ToObject("Sarab_Clouds", root, pm));
@@ -50,7 +52,7 @@ namespace DriftKuwait
             // floating islands far out: sand domes on striped rock cones, some pouring sand into the clouds
             for (int i = 0; i < 16; i++)
             {
-                float a = i / 16f * Mathf.PI * 2f + R(-0.15f, 0.15f), r = R(900f, 1700f);
+                float a = i / 16f * Mathf.PI * 2f + R(-0.15f, 0.15f), r = R(700f, 1350f);
                 Vector3 p = c + new Vector3(Mathf.Cos(a) * r, R(85f, 230f), Mathf.Sin(a) * r);
                 FloatingIsland(root, p, R(40f, 120f), rng, i % 3 == 0);
             }
@@ -59,6 +61,84 @@ namespace DriftKuwait
             Teacups(root, rng);
             Clocks(root, rng);
             Creatures(root, rng);
+        }
+
+        // ------------------------------------------------------------------ the sky and the ground's colours
+
+        /// A painted sky: a dome that travels with the camera, lilac overhead, rose and peach at the horizon, with a
+        /// soft sun (the procedural skybox can't make these colours).
+        void SkyDome(Transform root)
+        {
+            const int H = 128;
+            var grad = new Texture2D(4, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "SarabSky" };
+            Color under = new Color(1f, 0.8f, 0.86f), hor = new Color(1f, 0.8f, 0.6f), mid = new Color(1f, 0.56f, 0.74f), up = new Color(0.36f, 0.34f, 0.86f);
+            for (int y = 0; y < H; y++)
+            {
+                float v = y / (H - 1f);   // 0 = 20 degrees below the horizon, 1 = straight up
+                Color col = v < 0.18f ? Color.Lerp(under, hor, v / 0.18f) : v < 0.4f ? Color.Lerp(hor, mid, (v - 0.18f) / 0.22f) : Color.Lerp(mid, up, Mathf.Pow((v - 0.4f) / 0.6f, 0.8f));
+                for (int x = 0; x < 4; x++) grad.SetPixel(x, y, col);
+            }
+            grad.Apply(false);
+            var dome = new MeshKit();
+            const float Rd = 2100f; const int Seg = 40, Rings = 14;
+            for (int ri = 0; ri < Rings; ri++)
+            {
+                float e0 = Mathf.Lerp(-20f, 90f, ri / (float)Rings) * Mathf.Deg2Rad, e1 = Mathf.Lerp(-20f, 90f, (ri + 1) / (float)Rings) * Mathf.Deg2Rad;
+                for (int sg = 0; sg < Seg; sg++)
+                {
+                    float a0 = sg * Mathf.PI * 2f / Seg, a1 = (sg + 1) * Mathf.PI * 2f / Seg;
+                    Vector3 P(float e, float a) => new Vector3(Mathf.Cos(e) * Mathf.Cos(a), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Sin(a)) * Rd;
+                    Vector3 p00 = P(e0, a0), p01 = P(e0, a1), p11 = P(e1, a1), p10 = P(e1, a0);
+                    float v0 = ri / (float)Rings, v1 = (ri + 1) / (float)Rings;
+                    dome.QuadUvFacing(p00, p01, p11, p10, new Vector2(0.5f, v0), new Vector2(0.5f, v0), new Vector2(0.5f, v1), new Vector2(0.5f, v1), -(p00 + p11).normalized);
+                }
+            }
+            var m = new Material(Mat.Textured("M_SarabSky", grad, Color.black, 0f, Vector2.one)) { name = "M_SarabSkyGlow" };
+            m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", grad); m.SetColor("_EmissionColor", Color.white);
+            var go = dome.ToObject("Sarab_Sky", root, m);
+            Unshadowed(go);
+            go.AddComponent<SkyFollow>();
+            // the sun: a soft glowing disc where the light comes from, on the dome
+            var sun = new MeshKit();
+            Vector3 toSun = -(Quaternion.Euler(14f, -50f, 0f) * Vector3.forward);
+            sun.Ring(Vector3.zero, 0f, 70f, 32);
+            var sg2 = sun.ToObject("Sarab_Sun", go.transform, Mat.Glow("M_SarabSun", new Color(1f, 0.95f, 0.8f), 3f));
+            sg2.transform.localPosition = toSun * (Rd - 40f);
+            sg2.transform.localRotation = Quaternion.FromToRotation(Vector3.up, -toSun);
+            Unshadowed(sg2);
+            RenderSettings.fogDensity = 0.00022f;
+        }
+
+        /// Paints the islands and the road in the dream palette (the photo textures of the other stages look wrong here):
+        /// gold dunes with rose hollows, red rock where the ground falls to the cliffs, a plum road.
+        void Restyle()
+        {
+            const int N = 512;
+            var t = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "SarabGround" };
+            var px = new Color32[N * N];
+            Color gold = new Color(1f, 0.76f, 0.4f), rose = new Color(0.98f, 0.56f, 0.56f), cream = new Color(1f, 0.9f, 0.7f), rock = new Color(0.78f, 0.32f, 0.32f);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    var p = new Vector3((x + 0.5f) / N * 1000f, 0f, (y + 0.5f) / N * 1000f);
+                    float h = GroundY(p);
+                    float above = h - CloudY;
+                    float ripple = 0.5f + 0.5f * Mathf.Sin((p.x * 0.7f + p.z * 0.4f) * 0.35f + Mathf.Sin(p.z * 0.05f) * 3f);
+                    float dune = Mathf.Clamp01((h - 100f) / 7f);
+                    Color col = Color.Lerp(rose, gold, dune);
+                    col = Color.Lerp(col, cream, ripple * 0.18f * dune);
+                    float cliff = Mathf.Clamp01(1f - (above - 10f) / 18f);
+                    col = Color.Lerp(col, rock, cliff);
+                    px[y * N + x] = col;
+                }
+            t.SetPixels32(px); t.Apply(true);
+            var gm = Mat.Textured("M_SarabGround", t, Color.white, 0.12f, Vector2.one);
+            var ground = transform.Find("Stage_Ground");
+            if (ground != null) foreach (var mr in ground.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = gm;
+            var road = transform.Find("Stage_Road");
+            if (road != null) road.GetComponent<MeshRenderer>().sharedMaterial = Mat.Paint("M_SarabRoad", new Color(0.3f, 0.2f, 0.44f), 0.6f);
+            var paint = transform.Find("Stage_RoadPaint");
+            if (paint != null) paint.gameObject.SetActive(false);   // the gold glow lines take the place of the white paint
         }
 
         // ------------------------------------------------------------------ the cloud sea
@@ -201,7 +281,7 @@ namespace DriftKuwait
                 {
                     float a = k * Mathf.PI / 4f;
                     var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                    if (GroundY(p + d * 9f) < g - 15f) { outDir = d; break; }
+                    if (GroundY(p + d * 22f) < g - 12f) { outDir = d; break; }
                 }
                 if (outDir == Vector3.zero) continue;
                 int hint = -1;
@@ -211,7 +291,10 @@ namespace DriftKuwait
                 var mk = isSand ? sk : wk;
                 float w = 8f + (float)rng.NextDouble() * 10f;
                 Vector3 side = Vector3.Cross(Vector3.up, outDir) * w * 0.5f;
-                Vector3 lip = p + outDir * 2f; lip.y = g + 0.4f;
+                // the lip: walk out to where the ground starts to fall away
+                Vector3 lip = p;
+                for (int k = 0; k < 22 && GroundY(lip + outDir) > g - 1.5f; k++) lip += outDir;
+                lip.y = g + 0.4f;
                 // a curtain that bows out from the lip and falls into the clouds
                 const int Steps = 10;
                 for (int i = 0; i < Steps; i++)
@@ -525,6 +608,16 @@ namespace DriftKuwait
         {
             var mr = go.GetComponent<MeshRenderer>();
             if (mr != null) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+    }
+
+    /// Keeps the painted sky dome round the camera.
+    public class SkyFollow : MonoBehaviour
+    {
+        void LateUpdate()
+        {
+            var cam = Camera.main;
+            if (cam != null) transform.position = cam.transform.position;
         }
     }
 

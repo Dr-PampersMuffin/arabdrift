@@ -222,7 +222,7 @@ namespace DriftKuwait
                     RenderSettings.ambientEquatorColor = new Color(0.95f, 0.66f, 0.62f);
                     RenderSettings.ambientGroundColor = new Color(0.52f, 0.36f, 0.42f);
                     RenderSettings.fogColor = new Color(0.98f, 0.74f, 0.76f);
-                    RenderSettings.fogDensity = 0.00055f;
+                    RenderSettings.fogDensity = 0.00022f;   // the painted sky dome sits 2.1 km out: keep it visible
                     SetSky(new Color(0.86f, 0.52f, 0.72f), 1.6f, 1.45f, 0.06f);
                     Grade(ca, 0.12f, 14f, 34f, new Color(1f, 0.97f, 0.98f));
                     Tone(new Color(0.42f, 0.44f, 0.62f), new Color(0.62f, 0.50f, 0.44f));
