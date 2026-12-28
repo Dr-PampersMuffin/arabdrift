@@ -401,6 +401,15 @@ namespace DriftKuwait
                     B("story_k_dunes", Hamad, "قوس قزح تحت الكفرات .. والحيتان تطير فوقنا. السراب فيه عوالم ثانية، وهذا أولها.") },
                 phases = new[] {
                     new Phase { kind = Kind.DriftBattle, seconds = 120f, stars = new long[] { 3000, 9000, 18000 }, goalAr = "اركب الغيم: جمّع نقاط تفحيط على الجزر وجسور قوس قزح" } } },
+            new Stage { n = 38, chapter = 4, titleAr = "البحر الزجاجي", placeAr = "سراب", verbAr = "سباق فوق المي", car = Sahm, music = "M13_mus_levant_coast_loop", cash = 9000,
+                howAr = "بحر هادي مثل المراية، والمي نفسها هي الطريق. سابق ثلاث سوّاقين على الخط المضيء بين الأقواس والمنارة، والشلالات تصب من الجزر الطايرة فوقك.",
+                before = new[] {
+                    B("story_k_dunes", Hamad, "البحر ما يغرّق هني .. يشيلك. دوس عليه مثل الإسفلت."),
+                    B("story_k_dunes", Jad, "ثلاثة ناطرينك عند المنارة. اللي يطلع الأول ياخذ البحر.") },
+                after = new[] {
+                    B("story_k_dunes", Jad, "طرت فوق المي! السراب للحين ما خلّص .. فيه عوالم ثانية.") },
+                phases = new[] {
+                    new Phase { kind = Kind.Race, count = 3, stars = new long[] { 1, 2, 3 }, goalAr = "اطلع الأول على البحر الزجاجي" } } },
 
         };
 
@@ -409,7 +418,7 @@ namespace DriftKuwait
         // ------------------------------------------------------------------ progress
         public static int StarsOf(int n) => PlayerPrefs.GetInt("dk_stage_" + n, 0);
         public static bool Done(int n) => StarsOf(n) > 0;
-        public static bool Unlocked(int n) => n == 1 || n == 37 || Done(n - 1) || PreviewHooks.Active;   // 37: Sarab, open from the start
+        public static bool Unlocked(int n) => n == 1 || n == 37 || n == 38 || Done(n - 1) || PreviewHooks.Active;   // 37: Sarab, open from the start
         public static int TotalStars { get { int t = 0; for (int i = 1; i <= Stages.Count; i++) t += StarsOf(i); return t; } }
         public static int Current { get { for (int i = 1; i <= Stages.Count; i++) if (!Done(i)) return i; return Stages.Count; } }
         public static int Ending { get => PlayerPrefs.GetInt("dk_ending", 0); set { PlayerPrefs.SetInt("dk_ending", value); PlayerPrefs.Save(); } }   // 1 the badge, 2 the street

@@ -9,7 +9,7 @@ namespace DriftKuwait
     {
         /// SARAB worlds: smoke in dream colours (a random mix of rose, lilac and sky blue per puff)
         public static bool Dream;
-        static readonly ParticleSystem.MinMaxGradient DreamSmoke = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.86f, 0.9f), new Color(0.55f, 0.82f, 1f, 0.9f));
+        public static Color DreamA = new Color(1f, 0.62f, 0.86f, 0.9f), DreamB = new Color(0.55f, 0.82f, 1f, 0.9f);   // (the Glass Sea: white and aqua spray)
 
         DriftCarController car;
         ParticleSystem[] smoke;
@@ -250,7 +250,7 @@ namespace DriftKuwait
                 if (wear == null) wear = GetComponent<TyreWear>();
                 float hot = wear != null && i < 4 ? Mathf.Clamp01((wear.Heat(i) - 0.4f) / 0.5f) : 0f;
                 if (!customsChecked) { customsChecked = true; customs = GetComponent<CarCustoms>(); if (customs != null && customs.smoke != null) customSmoke = SmokeOf(customs.smoke); }
-                if (Dream && !sandy) main.startColor = DreamSmoke;
+                if (Dream && !sandy) main.startColor = new ParticleSystem.MinMaxGradient(DreamA, DreamB);
                 else if (!sandy && customs != null && customs.smoke != null) main.startColor = customSmoke;
                 else main.startColor = sandy ? SandDust : Color.Lerp(AsphaltSmoke, HotSmoke, hot);
 

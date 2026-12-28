@@ -17,50 +17,58 @@ namespace DriftKuwait
             new Color(1f, 0.22f, 0.3f), new Color(1f, 0.55f, 0.12f), new Color(1f, 0.88f, 0.2f), new Color(0.3f, 0.9f, 0.4f),
             new Color(0.2f, 0.7f, 1f), new Color(0.38f, 0.38f, 1f), new Color(0.78f, 0.36f, 1f) };
 
+        public const float SeaY = 3f;
+        bool sea;   // the Glass Sea (stage 38): drive on the water itself
+
         void BuildSarab()
         {
             var root = new GameObject("Sarab").transform;
             root.SetParent(transform, false);
-            FallY = CloudY + 4f;
+            sea = pack.stage == 38;
             TyreFX.Dream = true;
+            if (sea) { TyreFX.DreamA = new Color(1f, 1f, 1f, 0.85f); TyreFX.DreamB = new Color(0.55f, 0.95f, 1f, 0.85f); }
+            else { TyreFX.DreamA = new Color(1f, 0.62f, 0.86f, 0.9f); TyreFX.DreamB = new Color(0.55f, 0.82f, 1f, 0.9f); }
             var rng = new System.Random(pack.stage * 131);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             Vector3 c = Centre;
 
             SkyDome(root);
             Restyle();
-            CloudSea(root, c);
+            if (sea) { GlassSea(root); SeaSet(root, rng); }
+            else { FallY = CloudY + 4f; CloudSea(root, c); Waterfalls(root, rng); }
             RainbowRoad(root);
-            Waterfalls(root, rng);
 
-            // cloud puffs: clusters of soft balls, some under the islands, some drifting past at road height
+            // cloud puffs: clusters of soft balls, some low over the sea of cloud (or water), some drifting high
             var puff = new MeshKit();
+            float low = sea ? 45f : CloudY;
             for (int i = 0; i < 70; i++)
             {
-                float a = R(0f, Mathf.PI * 2f), r = R(250f, 1700f);
+                float a = R(0f, Mathf.PI * 2f), r = R(250f, 1500f);
                 Vector3 p = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
-                p.y = i % 3 == 0 ? R(95f, 150f) : CloudY + R(-4f, 10f);
-                if (GroundY(p) > CloudY && p.y < GroundY(p) + 20f) continue;   // never inside an island
+                p.y = i % 3 == 0 ? R(95f, 150f) : low + R(-4f, 10f);
+                if (GroundY(p) > low && p.y < GroundY(p) + 20f) continue;   // never inside an island
                 int balls = 4 + rng.Next(5);
                 float s = R(14f, 40f);
                 for (int k = 0; k < balls; k++)
                     Ball(puff, p + new Vector3(R(-1.4f, 1.4f) * s, R(-0.2f, 0.5f) * s, R(-1f, 1f) * s), s * R(0.45f, 0.8f), 11);
             }
             var pm = Mat.Glow("M_SarabPuff", new Color(1f, 0.9f, 0.94f), 0.55f);
-            Unshadowed(puff.ToObject("Sarab_Clouds", root, pm));
+            Unshadowed(Smooth(puff.ToObject("Sarab_Clouds", root, pm)));
 
-            // floating islands far out: sand domes on striped rock cones, some pouring sand into the clouds
+            // floating islands out in the sky: sand domes on striped rock cones; some pour sand (or, over the sea, water)
             for (int i = 0; i < 16; i++)
             {
-                float a = i / 16f * Mathf.PI * 2f + R(-0.15f, 0.15f), r = R(700f, 1350f);
-                Vector3 p = c + new Vector3(Mathf.Cos(a) * r, R(85f, 230f), Mathf.Sin(a) * r);
-                FloatingIsland(root, p, R(40f, 120f), rng, i % 3 == 0);
+                float a = i / 16f * Mathf.PI * 2f + R(-0.15f, 0.15f), r = sea ? R(380f, 1100f) : R(700f, 1350f);
+                Vector3 p = c + new Vector3(Mathf.Cos(a) * r, sea ? R(70f, 190f) : R(85f, 230f), Mathf.Sin(a) * r);
+                FloatingIsland(root, p, R(40f, 110f), rng, sea ? i % 2 == 0 : i % 3 == 0);
             }
 
             Mushrooms(root, rng);
             Teacups(root, rng);
             Clocks(root, rng);
             Creatures(root, rng);
+            CloudAnimals(root, rng);
+            Motes(root);
         }
 
         // ------------------------------------------------------------------ the sky and the ground's colours
@@ -71,11 +79,15 @@ namespace DriftKuwait
         {
             const int H = 128;
             var grad = new Texture2D(4, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "SarabSky" };
-            Color under = new Color(1f, 0.8f, 0.86f), hor = new Color(1f, 0.8f, 0.6f), mid = new Color(1f, 0.56f, 0.74f), up = new Color(0.36f, 0.34f, 0.86f);
+            // dawn over the cloud dunes; a violet-and-tangerine sunset over the glass sea
+            Color under = sea ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.8f, 0.86f);
+            Color hor = sea ? new Color(1f, 0.6f, 0.28f) : new Color(1f, 0.72f, 0.5f);
+            Color mid = sea ? new Color(0.95f, 0.36f, 0.6f) : new Color(0.98f, 0.45f, 0.7f);
+            Color up = sea ? new Color(0.3f, 0.22f, 0.72f) : new Color(0.42f, 0.32f, 0.92f);
             for (int y = 0; y < H; y++)
             {
                 float v = y / (H - 1f);   // 0 = 20 degrees below the horizon, 1 = straight up
-                Color col = v < 0.18f ? Color.Lerp(under, hor, v / 0.18f) : v < 0.4f ? Color.Lerp(hor, mid, (v - 0.18f) / 0.22f) : Color.Lerp(mid, up, Mathf.Pow((v - 0.4f) / 0.6f, 0.8f));
+                Color col = v < 0.18f ? Color.Lerp(under, hor, v / 0.18f) : v < 0.3f ? Color.Lerp(hor, mid, (v - 0.18f) / 0.12f) : Color.Lerp(mid, up, Mathf.Clamp01((v - 0.3f) / 0.32f));
                 for (int x = 0; x < 4; x++) grad.SetPixel(x, y, col);
             }
             grad.Apply(false);
@@ -97,7 +109,7 @@ namespace DriftKuwait
             m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", grad); m.SetColor("_EmissionColor", Color.white);
             var go = dome.ToObject("Sarab_Sky", root, m);
             Unshadowed(go);
-            go.AddComponent<SkyFollow>();
+            go.AddComponent<SkyFollow>().Set(m);
             // the sun: a soft glowing disc where the light comes from, on the dome
             var sun = new MeshKit();
             Vector3 toSun = -(Quaternion.Euler(14f, -50f, 0f) * Vector3.forward);
@@ -124,10 +136,10 @@ namespace DriftKuwait
                     float h = GroundY(p);
                     float above = h - CloudY;
                     float ripple = 0.5f + 0.5f * Mathf.Sin((p.x * 0.7f + p.z * 0.4f) * 0.35f + Mathf.Sin(p.z * 0.05f) * 3f);
-                    float dune = Mathf.Clamp01((h - 100f) / 7f);
+                    float dune = sea ? Mathf.Clamp01((h - SeaY) / 6f) : Mathf.Clamp01((h - 100f) / 7f);
                     Color col = Color.Lerp(rose, gold, dune);
                     col = Color.Lerp(col, cream, ripple * 0.18f * dune);
-                    float cliff = Mathf.Clamp01(1f - (above - 10f) / 18f);
+                    float cliff = sea ? Mathf.Clamp01(1f - (h - SeaY - 0.4f) / 1.5f) : Mathf.Clamp01(1f - (above - 10f) / 18f);
                     col = Color.Lerp(col, rock, cliff);
                     px[y * N + x] = col;
                 }
@@ -136,7 +148,13 @@ namespace DriftKuwait
             var ground = transform.Find("Stage_Ground");
             if (ground != null) foreach (var mr in ground.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = gm;
             var road = transform.Find("Stage_Road");
-            if (road != null) road.GetComponent<MeshRenderer>().sharedMaterial = Mat.Paint("M_SarabRoad", new Color(0.3f, 0.2f, 0.44f), 0.6f);
+            if (road != null && sea)
+            {
+                // on the glass sea the water is the road: the ribbon goes (its collider too, so there is no step at its edge)
+                road.GetComponent<MeshRenderer>().enabled = false;
+                var rc = road.GetComponent<MeshCollider>(); if (rc != null) rc.enabled = false;
+            }
+            else if (road != null) road.GetComponent<MeshRenderer>().sharedMaterial = Mat.Paint("M_SarabRoad", new Color(0.3f, 0.2f, 0.44f), 0.25f);
             var paint = transform.Find("Stage_RoadPaint");
             if (paint != null) paint.gameObject.SetActive(false);   // the gold glow lines take the place of the white paint
         }
@@ -305,6 +323,8 @@ namespace DriftKuwait
                     Vector3 a1 = lip + outDir * (Mathf.Sqrt(t1) * 9f) - Vector3.up * (t1 * drop);
                     mk.QuadUvFacing(a0 - side, a0 + side, a1 + side * 1.15f, a1 - side * 1.15f,
                         new Vector2(0f, 1f - t0), new Vector2(1f, 1f - t0), new Vector2(1f, 1f - t1), new Vector2(0f, 1f - t1), outDir);
+                    mk.QuadUvFacing(a0 - side, a0 + side, a1 + side * 1.15f, a1 - side * 1.15f,
+                        new Vector2(0f, 1f - t0), new Vector2(1f, 1f - t0), new Vector2(1f, 1f - t1), new Vector2(0f, 1f - t1), -outDir);   // seen from the island too
                 }
                 if (!isSand) pools.Ring(lip - outDir * 7f + Vector3.up * 0.1f, 0f, w * 0.7f, 20);
                 mists.Add(new Vector3(lip.x, CloudY + 2f, lip.z) + outDir * 9f);
@@ -314,6 +334,7 @@ namespace DriftKuwait
             if (sk.VertexCount > 0) { var go = sk.ToObject("Sarab_Sandfalls", root, sm); Unshadowed(go); go.AddComponent<Scroller>().Set(sm, new Vector2(0f, 0.55f)); }
             if (pools.VertexCount > 0) Unshadowed(pools.ToObject("Sarab_Springs", root, Mat.Glow("M_SarabSpring", new Color(0.35f, 0.85f, 1f), 0.8f)));
             foreach (var m in mists) Mist(root, m);
+            Debug.Log($"[Sarab] {found} waterfalls");
         }
 
         static Texture2D StreakTexture(Color a, Color b)
@@ -378,7 +399,7 @@ namespace DriftKuwait
                     leaf.Tri(b + Vector3.up * h, tip - s, tip + s, Vector3.down);
                 }
             }
-            Unshadowed(top.ToObject("Sarab_IslandTop", root, Mat.Paint("M_SarabIslandSand", new Color(1f, 0.76f, 0.42f), 0.1f)));
+            Unshadowed(Smooth(top.ToObject("Sarab_IslandTop", root, Mat.Paint("M_SarabIslandSand", new Color(1f, 0.76f, 0.42f), 0.1f))));
             Unshadowed(rockA.ToObject("Sarab_IslandRockA", root, Mat.Paint("M_SarabRockRed", new Color(0.82f, 0.36f, 0.3f), 0.1f)));
             Unshadowed(rockB.ToObject("Sarab_IslandRockB", root, Mat.Paint("M_SarabRockCream", new Color(0.98f, 0.78f, 0.6f), 0.1f)));
             Unshadowed(palm.ToObject("Sarab_IslandPalms", root, Mat.Paint("M_SarabTrunk", new Color(0.55f, 0.36f, 0.24f), 0.1f)));
@@ -387,10 +408,24 @@ namespace DriftKuwait
             {
                 var sk = new MeshKit();
                 Vector3 lip = p + new Vector3(r * 0.9f, 0f, 0f);
-                sk.QuadUvFacing(lip + new Vector3(0f, 0f, -6f), lip + new Vector3(0f, 0f, 6f), lip + new Vector3(4f, -(p.y - CloudY) - 20f, 9f), lip + new Vector3(4f, -(p.y - CloudY) - 20f, -9f),
-                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), Vector3.right);
-                if (sandFallMat != null) { var go = sk.ToObject("Sarab_IslandSandfall", root, sandFallMat); Unshadowed(go); }
+                float bottom = sea ? SeaY : CloudY - 20f;
+                for (int face = -1; face <= 1; face += 2)
+                    sk.QuadUvFacing(lip + new Vector3(0f, 0f, -6f), lip + new Vector3(0f, 0f, 6f), new Vector3(lip.x + 4f, bottom, lip.z + 9f), new Vector3(lip.x + 4f, bottom, lip.z - 9f),
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), Vector3.right * face);
+                var fm = sea ? FallWaterMat() : sandFallMat;
+                if (fm != null) { var go = sk.ToObject("Sarab_IslandFall", root, fm); Unshadowed(go); if (sea && go.GetComponent<Scroller>() == null) go.AddComponent<Scroller>().Set(fm, new Vector2(0f, 0.9f)); }
+                if (sea) Mist(root, new Vector3(lip.x + 4f, SeaY + 2f, lip.z));
             }
+        }
+
+        Material waterFallMat;
+        Material FallWaterMat()
+        {
+            if (waterFallMat != null) return waterFallMat;
+            var water = StreakTexture(new Color(0.55f, 0.85f, 1f), new Color(0.95f, 1f, 1f));
+            waterFallMat = new Material(Mat.Textured("M_SarabFallWater", water, Color.white, 0.6f, new Vector2(1f, 3f))) { name = "M_SarabFallWaterGlow" };
+            waterFallMat.EnableKeyword("_EMISSION"); waterFallMat.SetTexture("_EmissionMap", water); waterFallMat.SetColor("_EmissionColor", new Color(0.45f, 0.6f, 0.7f));
+            return waterFallMat;
         }
 
         // ------------------------------------------------------------------ wonderland
@@ -403,7 +438,7 @@ namespace DriftKuwait
             {
                 var p = new Vector3((float)rng.NextDouble() * 1000f, 0f, (float)rng.NextDouble() * 1000f);
                 p.y = GroundY(p);
-                if (p.y < CloudY + 20f || GroundY(p + Vector3.right * 15f) < p.y - 6f || GroundY(p - Vector3.right * 15f) < p.y - 6f
+                if (p.y < (sea ? SeaY + 3f : CloudY + 20f) || GroundY(p + Vector3.right * 15f) < p.y - 6f || GroundY(p - Vector3.right * 15f) < p.y - 6f
                     || GroundY(p + Vector3.forward * 15f) < p.y - 6f || GroundY(p - Vector3.forward * 15f) < p.y - 6f) continue;
                 int hint = -1;
                 pack.Project(p, ref hint, out var lat);
@@ -431,8 +466,8 @@ namespace DriftKuwait
                 }
             }
             Unshadowed(stem.ToObject("Sarab_MushStems", root, Mat.Paint("M_SarabStem", new Color(1f, 0.93f, 0.85f), 0.2f)));
-            capA.ToObject("Sarab_MushCapsRose", root, Mat.Glow("M_SarabCapRose", new Color(1f, 0.3f, 0.55f), 0.5f));
-            capB.ToObject("Sarab_MushCapsTeal", root, Mat.Glow("M_SarabCapTeal", new Color(0.2f, 0.85f, 0.85f), 0.5f));
+            Smooth(capA.ToObject("Sarab_MushCapsRose", root, Mat.Glow("M_SarabCapRose", new Color(1f, 0.3f, 0.55f), 0.5f)));
+            Smooth(capB.ToObject("Sarab_MushCapsTeal", root, Mat.Glow("M_SarabCapTeal", new Color(0.2f, 0.85f, 0.85f), 0.5f)));
             Unshadowed(spots.ToObject("Sarab_MushSpots", root, Mat.Glow("M_SarabSpots", new Color(1f, 0.98f, 0.8f), 1.4f)));
         }
 
@@ -517,7 +552,7 @@ namespace DriftKuwait
                 // a lathe along z: build along y then turn the object so y points forward
                 body.Lathe(Vector3.zero, new[] { new Vector2(0f, 0f), new Vector2(L * 0.12f, L * 0.08f), new Vector2(L * 0.17f, L * 0.3f), new Vector2(L * 0.15f, L * 0.6f), new Vector2(L * 0.07f, L * 0.88f), new Vector2(0f, L) }, 20);
                 for (int k = 0; k < 10; k++) Ball(belly, new Vector3(Mathf.Sin(k) * L * 0.1f, L * (0.15f + k * 0.07f), -L * 0.13f), L * 0.018f, 6);
-                var bodyGo = body.ToObject("Body", go.transform, Mat.Glow("M_SarabWhale", new Color(0.45f, 0.55f, 1f), 0.45f));
+                var bodyGo = Smooth(body.ToObject("Body", go.transform, Mat.Glow("M_SarabWhale", new Color(0.45f, 0.55f, 1f), 0.45f)));
                 var spotGo = belly.ToObject("Lights", go.transform, Mat.Glow("M_SarabWhaleLights", new Color(0.6f, 1f, 0.95f), 2.2f));
                 bodyGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 spotGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
@@ -545,7 +580,7 @@ namespace DriftKuwait
             for (float d = 0f; d < pack.Length && made < 24; d += 37f)
             {
                 pack.Locate(d, out var p, out var f);
-                if (p.y - GroundY(p) < 8f) continue;
+                if (!sea && p.y - GroundY(p) < 8f) continue;   // over the sea they hang over the water all the way round
                 Vector3 r = Vector3.Cross(Vector3.up, f);
                 Vector3 at = p + r * ((made % 2 == 0 ? 1f : -1f) * (pack.width * 0.5f + 10f + made % 3 * 6f)) + Vector3.up * (4f + made % 4 * 3f);
                 var go = new GameObject("Sarab_Jelly" + made);
@@ -562,7 +597,7 @@ namespace DriftKuwait
                     strands.Box(b - Vector3.up * s * 1.2f, new Vector3(0.12f, s * 2.4f, 0.12f));
                 }
                 var col = jellyCols[made % jellyCols.Length];
-                Unshadowed(bell.ToObject("Bell", go.transform, Mat.Glow("M_SarabJelly" + (made % 3), col, 1.3f)));
+                Unshadowed(Smooth(bell.ToObject("Bell", go.transform, Mat.Glow("M_SarabJelly" + (made % 3), col, 1.3f))));
                 Unshadowed(strands.ToObject("Strands", go.transform, Mat.Glow("M_SarabJellyS" + (made % 3), col, 0.8f)));
                 go.AddComponent<Floater>().Set(2.5f, 0.35f + made % 5 * 0.07f, 0f);
                 made++;
@@ -590,6 +625,204 @@ namespace DriftKuwait
             }
         }
 
+        // ------------------------------------------------------------------ the glass sea
+
+        /// A mirror-calm sea you can drive on anywhere: glassy turquoise with slow light ripples, solid at sea level.
+        void GlassSea(Transform root)
+        {
+            const int N = 256;
+            var t = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, name = "SarabRipples" };
+            var px = new Color32[N * N];
+            Color deep = new Color(0.1f, 0.56f, 0.72f), light = new Color(0.36f, 0.9f, 0.95f), glint = new Color(0.9f, 1f, 1f);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float v = Tile(x / (float)N * 6f, y / (float)N * 6f, 6) * 0.6f + Tile(x / (float)N * 13f, y / (float)N * 13f, 13) * 0.4f;
+                    float line = Mathf.Pow(Mathf.Clamp01(1f - Mathf.Abs(v - 0.55f) * 6f), 6f);   // caustic-like bright threads
+                    Color col = Color.Lerp(deep, light, v);
+                    px[y * N + x] = Color.Lerp(col, glint, Mathf.Clamp01(line) * 0.7f);
+                }
+            t.SetPixels32(px); t.Apply(true);
+            var k = new MeshKit();
+            const int Seg = 64;
+            float[] radii = { 0f, 400f, 900f, 1600f, 2600f };
+            for (int ri = 0; ri < radii.Length - 1; ri++)
+                for (int sg = 0; sg < Seg; sg++)
+                {
+                    float a0 = sg * Mathf.PI * 2f / Seg, a1 = (sg + 1) * Mathf.PI * 2f / Seg;
+                    Vector3 P(float rr, float aa) => Centre + new Vector3(Mathf.Cos(aa) * rr, SeaY, Mathf.Sin(aa) * rr);
+                    Vector3 p00 = P(radii[ri], a0), p01 = P(radii[ri], a1), p10 = P(radii[ri + 1], a0), p11 = P(radii[ri + 1], a1);
+                    Vector2 U(Vector3 q) => new Vector2(q.x, q.z) / 60f;
+                    k.QuadUvFacing(p00, p01, p11, p10, U(p00), U(p01), U(p11), U(p10), Vector3.up);
+                }
+            var m = new Material(Mat.Textured("M_SarabGlassSea", t, Color.white, 0.9f, Vector2.one)) { name = "M_SarabGlassSeaGlow" };
+            m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", new Color(0.32f, 0.42f, 0.48f));
+            var go = k.ToObject("Sarab_GlassSea", root, m);
+            Unshadowed(go);
+            go.AddComponent<Scroller>().Set(m, new Vector2(0.006f, 0.004f));
+            // solid water: a slab whose top is the sea
+            var slab = new GameObject("Sarab_SeaSurface");
+            slab.transform.SetParent(root, false);
+            var bc = slab.AddComponent<BoxCollider>();
+            bc.center = new Vector3(Centre.x, SeaY - 1f, Centre.z); bc.size = new Vector3(1100f, 2f, 1100f);
+            var st = slab.AddComponent<SurfaceType>(); st.id = "asphalt"; st.grip = 0.92f;
+        }
+
+        /// The sea's set pieces: coral-stone arches over the lane, the sail lighthouse, buoys marking the lane.
+        void SeaSet(Transform root, System.Random rng)
+        {
+            float half = pack.width * 0.5f, L = pack.Length;
+            var stone = new MeshKit(); var band = new MeshKit(); var lamps = new MeshKit();
+            foreach (float u in new[] { 0.12f, 0.33f, 0.55f, 0.78f })
+            {
+                pack.Locate(L * u, out var p, out var f);
+                Vector3 r = Vector3.Cross(Vector3.up, f);
+                float span = half + 8f, hgt = 22f + (float)rng.NextDouble() * 10f;
+                var rot = Quaternion.LookRotation(f);
+                foreach (float sd in new[] { -1f, 1f })
+                {
+                    Vector3 b = p + r * sd * span; b.y = SeaY;
+                    stone.Box(b + Vector3.up * hgt * 0.5f, new Vector3(5f, hgt, 5f), rot);
+                    band.Box(b + Vector3.up * hgt * 0.62f, new Vector3(5.3f, 1.2f, 5.3f), rot);
+                }
+                const int Seg = 14;
+                for (int i = 0; i < Seg; i++)
+                {
+                    float a0 = Mathf.PI * i / Seg, a1 = Mathf.PI * (i + 1) / Seg;
+                    Vector3 q0 = p + r * (-Mathf.Cos(a0) * span) + Vector3.up * (hgt + Mathf.Sin(a0) * span * 0.75f);
+                    Vector3 q1 = p + r * (-Mathf.Cos(a1) * span) + Vector3.up * (hgt + Mathf.Sin(a1) * span * 0.75f);
+                    q0.y += SeaY - p.y; q1.y += SeaY - p.y;
+                    stone.Box((q0 + q1) * 0.5f, new Vector3(4f, 3.4f, Vector3.Distance(q0, q1) + 0.4f), Quaternion.LookRotation(q1 - q0, Vector3.Cross(q1 - q0, r)));
+                }
+                Vector3 key = p + Vector3.up * (hgt + span * 0.75f - 1.5f); key.y += SeaY - p.y;
+                Ball(lamps, key, 1.6f, 8);
+            }
+            Unshadowed(stone.ToObject("Sarab_Arches", root, Mat.Paint("M_SarabCoral", new Color(1f, 0.8f, 0.66f), 0.15f)));
+            Unshadowed(band.ToObject("Sarab_ArchBands", root, Mat.Glow("M_SarabArchBand", new Color(0.3f, 0.85f, 1f), 1.2f)));
+            Unshadowed(lamps.ToObject("Sarab_ArchLamps", root, Mat.Glow("M_SarabLamp", new Color(1f, 0.8f, 0.4f), 2.5f)));
+
+            // the sail lighthouse on the middle island
+            Vector3 lh = new Vector3(500f, GroundY(new Vector3(500f, 0f, 500f)), 500f);
+            var tower = new MeshKit(); var sail = new MeshKit(); var light = new MeshKit();
+            tower.Lathe(lh, new[] { new Vector2(6f, 0f), new Vector2(4.5f, 30f), new Vector2(3.5f, 52f), new Vector2(0f, 54f) }, 20);
+            Vector3 mast = lh + Vector3.up * 10f;
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                sail.Tri(mast + new Vector3(5f, 0f, 0f), mast + new Vector3(5f, 42f, 0f), mast + new Vector3(26f, 6f, 0f), Vector3.forward * sd);
+            }
+            Ball(light, lh + Vector3.up * 55f, 3f, 10);
+            Unshadowed(tower.ToObject("Sarab_LighthouseTower", root, Mat.Paint("M_SarabCoral", new Color(1f, 0.8f, 0.66f), 0.15f)));
+            Unshadowed(sail.ToObject("Sarab_LighthouseSail", root, Mat.Glow("M_SarabSail", new Color(1f, 0.94f, 0.84f), 0.6f)));
+            Unshadowed(light.ToObject("Sarab_LighthouseLight", root, Mat.Glow("M_SarabBeacon", new Color(1f, 0.9f, 0.6f), 4f)));
+
+            // buoys along both edges of the lane, pink and aqua
+            var bp = new MeshKit(); var ba = new MeshKit();
+            int n = 0;
+            for (float d = 0f; d < L; d += 26f, n++)
+            {
+                pack.Locate(d, out var p, out var f);
+                Vector3 r = Vector3.Cross(Vector3.up, f);
+                foreach (float sd in new[] { -1f, 1f })
+                {
+                    Vector3 b = p + r * sd * (half + 1.6f); b.y = SeaY + 0.3f;
+                    Ball(n % 2 == 0 ? bp : ba, b, 0.7f, 8);
+                }
+            }
+            Unshadowed(Smooth(bp.ToObject("Sarab_BuoysPink", root, Mat.Glow("M_SarabBuoyPink", new Color(1f, 0.4f, 0.75f), 1.8f))));
+            Unshadowed(Smooth(ba.ToObject("Sarab_BuoysAqua", root, Mat.Glow("M_SarabBuoyAqua", new Color(0.3f, 0.95f, 1f), 1.8f))));
+
+            // manta rays gliding low over the water
+            for (int i = 0; i < 3; i++)
+            {
+                var go = new GameObject("Sarab_Manta" + i);
+                go.transform.SetParent(root, false);
+                var body = new MeshKit();
+                float w = 14f + i * 4f;
+                body.Tri(new Vector3(0f, 0f, w * 0.6f), new Vector3(-w, 0f, -w * 0.2f), new Vector3(0f, 0.8f, -w * 0.3f), Vector3.up);
+                body.Tri(new Vector3(0f, 0f, w * 0.6f), new Vector3(0f, 0.8f, -w * 0.3f), new Vector3(w, 0f, -w * 0.2f), Vector3.up);
+                body.Tri(new Vector3(0f, 0f, w * 0.6f), new Vector3(0f, 0.8f, -w * 0.3f), new Vector3(-w, 0f, -w * 0.2f), Vector3.down);
+                body.Tri(new Vector3(0f, 0f, w * 0.6f), new Vector3(w, 0f, -w * 0.2f), new Vector3(0f, 0.8f, -w * 0.3f), Vector3.down);
+                body.Box(new Vector3(0f, 0.2f, -w * 0.9f), new Vector3(0.3f, 0.3f, w * 1.2f));
+                var bg = body.ToObject("Body", go.transform, Mat.Glow("M_SarabManta", new Color(0.5f, 0.45f, 1f), 0.9f));
+                Unshadowed(bg);
+                bg.AddComponent<Flapper>().Set(10f, 0.4f + i * 0.1f);
+                go.AddComponent<Orbiter>().Set(Centre + Vector3.up * (SeaY + 8f + i * 5f), 160f + i * 130f, -(0.05f + i * 0.01f), i * 2f, 3f);
+            }
+        }
+
+        // ------------------------------------------------------------------ raining cats and dogs
+
+        /// Clouds shaped like cats and dogs drifting over the course, raining glowing star drops on the road.
+        void CloudAnimals(Transform root, System.Random rng)
+        {
+            var m = Mat.Glow("M_SarabCloudAnimal", new Color(1f, 0.92f, 0.96f), 0.7f);
+            for (int i = 0; i < 6; i++)
+            {
+                bool cat = i % 2 == 0;
+                var k = new MeshKit();
+                float s = 7f + (float)rng.NextDouble() * 4f;
+                // built facing +z: body, head, then the cat's pointed ears and curling tail, or the dog's snout and floppy ears
+                Ball(k, Vector3.zero, s, 10);
+                Ball(k, new Vector3(0f, 0f, -s * 0.9f), s * 0.85f, 10);
+                Vector3 head = new Vector3(0f, s * 0.55f, s * 1.25f);
+                Ball(k, head, s * 0.62f, 10);
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    if (cat)
+                    {
+                        Vector3 e = head + new Vector3(sd * s * 0.32f, s * 0.48f, 0f);
+                        k.Tri(e + new Vector3(-s * 0.18f, 0f, 0f), e + new Vector3(0f, s * 0.42f, 0f), e + new Vector3(s * 0.18f, 0f, 0f), Vector3.forward);
+                        k.Tri(e + new Vector3(s * 0.18f, 0f, 0f), e + new Vector3(0f, s * 0.42f, 0f), e + new Vector3(-s * 0.18f, 0f, 0f), Vector3.back);
+                    }
+                    else Ball(k, head + new Vector3(sd * s * 0.55f, -s * 0.15f, -s * 0.05f), s * 0.28f, 8);   // floppy ears
+                    for (int leg = 0; leg < 2; leg++) Ball(k, new Vector3(sd * s * 0.5f, -s * 0.75f, leg == 0 ? s * 0.5f : -s * 1.2f), s * 0.3f, 8);
+                }
+                if (!cat) Ball(k, head + new Vector3(0f, -s * 0.12f, s * 0.55f), s * 0.3f, 8);   // snout
+                for (int tl = 0; tl < 5; tl++)
+                {
+                    float tt = tl / 4f;
+                    Ball(k, new Vector3(0f, s * (0.2f + tt * (cat ? 1.3f : 0.6f)), -s * (1.6f + tt * 0.8f)) + (cat ? new Vector3(0f, 0f, tt * tt * s) : Vector3.zero), s * (0.28f - tt * 0.04f), 8);
+                }
+                var go = new GameObject(cat ? "Sarab_CloudCat" + i : "Sarab_CloudDog" + i);
+                go.transform.SetParent(root, false);
+                Unshadowed(Smooth(k.ToObject("Cloud", go.transform, m)));
+                // the rain of stars beneath it
+                var rain = new GameObject("StarRain");
+                rain.transform.SetParent(go.transform, false);
+                rain.transform.localPosition = Vector3.down * s;
+                var ps = rain.AddComponent<ParticleSystem>();
+                var main = ps.main;
+                main.startLifetime = 6f; main.startSpeed = 0f; main.gravityModifier = 0.12f;
+                main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.95f, 0.6f, 1f), new Color(0.75f, 0.9f, 1f, 1f));
+                main.maxParticles = 220; main.simulationSpace = ParticleSystemSimulationSpace.World;
+                var em = ps.emission; em.rateOverTime = 36f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(s * 2.4f, 1f, s * 3f);
+                var pr = rain.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = TyreFX.SmokeMaterial();
+                // drifting along the course, high enough to fly over the car
+                pack.Locate(pack.Length * (i + 0.5f) / 6f, out var at, out _);
+                go.AddComponent<Orbiter>().Set(new Vector3(at.x, at.y + 38f + i % 3 * 8f, at.z), 40f + i * 12f, 0.03f + i * 0.004f, i * 1.1f, 4f);
+            }
+        }
+
+        /// Dream motes: tiny glowing specks always floating around the camera, the air of the place.
+        void Motes(Transform root)
+        {
+            var go = new GameObject("Sarab_Motes");
+            go.transform.SetParent(root, false);
+            go.AddComponent<CamFollow>();
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startLifetime = 7f; main.startSpeed = 0.4f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.5f, 0.9f), new Color(1f, 0.6f, 0.9f, 0.9f));
+            main.maxParticles = 160; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = 22f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 22f;
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.6f; noise.frequency = 0.3f;
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = TyreFX.SmokeMaterial();
+        }
+
         // ------------------------------------------------------------------ helpers
 
         static void Ball(MeshKit k, Vector3 c, float r, int seg)
@@ -604,6 +837,22 @@ namespace DriftKuwait
             k.Lathe(c - Vector3.up * r, prof, seg * 2);
         }
 
+        /// Welds the faceted mesh's normals (vertices at the same place share one averaged normal) so balls, caps
+        /// and bodies read soft and round instead of cut from facets.
+        static GameObject Smooth(GameObject go)
+        {
+            var mf = go.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) return go;
+            var mesh = mf.sharedMesh;
+            var v = mesh.vertices; var n = mesh.normals;
+            var sum = new Dictionary<Vector3Int, Vector3>();
+            Vector3Int Key(Vector3 p) => new Vector3Int(Mathf.RoundToInt(p.x * 50f), Mathf.RoundToInt(p.y * 50f), Mathf.RoundToInt(p.z * 50f));
+            for (int i = 0; i < v.Length; i++) { var k = Key(v[i]); sum[k] = (sum.TryGetValue(k, out var a) ? a : Vector3.zero) + n[i]; }
+            for (int i = 0; i < v.Length; i++) n[i] = sum[Key(v[i])].normalized;
+            mesh.normals = n;
+            return go;
+        }
+
         static void Unshadowed(GameObject go)
         {
             var mr = go.GetComponent<MeshRenderer>();
@@ -614,11 +863,25 @@ namespace DriftKuwait
     /// Keeps the painted sky dome round the camera.
     public class SkyFollow : MonoBehaviour
     {
+        Material m;
+        public void Set(Material sky) { m = sky; }
+        // the lucid part: the whole sky slowly drifts through rose, lilac and aqua tints, a breath every few minutes
+        static readonly Color[] Drift = { Color.white, new Color(0.82f, 0.9f, 1.22f), new Color(1.18f, 0.84f, 1.06f), new Color(0.9f, 1.14f, 1.08f) };
         void LateUpdate()
         {
             var cam = Camera.main;
             if (cam != null) transform.position = cam.transform.position;
+            if (m == null) return;
+            float t = Time.time / 45f;
+            int i = Mathf.FloorToInt(t) % Drift.Length;
+            m.SetColor("_EmissionColor", Color.Lerp(Drift[i], Drift[(i + 1) % Drift.Length], Mathf.SmoothStep(0f, 1f, t - Mathf.Floor(t))));
         }
+    }
+
+    /// Keeps an object on the camera (the dream motes).
+    public class CamFollow : MonoBehaviour
+    {
+        void LateUpdate() { var cam = Camera.main; if (cam != null) transform.position = cam.transform.position; }
     }
 
     /// Slides a material's texture (waterfalls, the cloud sea).
