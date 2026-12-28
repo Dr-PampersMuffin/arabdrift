@@ -164,6 +164,42 @@ namespace DriftKuwait.Preview
                     bool ok = tc != null && tc.enabled && hit && Mathf.Abs(gh.point.y - want) < 1.5f;
                     Debug.Log($"[Ground] {(ok ? "PASS" : "FAIL")} stage {n}: terrain collider {(tc != null)}, ray hit {(hit ? gh.collider.GetType().Name + " at " + gh.point.y.ToString("F1") : "nothing")}, ground {want:F1}");
                 }
+                if (r.pack.biome == "sarab")
+                {
+                    // the dream world's beauty shots: drone over the car, a rainbow bridge, the whole archipelago,
+                    // a waterfall, a sky vWhale (a camera of our own, the game's camera left alone)
+                    var vMain = Camera.main;
+                    var vCam = new GameObject("TourViewCam").AddComponent<Camera>();
+                    vCam.CopyFrom(vMain); vCam.enabled = false; vCam.farClipPlane = 4000f;
+                    var vWorld = StageWorld.Current;
+                    Vector3 vCp = r.car.transform.position, vCf = r.car.transform.forward;
+                    var vList = new System.Collections.Generic.List<(string, Vector3, Vector3)>();
+                    vList.Add(("drone", vCp - vCf * 28f + Vector3.up * 13f, vCp + vCf * 45f));
+                    for (float vD = 0f; vD < r.pack.Length; vD += 6f)
+                    {
+                        r.pack.Locate(vD, out var vBp, out var vBf);
+                        if (vBp.y - vWorld.GroundY(vBp) < 10f) continue;
+                        Vector3 vBr = Vector3.Cross(Vector3.up, vBf);
+                        vList.Add(("rainbow", vBp + vBr * 38f - vBf * 30f + Vector3.up * 10f, vBp + vBf * 20f));
+                        break;
+                    }
+                    vList.Add(("vista", new Vector3(-250f, 230f, 180f), new Vector3(620f, 105f, 520f)));
+                    var vFalls = GameObject.Find("Sarab_Waterfalls");
+                    if (vFalls != null)
+                    {
+                        var vBounds = vFalls.GetComponent<MeshRenderer>().bounds;
+                        vList.Add(("waterfall", vBounds.center + new Vector3(70f, 15f, -70f), vBounds.center));
+                    }
+                    var vWhale = GameObject.Find("Sarab_SkyWhale0");
+                    if (vWhale != null) vList.Add(("whale", vWhale.transform.position - vWhale.transform.forward * 120f + Vector3.up * 20f + vWhale.transform.right * 60f, vWhale.transform.position));
+                    foreach (var (vName, vFrom, vTo) in vList)
+                    {
+                        vCam.transform.SetPositionAndRotation(vFrom, Quaternion.LookRotation(vTo - vFrom));
+                        CaptureWith(vCam, $"st_{n:00}_view_{vName}", false);
+                        yield return null;
+                    }
+                    Object.Destroy(vCam.gameObject);
+                }
                 yield return new WaitForSecondsRealtime(1.2f);
                 Capture(tag + "_a_start");
 

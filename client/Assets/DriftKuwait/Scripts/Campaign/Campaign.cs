@@ -391,6 +391,17 @@ namespace DriftKuwait
                     new Phase { kind = Kind.Tandem, rival = Barq, stars = new long[] { 66, 82, 94 }, goalAr = "النهائي الكبير: تاندم محكّم" },
                     new Phase { kind = Kind.Choice, goalAr = "التتويج" } } },
 
+            // ---- Chapter IV: SARAB, the dream world beyond the dunes (open from the start: Dr Z's new direction)
+            new Stage { n = 37, chapter = 4, titleAr = "كثبان الغيم", placeAr = "سراب", verbAr = "تفحيط فوق الغيم", car = Sahm, music = "M19_mus_hub_loop", cash = 8000,
+                howAr = "جزر طعوس طايرة فوق بحر من الغيم، شلالات تصب في السحاب، وجسور قوس قزح بين الجزر. قحّص على الطريق المضيء وجمّع النقاط .. وإذا طحت من الجزيرة، الغيم يرجّعك.",
+                before = new[] {
+                    B("story_k_dunes", Hamad, "شفت السراب ورا الطعوس؟ .. مو سراب. هذا طريق للغيم."),
+                    B("story_k_dunes", BuNabeel, "يقولون اللي يقحّص فوق الغيم ما يرجع مثل ما راح. روح .. وارجع لنا بقصة.") },
+                after = new[] {
+                    B("story_k_dunes", Hamad, "قوس قزح تحت الكفرات .. والحيتان تطير فوقنا. السراب فيه عوالم ثانية، وهذا أولها.") },
+                phases = new[] {
+                    new Phase { kind = Kind.DriftBattle, seconds = 120f, stars = new long[] { 3000, 9000, 18000 }, goalAr = "اركب الغيم: جمّع نقاط تفحيط على الجزر وجسور قوس قزح" } } },
+
         };
 
         public static Stage Get(int n) => n >= 1 && n <= Stages.Count ? Stages[n - 1] : null;
@@ -398,7 +409,7 @@ namespace DriftKuwait
         // ------------------------------------------------------------------ progress
         public static int StarsOf(int n) => PlayerPrefs.GetInt("dk_stage_" + n, 0);
         public static bool Done(int n) => StarsOf(n) > 0;
-        public static bool Unlocked(int n) => n == 1 || Done(n - 1) || PreviewHooks.Active;
+        public static bool Unlocked(int n) => n == 1 || n == 37 || Done(n - 1) || PreviewHooks.Active;   // 37: Sarab, open from the start
         public static int TotalStars { get { int t = 0; for (int i = 1; i <= Stages.Count; i++) t += StarsOf(i); return t; } }
         public static int Current { get { for (int i = 1; i <= Stages.Count; i++) if (!Done(i)) return i; return Stages.Count; } }
         public static int Ending { get => PlayerPrefs.GetInt("dk_ending", 0); set { PlayerPrefs.SetInt("dk_ending", value); PlayerPrefs.Save(); } }   // 1 the badge, 2 the street
@@ -411,6 +422,6 @@ namespace DriftKuwait
             return Mathf.Max(0, stars - was);
         }
 
-        public static string ChapterAr(int c) => c == 1 ? "الفصل الأول: الخليج" : c == 2 ? "الفصل الثاني: المشرق" : "الفصل الثالث: البطولة العربية";
+        public static string ChapterAr(int c) => c == 1 ? "الفصل الأول: الخليج" : c == 2 ? "الفصل الثاني: المشرق" : c == 3 ? "الفصل الثالث: البطولة العربية" : "سراب: عالم الأحلام";
     }
 }

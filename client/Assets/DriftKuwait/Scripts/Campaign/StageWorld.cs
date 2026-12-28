@@ -14,6 +14,8 @@ namespace DriftKuwait
 
         public StagePack pack;
         public Terrain terrain;
+        /// Below this the car has fallen off the world (Sarab: into the cloud sea) and goes back on the road.
+        public float FallY = -10000f;
         public float waterLevel = -1f;
         public PropKit props;
         public Material roadMat;
@@ -38,6 +40,7 @@ namespace DriftKuwait
             w.BuildRoad();
             w.BuildNightRoad();
             if (pack.stage == 1) w.BuildStage1();
+            if (pack.biome == "sarab") w.BuildSarab();
             w.props = new PropKit(go.transform, Atmosphere.IsNight, pack.stage * 977);
             w.props.Build(pack.props, pack.biome);
             w.BuildFloodlights();
@@ -56,6 +59,7 @@ namespace DriftKuwait
         void OnDestroy()
         {
             if (Current == this) Current = null;
+            TyreFX.Dream = false;
             foreach (var g in hidden) if (g != null) g.SetActive(true);
             WeatherSystem.PuddleSpots = null;
             WeatherSystem.AllowSnow = false;
@@ -268,7 +272,7 @@ namespace DriftKuwait
                 foreach (float off in new[] { -half + 0.45f, half - 0.45f })
                     Stripe(paint, p0 + right[i] * off, p1 + right[i + 1] * off, right[i], right[i + 1], 0.16f);
                 float m0 = dist[i] % 9f;
-                if (m0 < 3f && pack.stage != 1) Stripe(yellow, p0, p1, right[i], right[i + 1], 0.14f);
+                if (m0 < 3f && pack.stage != 1 && pack.biome != "sarab") Stripe(yellow, p0, p1, right[i], right[i + 1], 0.14f);
             }
             var key = tar ? "M_Asphalt" : "M_StageTrack_" + pack.layers[3];
             roadMat = Mat.Get(key);
@@ -373,7 +377,7 @@ namespace DriftKuwait
             float along = pack.Project(car.transform.position, ref putHint, out _) + extraAlong;
             pack.Locate(along, out var p, out var f);
             if (Vector3.Dot(f, car.transform.forward) < -0.3f && car.SpeedKmh > 20f) f = -f;   // going the other way round: keep it
-            p.y = GroundY(p) + 0.6f;
+            p.y = Mathf.Max(GroundY(p), p.y) + 0.6f;   // the road itself where it runs above the ground (Sarab's bridges)
             var rb = car.Body;
             rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
             car.transform.SetPositionAndRotation(p, Quaternion.LookRotation(f));
@@ -388,7 +392,7 @@ namespace DriftKuwait
         {
             pack.Locate(d, out var p, out var f);
             p += Vector3.Cross(Vector3.up, f) * lateral;
-            p.y = GroundY(p) + 0.05f;
+            p.y = Mathf.Max(GroundY(p), p.y) + 0.05f;
             return p;
         }
     }

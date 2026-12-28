@@ -37,7 +37,7 @@ namespace DriftKuwait
             // fallen under a stage's ground (a hole in a collider, or a collider missing on the phone): straight back
             // onto the road rather than sinking for ever
             var w = StageWorld.Current;
-            if (w != null && !car.Body.isKinematic && transform.position.y < w.GroundY(transform.position) - 1.5f) Recover();
+            if (w != null && !car.Body.isKinematic && (transform.position.y < w.GroundY(transform.position) - 1.5f || transform.position.y < w.FallY)) Recover();   // FallY: off a Sarab island, into the clouds
         }
 
         public void Recover()

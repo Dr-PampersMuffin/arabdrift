@@ -8,7 +8,7 @@ namespace DriftKuwait
     /// Presets are switchable at runtime (F1..F4 in editor) for the look tests.
     public static class Atmosphere
     {
-        public enum Preset { ClearDay, GoldenHour, NoonHaze, Ghubar, Night, BlueHour, Sunset }
+        public enum Preset { ClearDay, GoldenHour, NoonHaze, Ghubar, Night, BlueHour, Sunset, Dream }
         /// The look the game opens with: a clear Kuwaiti afternoon, blue sky and white clouds.
         public const Preset Day = Preset.ClearDay;
         static Light sun;
@@ -211,6 +211,21 @@ namespace DriftKuwait
                     RenderSettings.fogDensity = 0.0030f;
                     SetSky(new Color(0.30f, 0.38f, 0.62f), 1.4f, 0.55f, 0.0f);
                     Grade(ca, 0.15f, 16f, 4f, new Color(0.94f, 0.95f, 1f));
+                    break;
+                case Preset.Dream:
+                    // SARAB: a dream sunrise. A low rose-gold sun, lilac sky fill, peach horizon, a light pink haze that
+                    // melts the far islands into the sky; the grade pushes colour and a little glow (stylised, not real)
+                    sun.transform.rotation = Quaternion.Euler(14f, -50f, 0f);
+                    sun.color = new Color(1f, 0.78f, 0.62f);
+                    sun.intensity = 2.0f;
+                    RenderSettings.ambientSkyColor = new Color(0.62f, 0.52f, 0.86f);
+                    RenderSettings.ambientEquatorColor = new Color(0.95f, 0.66f, 0.62f);
+                    RenderSettings.ambientGroundColor = new Color(0.52f, 0.36f, 0.42f);
+                    RenderSettings.fogColor = new Color(0.98f, 0.74f, 0.76f);
+                    RenderSettings.fogDensity = 0.00055f;
+                    SetSky(new Color(0.86f, 0.52f, 0.72f), 1.6f, 1.45f, 0.06f);
+                    Grade(ca, 0.12f, 14f, 34f, new Color(1f, 0.97f, 0.98f));
+                    Tone(new Color(0.42f, 0.44f, 0.62f), new Color(0.62f, 0.50f, 0.44f));
                     break;
                 case Preset.Sunset:
                     // The sun on the horizon: long orange light across the ground, a pink-violet sky behind

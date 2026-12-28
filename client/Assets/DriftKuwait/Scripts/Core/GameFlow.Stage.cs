@@ -27,6 +27,7 @@ namespace DriftKuwait
                 case "bluehour": return Atmosphere.Preset.BlueHour;
                 case "golden": return Atmosphere.Preset.GoldenHour;
                 case "sunset": return Atmosphere.Preset.Sunset;
+                case "dream": return Atmosphere.Preset.Dream;
                 default: return Atmosphere.Preset.ClearDay;
             }
         }
@@ -61,7 +62,7 @@ namespace DriftKuwait
 
             carId = def.Car;
             pack.Locate(0f, out var start, out var fwd);
-            start.y = stageWorld.GroundY(start) + 0.6f;
+            start.y = Mathf.Max(stageWorld.GroundY(start), start.y) + 0.6f;
             car = CarFactory.Build(carId, start, Quaternion.LookRotation(fwd), def.car == null);
             var ctl = car.GetComponent<DriftCarController>();
             ctl.counterSteerAssist = GameSettings.Assist;

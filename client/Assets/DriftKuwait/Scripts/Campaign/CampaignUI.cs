@@ -18,7 +18,7 @@ namespace DriftKuwait
             var shade = UIKit.Img(c.transform, "Shade", null, new Color(0.03f, 0.04f, 0.07f, 0.72f));
             UIKit.Stretch(shade.rectTransform);
             var safe = UIKit.SafeArea(c.transform);
-            int cur = Chapter > 0 ? Chapter : Campaign.Get(Campaign.Current).chapter;
+            int cur = Chapter > 0 ? Chapter : 4;   // Sarab first: the new world opens on its own tab
 
             var title = UIKit.Label(safe, "Title", "تقحيص: الجزيرة العربية", 64, UIKit.Gold, TextAnchor.MiddleRight, UIKit.Display);
             UIKit.Place(title.rectTransform, new Vector2(1f, 1f), new Vector2(-60f, -40f), new Vector2(1100f, 90f));
@@ -31,12 +31,12 @@ namespace DriftKuwait
             UIKit.Stretch(bt.rectTransform);
 
             // chapter tabs
-            for (int ch = 1; ch <= 3; ch++)
+            for (int ch = 1; ch <= 4; ch++)
             {
                 int chapter = ch;
                 bool open = Campaign.Unlocked((ch - 1) * 12 + 1);
                 var tab = UIKit.Button(safe, "Tab" + ch, ch == cur ? UIKit.Gold : UIKit.Ink, () => { if (open) { Chapter = chapter; flow.ShowStages(); } else flow.Toast("خلّص الفصل اللي قبله"); }, "hud/panel_sharp");
-                UIKit.Place((RectTransform)tab.transform, new Vector2(1f, 1f), new Vector2(-60f - (ch - 1) * 560f, -150f), new Vector2(540f, 86f));
+                UIKit.Place((RectTransform)tab.transform, new Vector2(1f, 1f), new Vector2(-60f - (ch - 1) * 470f, -150f), new Vector2(450f, 86f));
                 var tl = UIKit.Label(tab.transform, "T", Campaign.ChapterAr(ch), 36, ch == cur ? UIKit.Navy : (open ? UIKit.Cream : new Color(1, 1, 1, 0.4f)), TextAnchor.MiddleCenter, UIKit.Black);
                 UIKit.Stretch(tl.rectTransform, 12, 12, 0, 0);
                 UIKit.Fit(tl, 28, 36);
