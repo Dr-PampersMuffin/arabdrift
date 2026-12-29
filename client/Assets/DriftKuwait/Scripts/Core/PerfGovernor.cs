@@ -79,6 +79,7 @@ namespace DriftKuwait
             if (dt > 0.25f) return;               // a load or a scene change, not a frame
             acc += dt; frames++; worst = Mathf.Max(worst, dt); since += dt;
             if (acc < 2.5f) return;
+            if (Application.isBatchMode) { acc = 0f; frames = 0; return; }   // the build machine draws in software: its frame times say nothing about a phone
             float avg = acc / frames;
             acc = 0f; frames = 0;
             float wantFrame = Application.targetFrameRate >= 60 ? 1f / 60f : 1f / 30f;
