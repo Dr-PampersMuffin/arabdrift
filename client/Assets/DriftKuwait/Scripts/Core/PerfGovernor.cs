@@ -42,8 +42,38 @@ namespace DriftKuwait
             Debug.Log($"[Perf] step {step}: render scale {scale:F2}, msaa {(urp != null ? urp.msaaSampleCount : 0)}, shadows {(urp != null ? urp.shadowDistance : 0):F0} m, target {Application.targetFrameRate} fps");
         }
 
+        // a three-finger tap shows or hides a small readout: frames per second, the slowest frame, the quality step
+        bool show; string label = ""; float labelT, sumL, worstL; int nL;
+        GUIStyle style;
+
+        void OnGUI()
+        {
+            if (!show) return;
+            if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(28, Screen.height / 28), fontStyle = FontStyle.Bold };
+            style.normal.textColor = Color.black; GUI.Label(new Rect(Screen.width * 0.5f - 248f, 22f, 500f, 80f), label, style);
+            style.normal.textColor = Color.yellow; GUI.Label(new Rect(Screen.width * 0.5f - 250f, 20f, 500f, 80f), label, style);
+        }
+
         void Update()
         {
+            var ts = UnityEngine.InputSystem.Touchscreen.current;
+            if (ts != null)
+            {
+                int down = 0, began = 0;
+                foreach (var t in ts.touches)
+                {
+                    if (t.press.isPressed) down++;
+                    if (t.press.wasPressedThisFrame) began++;
+                }
+                if (down == 3 && began > 0) show = !show;
+            }
+            float udt = Time.unscaledDeltaTime;
+            sumL += udt; nL++; worstL = Mathf.Max(worstL, udt); labelT += udt;
+            if (labelT > 0.5f)
+            {
+                if (show) label = $"{nL / sumL:F0} fps   slowest {worstL * 1000f:F0} ms   step {step}";
+                labelT = 0f; sumL = 0f; nL = 0; worstL = 0f;
+            }
             if (Time.timeScale < 0.5f) return;   // paused or slow motion: not a fair reading
             float dt = Time.unscaledDeltaTime;
             if (dt > 0.25f) return;               // a load or a scene change, not a frame
