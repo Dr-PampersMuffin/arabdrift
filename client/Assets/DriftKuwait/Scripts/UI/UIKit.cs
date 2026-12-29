@@ -248,9 +248,23 @@ namespace DriftKuwait
         public static string Ar(string s)
         {
             if (string.IsNullOrEmpty(s)) return s;
+            // the HUD asks for the same few lines every frame: shape each once (shaping made garbage every frame,
+            // and the collections it forced were part of the stutter)
+            if (arCache.TryGetValue(s, out var done)) return done;
             bool hasArabic = false;
             foreach (char c in s) if (c >= '؀' && c <= 'ۿ') { hasArabic = true; break; }
-            return hasArabic ? ArabicShaper.Shape(s) : s;
+            var shaped = hasArabic ? ArabicShaper.Shape(s) : s;
+            if (arCache.Count > 1500) arCache.Clear();
+            arCache[s] = shaped;
+            return shaped;
+        }
+        static readonly Dictionary<string, string> arCache = new Dictionary<string, string>();
+        static readonly Dictionary<long, string> digCache = new Dictionary<long, string>(), digPlain = new Dictionary<long, string>(), numCache = new Dictionary<long, string>(), numPlain = new Dictionary<long, string>();
+        static string Cached(Dictionary<long, string> c, long v, System.Func<long, string> make)
+        {
+            if (c.TryGetValue(v, out var s)) return s;
+            if (c.Count > 4000) c.Clear();
+            return c[v] = make(v);
         }
 
         /// Arabic text wrapped to lines of about maxChars (wrapping must happen before shaping, because shaped text is reversed).
@@ -275,11 +289,19 @@ namespace DriftKuwait
         public static bool EasternNumerals = true;
 
         /// Instrument numbers (speed, gear, score, timers) always use the digital face's Western digits, like a 1985 dash.
-        public static string Dig(long v, bool grouping = true) =>
-            grouping ? v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        public static string Dig(long v, bool grouping = true) => grouping
+            ? Cached(digCache, v, x => x.ToString("N0", System.Globalization.CultureInfo.InvariantCulture))
+            : Cached(digPlain, v, x => x.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
         /// 4870 -> "٤٬٨٧٠" (Eastern Arabic digits, the blueprint's option, on by default).
         public static string Num(long v, bool grouping = true)
+        {
+            if (lastEastern != EasternNumerals) { numCache.Clear(); numPlain.Clear(); lastEastern = EasternNumerals; }   // the digits setting changed
+            return grouping ? Cached(numCache, v, x => NumMake(x, true)) : Cached(numPlain, v, x => NumMake(x, false));
+        }
+        static bool lastEastern;
+
+        static string NumMake(long v, bool grouping)
         {
             string s = grouping ? v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : v.ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (!EasternNumerals) return s;

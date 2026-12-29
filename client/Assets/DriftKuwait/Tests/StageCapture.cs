@@ -305,7 +305,7 @@ namespace DriftKuwait.Preview
     /// mean anything): scripts, physics, garbage made per frame. Over budget means a phone stutters there.
     static class Perf
     {
-        static readonly string[] Names = { "BehaviourUpdate", "LateBehaviourUpdate", "FixedBehaviourUpdate", "Physics.Simulate", "Physics.Processing" };
+        static readonly string[] Names = { "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate", "FixedUpdate.ScriptRunBehaviourFixedUpdate", "FixedUpdate.PhysicsFixedUpdate", "PostLateUpdate.UpdateAllRenderers" };
         static Unity.Profiling.ProfilerRecorder[] recs;
         static Unity.Profiling.ProfilerRecorder gc;
 
@@ -313,8 +313,7 @@ namespace DriftKuwait.Preview
         {
             Stop();
             recs = new Unity.Profiling.ProfilerRecorder[Names.Length];
-            for (int i = 0; i < Names.Length; i++) recs[i] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, Names[i], 900);
-            for (int i = 2; i < Names.Length; i++) if (!recs[i].Valid) { recs[i].Dispose(); recs[i] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Physics, Names[i], 900); }
+            for (int i = 0; i < Names.Length; i++) recs[i] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, Names[i], 900);
             gc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame", 900);
         }
 
@@ -334,11 +333,11 @@ namespace DriftKuwait.Preview
             for (int i = 0; i < Names.Length; i++)
             {
                 double ms = Avg(recs[i]) / 1e6;
-                if (i != 4) total += ms;   // Physics.Processing sits inside Physics.Simulate
+                total += ms;
                 sb.Append($"{Names[i]} {ms:F2} ms, ");
             }
             double kb = Avg(gc) / 1024.0;
-            bool ok = total < 8.0 && kb < 4.0;
+            bool ok = total < 8.0 && kb < 1.5;
             Debug.Log($"[Perf] {(ok ? "PASS" : "FAIL")} stage {n}: {sb}cpu {total:F2} ms/frame, garbage {kb:F1} KB/frame");
             Stop();
         }
