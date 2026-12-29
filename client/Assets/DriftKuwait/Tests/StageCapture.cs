@@ -163,6 +163,21 @@ namespace DriftKuwait.Preview
                     float want = StageWorld.Current.GroundY(off);
                     bool ok = tc != null && tc.enabled && hit && Mathf.Abs(gh.point.y - want) < 1.5f;
                     Debug.Log($"[Ground] {(ok ? "PASS" : "FAIL")} stage {n}: terrain collider {(tc != null)}, ray hit {(hit ? gh.collider.GetType().Name + " at " + gh.point.y.ToString("F1") : "nothing")}, ground {want:F1}");
+                    // the road surface must be the road: rays down across the lane every 5 m; any that hit the terrain first
+                    // mean the ground pokes through the ribbon there (wheels then alternate surfaces and the car shakes)
+                    int rs = 0, rt = 0;
+                    float rhalf = r.pack.width * 0.5f - 1f;
+                    for (float rd = 0f; rd < r.pack.Length; rd += 5f)
+                    {
+                        r.pack.Locate(rd, out var rp, out var rf);
+                        Vector3 rr = Vector3.Cross(Vector3.up, rf).normalized;
+                        for (float lat = -rhalf; lat <= rhalf; lat += rhalf * 0.5f)
+                        {
+                            rs++;
+                            if (Physics.Raycast(rp + rr * lat + Vector3.up * 3f, Vector3.down, out var rh, 8f, ~(1 << 2), QueryTriggerInteraction.Ignore) && rh.collider is TerrainCollider) rt++;
+                        }
+                    }
+                    Debug.Log($"[RoadSurface] {(rt == 0 ? "PASS" : "FAIL")} stage {n}: terrain above the road at {rt} of {rs} points");
                 }
                 if (r.pack.biome == "sarab")
                 {

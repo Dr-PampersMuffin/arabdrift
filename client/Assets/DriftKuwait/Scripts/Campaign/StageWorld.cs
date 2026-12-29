@@ -129,13 +129,47 @@ namespace DriftKuwait
             return l;
         }
 
+        /// Keeps the ground a little under the road ribbon everywhere. The packs level the ground to the road, but between
+        /// heightmap points (2 m apart) the terrain could stand a few millimetres above the ribbon in places; once the
+        /// iPhone build had its terrain collider back, a wheel's ray hit ribbon, terrain, ribbon, terrain ... and the car
+        /// shook ("the game is jittering"). Now the ground is held 15 cm below the road across its width, rising gently
+        /// to meet the verge a metre and a half out.
+        float[,] CarveUnderRoad(float[,] h, int res)
+        {
+            var pts = pack.Road;
+            if (pts == null || pts.Count < 2 || pack.heightMetres <= 0f) return h;
+            float cell = 1000f / (res - 1), H = pack.heightMetres, half = pack.width * 0.5f;
+            float inner = half + 0.3f, reach = half + 1.6f;
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                Vector3 a = pts[i], b = pts[i + 1];
+                Vector2 a2 = new Vector2(a.x, a.z), ab = new Vector2(b.x - a.x, b.z - a.z);
+                float len2 = Mathf.Max(ab.sqrMagnitude, 1e-4f);
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, b.x) - reach) / cell)), x1 = Mathf.Min(res - 1, Mathf.CeilToInt((Mathf.Max(a.x, b.x) + reach) / cell));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.z, b.z) - reach) / cell)), z1 = Mathf.Min(res - 1, Mathf.CeilToInt((Mathf.Max(a.z, b.z) + reach) / cell));
+                for (int z = z0; z <= z1; z++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        Vector2 q = new Vector2(x * cell, z * cell);
+                        float t = Mathf.Clamp01(Vector2.Dot(q - a2, ab) / len2);
+                        float d = (q - (a2 + ab * t)).magnitude;
+                        if (d > reach) continue;
+                        float roadY = Mathf.Lerp(a.y, b.y, t);
+                        float allowed = roadY - 0.15f + Mathf.Max(0f, d - inner) * 0.25f;
+                        float hv = allowed / H;
+                        if (h[z, x] > hv) h[z, x] = Mathf.Max(0f, hv);
+                    }
+            }
+            return h;
+        }
+
         void BuildTerrain()
         {
             var td = new TerrainData();
             int res = pack.res > 0 ? pack.res : 513;
             td.heightmapResolution = res;
             td.size = new Vector3(1000f, pack.heightMetres, 1000f);
-            td.SetHeights(0, 0, pack.Heights());
+            td.SetHeights(0, 0, CarveUnderRoad(pack.Heights(), res));
             var layers = new TerrainLayer[4];
             for (int i = 0; i < 4; i++) layers[i] = Layer(pack.layers != null && i < pack.layers.Length ? pack.layers[i] : "Sand_Dune");
             td.terrainLayers = layers;
