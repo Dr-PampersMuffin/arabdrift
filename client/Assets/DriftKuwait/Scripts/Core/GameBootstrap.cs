@@ -27,6 +27,8 @@ namespace DriftKuwait
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Time.fixedDeltaTime = 1f / 120f;   // stable tyre forces, and exactly two physics steps per 60 fps frame (no judder)
+            // a slow frame must not pile up extra physics steps (each one makes the next frame slower still: stutter)
+            Time.maximumDeltaTime = 1f / 20f;
 
             // Remove template camera / light so ours own the scene.
             foreach (var old in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))

@@ -310,7 +310,8 @@ namespace DriftKuwait
                 data.antialiasing = AntialiasingMode.None;
             }
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            if (urp != null) { urp.shadowDistance = 160f; urp.msaaSampleCount = 4; urp.renderScale = 1f; }
+            if (urp != null) { urp.shadowDistance = 120f; urp.msaaSampleCount = 2; }   // render scale and the rest: PerfGovernor
+            PerfGovernor.Install();
             // Crisp road and wall textures at grazing angles
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
             Texture.SetGlobalAnisotropicFilteringLimits(8, 16);

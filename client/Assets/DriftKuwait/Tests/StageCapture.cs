@@ -178,6 +178,7 @@ namespace DriftKuwait.Preview
                         }
                     }
                     Debug.Log($"[RoadSurface] {(rt == 0 ? "PASS" : "FAIL")} stage {n}: terrain above the road at {rt} of {rs} points");
+                    Perf.Start();
                 }
                 if (r.pack.biome == "sarab")
                 {
@@ -269,6 +270,7 @@ namespace DriftKuwait.Preview
                 else Debug.LogError($"[StageTour] stage {n}: no results card");
 
                 int errs = stageErrors.TryGetValue(n, out var el) ? el.Count : 0;
+                Perf.Report(n);
                 Debug.Log($"[StageTour] stage {n} done, phase {r.phaseIndex} {(r.phase != null ? r.phase.GetType().Name : "-")}, errors {errs}");
                 flow.ShowTitle();
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -296,6 +298,56 @@ namespace DriftKuwait.Preview
             }
             Debug.Log($"[StageTour] finished: {Campaign.Stages.Count} stages, {bad} with errors");
             PreviewHooks.Active = false;
+        }
+    }
+
+    /// The CPU side of each stage's frame, measured while it plays (the GPU here is software, so only the CPU numbers
+    /// mean anything): scripts, physics, garbage made per frame. Over budget means a phone stutters there.
+    static class Perf
+    {
+        static readonly string[] Names = { "BehaviourUpdate", "LateBehaviourUpdate", "FixedBehaviourUpdate", "Physics.Simulate", "Physics.Processing" };
+        static Unity.Profiling.ProfilerRecorder[] recs;
+        static Unity.Profiling.ProfilerRecorder gc;
+
+        public static void Start()
+        {
+            Stop();
+            recs = new Unity.Profiling.ProfilerRecorder[Names.Length];
+            for (int i = 0; i < Names.Length; i++) recs[i] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, Names[i], 900);
+            for (int i = 2; i < Names.Length; i++) if (!recs[i].Valid) { recs[i].Dispose(); recs[i] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Physics, Names[i], 900); }
+            gc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame", 900);
+        }
+
+        static double Avg(Unity.Profiling.ProfilerRecorder r)
+        {
+            if (!r.Valid || r.Count == 0) return 0;
+            double sum = 0;
+            for (int i = 0; i < r.Count; i++) sum += r.GetSample(i).Value;
+            return sum / r.Count;
+        }
+
+        public static void Report(int n)
+        {
+            if (recs == null) return;
+            var sb = new System.Text.StringBuilder();
+            double total = 0;
+            for (int i = 0; i < Names.Length; i++)
+            {
+                double ms = Avg(recs[i]) / 1e6;
+                if (i != 4) total += ms;   // Physics.Processing sits inside Physics.Simulate
+                sb.Append($"{Names[i]} {ms:F2} ms, ");
+            }
+            double kb = Avg(gc) / 1024.0;
+            bool ok = total < 8.0 && kb < 4.0;
+            Debug.Log($"[Perf] {(ok ? "PASS" : "FAIL")} stage {n}: {sb}cpu {total:F2} ms/frame, garbage {kb:F1} KB/frame");
+            Stop();
+        }
+
+        static void Stop()
+        {
+            if (recs != null) foreach (var r in recs) r.Dispose();
+            recs = null;
+            gc.Dispose();
         }
     }
 }
